@@ -128,6 +128,7 @@ let rateLimited = false;   // 429 로 조기 종료했는가 — 로그에 남�
   const tok = await token();
   const settled = [];
   const failedIds = new Set();
+  let stillLive = 0;   // 실제 종료 시각이 아직 미래라 남겨 둔 건수
 
   for (const w of due) {
     const res = await getItem(tok, w.id);
@@ -136,6 +137,11 @@ let rateLimited = false;   // 429 로 조기 종료했는가 — 로그에 남�
     if (!res.ok && res.status === 429) { rateLimited = true; break; }
     if (!res.ok) { failedIds.add(w.id); continue; }
     const j = res.item;
+    // 감시목록의 종료 예정 시각이 지났어도 eBay 가 준 실제 종료 시각이 아직 미래면 안 끝난 경매다.
+    // 정산하지 않고 종료 시각만 고쳐 감시목록에 남긴다 — 2026-11-29. 11-24 회차가 11-28 에 끝날 경매(287753233603)를
+    // 유찰로 미리 적고, 11-28 에 진짜 낙찰로 또 적혀 날짜 파일 두 곳에 중복 → 가드 A1 로 정산이 18시간 멈췄다.
+    const realEnd = Date.parse(j.itemEndDate);
+    if (Number.isFinite(realEnd) && realEnd > now) { w.endsAt = new Date(realEnd).toISOString(); stillLive += 1; continue; }
     const bids = Number.isFinite(j.bidCount) ? j.bidCount : 0;
     const price = Number(j.currentBidPrice?.value ?? j.price?.value);
     const avail = (j.estimatedAvailabilities || [])[0] || {};
@@ -162,7 +168,7 @@ let rateLimited = false;   // 429 로 조기 종료했는가 — 로그에 남�
     const extra = extraFields(j);
 
     settled.push({
-      d: new Date(Date.parse(w.endsAt)).toISOString().slice(0, 10),
+      d: new Date(Number.isFinite(realEnd) ? realEnd : Date.parse(w.endsAt)).toISOString().slice(0, 10),
       id: w.id,
       kind,
       set: w.set,
@@ -217,6 +223,7 @@ let rateLimited = false;   // 429 로 조기 종료했는가 — 로그에 남�
     budget: budget.note,
     due: due.length,
     settled: settled.length,
+    stillLive,
     failed: failedIds.size,
     soldConfirmed: soldNow.length,
     medPrice: med(soldNow.map((s) => s.unitPrice)),

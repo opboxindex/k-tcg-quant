@@ -138,6 +138,8 @@ async function main() {
   for (const p of due) {
     let it;
     try { it = await getItem(tok, p.id); } catch { continue; }   // 실패는 남겨두고 다음 실행에서 재시도
+    // 실제 종료 시각이 아직 미래면 안 끝난 경매 — 종료 시각만 고쳐 다음 회차로 남긴다(2026-11-29, settle-auctions 와 같은 결함).
+    if (it && Date.parse(it.itemEndDate) > now) { p.end = new Date(Date.parse(it.itemEndDate)).toISOString(); continue; }
     done.add(p.id);
     if (!it) { gone += 1; continue; }
     const bids = Number.isFinite(it.bidCount) ? it.bidCount : 0;

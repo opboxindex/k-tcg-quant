@@ -16,7 +16,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const { navHtml } = require("./site-nav");
-const { KF_CSS_ANY, kfTableAny } = require("./set-page-shared");
+const { KF_CSS_ANY, kfTableAny, buyLink, AFF_TOP } = require("./set-page-shared");
 
 const ROOT = path.resolve(__dirname, "..");
 const OUT = path.join(ROOT, "psa-grading.html");
@@ -82,7 +82,11 @@ const cellG = (r, k) => {
     `<td class="num ${k} hideM en">${e ? n(e.total) : "—"}${e && e.add != null ? `<small>${sn(e.add)}</small>` : ""}${gemLine(e)}</td>`;
 };
 const setCell = (r, size) => `<td class="l setCell"><a href="sets/${r.code.toLowerCase()}.html">${r.box ? `<img src="${esc(boxThumb(r.box))}" alt="" width="${size}" height="${size}" loading="lazy" decoding="async" />` : `<span class="noImg" aria-hidden="true"></span>`}<span><b>${esc(r.code)}</b><small>${esc(r.name)}</small></span></a></td>`;
-const tr = (r) => `<tr>${setCell(r, 44)}${GR.map((k) => cellG(r, k)).join("")}</tr>`;
+// 박스 최저 실매물 링크(buyLink) — 2026-11-30. 이 페이지는 11월 착지 46세션(참여 30초)인데 이베이 링크가 0개였다(GA4 착지 4위, ebay_click 1).
+// 다른 표 페이지(hub-·bp-·sl-)와 같은 값(사실 파일 ask.jp, 배송비 포함)을 전체 세트 표의 세트 칸에 한 줄로 단다. 값이 없으면 안 낸다.
+const pgBuy = (r) => { const a = F.sets[r.code] && F.sets[r.code].ask && F.sets[r.code].ask.jp; return a ? buyLink({ url: a.url, price: a.total, spot: `pg-${r.code.toLowerCase()}`, label: "Box from" }) : ""; };
+const setCellBuy = (r, size) => { const buy = pgBuy(r); return buy ? `${setCell(r, size).slice(0, -5)}<small class="slBuy" style="display:block;margin-top:2px;font-size:12px">${buy}</small></td>` : setCell(r, size); };
+const tr = (r) => `<tr>${setCellBuy(r, 44)}${GR.map((k) => cellG(r, k)).join("")}</tr>`;
 const foot = `<tr><td class="l"><b>All ${rows.length} sets</b></td>${GR.map((k) => `<td class="num ${k}">${n(K["jp" + k].total)}<small>${sn(K["jp" + k].add)}</small>${K["jp" + k].gem ? `<small class="gem">${pct(K["jp" + k].gem, K["jp" + k].total)} top</small>` : ""}<small class="mOnly">EN ${n(K["en" + k].total)}</small></td><td class="num ${k} hideM en">${n(K["en" + k].total)}<small>${sn(K["en" + k].add)}</small>${K["en" + k].gem ? `<small class="gem">${pct(K["en" + k].gem, K["en" + k].total)} top</small>` : ""}</td>`).join("")}</tr>`;
 
 // ── 최근 증가 상위 10(일본판, PSA 증가 기준 정렬 — 원장 마지막 두 점 사이, 화면 라벨은 MM-DD → MM-DD)
@@ -239,6 +243,7 @@ ${byAdd.map(addTr).join("\n")}
 
       <div class="chartCard">
         <div class="chartHead"><h2>All ${rows.length} sets · PSA · CGC · TAG</h2><p class="sub">Cards in holders · change since last report · top-grade share (PSA 10 · TAG 10 + 10P) · JP and EN side by side</p></div>
+        ${rows.some((r) => pgBuy(r)) ? AFF_TOP : ""}
         <div class="tblWrap"><table class="aTable">
           <caption class="sr-only">Graded population per set at PSA, CGC and TAG, Japanese and English printings</caption>
           <thead><tr><th class="l">Set</th><th class="psa numH">PSA JP</th><th class="psa en hideM">PSA EN</th><th class="cgc numH">CGC JP</th><th class="cgc en hideM">CGC EN</th><th class="tag numH">TAG JP</th><th class="tag en hideM">TAG EN</th></tr></thead>

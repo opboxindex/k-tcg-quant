@@ -427,7 +427,10 @@ function setPage(code, prev, next) {
     // 2026-09-29: 'One Piece' 를 맨 앞 후보로(GSC 실검색어 5개 중 4개가 'one piece' 를 포함).
     // 다음 후보는 'Booster' 를 빼고 'One Piece' 를 지킨다 — 빙 최고 성과 검색어가 'one piece box prices'(2.1위, CTR 44%)이고
     // 'booster box' 는 H1 에 그대로 남는다. 그래도 60자를 넘으면 종전 제목.
-    : fit([...latestCands, `One Piece ${code} ${nameEn} Japanese Booster Box Price`, `One Piece ${code} ${nameEn} Japanese Box Price`, `${code} ${nameEn} Japanese Booster Box Price | OP Box Index`, `${code} ${nameEn} Japanese Booster Box Price`, `${code} ${nameEn} Japanese Box Price`], TITLE_MAX, code));
+    // 2026-11-30 시험(소유자 승인, 2주): 'Most Expensive Cards' 를 되살린다. 9/17·9/29 제목 변경 뒤 10월 초부터 ChatGPT→세트 페이지
+    // 유입이 하루 ~7 → ~1 로 줄었다(GA4 chatgpt.com 착지 9월 vs 11월). 9/17 전 제목에 가장 가까운 60자 안 후보를 앞에 둔다.
+    // 판정: 12/14 전후 GA4 chatgpt.com → /sets/ 착지(card-list 제외)가 하루 1 안팎에서 오르는지.
+    : fit([...latestCands, `One Piece ${code} ${nameEn} Box Price & Most Expensive Cards`, `${code} ${nameEn} Box Price & Most Expensive Cards`, `One Piece ${code} Japanese Box Price & Most Expensive Cards`, `One Piece ${code} ${nameEn} Japanese Booster Box Price`, `One Piece ${code} ${nameEn} Japanese Box Price`, `${code} ${nameEn} Japanese Booster Box Price | OP Box Index`, `${code} ${nameEn} Japanese Booster Box Price`, `${code} ${nameEn} Japanese Box Price`], TITLE_MAX, code));
   // 제목이 발매일·카드리스트를 말하면 H1 도 같은 말을 한다(최신 세트에서 한 번에 바뀐다).
   const relHeading = /release date/i.test(title);
   // 설명 = Key facts 표의 값만(set-page-shared.dataDesc, 영문판과 같은 함수) — 2026-10-15 소유자 결정.

@@ -318,6 +318,9 @@ for (const { code, set: s, card: c } of cands) {
   };
   let desc = descOf("raw Japanese NM", p10 && p10.kind === "sold" ? "median " : "from ", "PSA population", "gem rate");
   if (desc.length > 155) desc = descOf("raw NM", "", "PSA pop", "gem");
+  // 2026-12-01: 설명이 120자 미만이면 세트(코드·이름) 한 토막을 더 단다 — 빙 웹마스터 "meta description too short" 28장 중 카드 페이지,
+  //   구글 'sabo sp' 순위 1.4·노출 49·클릭 0(10~11월). 라벨·값은 화면 "Set:" 줄 그대로(사실 파일 code·nameEn — SP 재수록처럼 번호와 수록 세트가 다른 카드가 있어 새 표현을 만들지 않는다)이고 155자를 넘으면 안 단다.
+  if (desc.length < 120 && s.nameEn) { const withSet = desc.replace(". Updated ", `. Set: ${code} ${s.nameEn}. Updated `); if (withSet.length <= 155) desc = withSet; }
   if (title.length > 60 || desc.length > 155) throw new Error(`SEO 길이 초과: ${title.length}/${desc.length} ${c.number} ${c.name}`);
   if (seenTitles.has(title)) throw new Error(`타이틀 중복: ${title}`);
   seenTitles.add(title);

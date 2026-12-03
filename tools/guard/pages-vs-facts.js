@@ -430,7 +430,7 @@ function articles() {
     for (const r of F.releaseFacts) for (const [lbl, d] of [["Japanese", r.japanese.releaseDate], ["English", r.english.releaseDate]]) if (d && RF[r.setCode] && S[r.setCode] && S[r.setCode].hasPoints) cmp("RD1", `${f} ItemList ${r.setCode}`, lbl, names.find((x) => new RegExp(` ${r.setCode} .*\\(${lbl}\\): `).test(x)) || null, { present: true });
     for (const x of names) { const m = x.match(/ ([A-Z]+-\d+) .*\((Japanese|English)\): (\d{4}-\d{2}-\d{2})$/); if (m && RF[m[1]]) cmp("RD1", `${f} ItemList ${m[1]}`, `${m[2]} 날짜`, m[3], m[2] === "Japanese" ? RF[m[1]].japanese.releaseDate : RF[m[1]].english.releaseDate); }
   }
-  if (exists("ja/release-dates.html")) for (const m of read("ja/release-dates.html").matchAll(/<tr><td>(?:<time datetime="(\d{4}-\d{2}-\d{2})">[^<]*<\/time>|—)<\/td><td>[\s\S]*?<\/td><td class="num">((?:OP|EB|PRB)-\d+)<\/td><td class="num">([\s\S]*?)<\/td>/g)) {
+  if (exists("ja/release-dates.html")) for (const m of read("ja/release-dates.html").matchAll(/<tr><td>(?:<time datetime="(\d{4}-\d{2}-\d{2})">[^<]*<\/time>|—)<\/td><td>[\s\S]*?<\/td><td class="num">((?:OP|EB|PRB|PEB)-\d+)<\/td><td class="num">([\s\S]*?)<\/td>/g)) {
     const r = RF[m[2]]; if (!r) continue;
     cmp("RD1", `ja/release-dates.html ${m[2]}`, "発売日", m[1] || "—", r.japanese.releaseDate || "—"); cmp("RD1", `ja/release-dates.html ${m[2]}`, "BOX定価", first(m[3], /^([\d,]+)円/) ?? (/^—/.test(m[3]) ? "—" : null), r.japanese.msrpYenPerBox);
     if (/<small>/.test(m[3])) cmp("RD1", `ja/release-dates.html ${m[2]}`, "パック定価", first(m[3], /(?:1パック |\d+×)([\d,]+)円/), r.japanese.msrpYenPerPack);   // 팩 가격은 박스 정가가 공식에 없을 때만 작은 글씨로
@@ -439,7 +439,8 @@ function articles() {
   if (exists(HMP)) {
     const h = read(HMP), vs = {};
     for (const tr of rows(first(h, /<div class="tblWrap" data-pack-math>([\s\S]*?)<\/table>/) || "")) {
-      const cs = cells(tr).map(strip), code = first(cs[0] || "", /((?:OP|EB|PRB)-\d{2})/), s = S[code]; if (!s) continue;
+      // \b + PEB — "PEB-01" 안의 "EB-01" 을 EB-01 행으로 읽던 오탐(2026-12-03 PEB-01 추가 때)
+      const cs = cells(tr).map(strip), code = first(cs[0] || "", /\b((?:OP|EB|PRB|PEB)-\d{2})/), s = S[code]; if (!s) continue;
       const k = s.keyFacts.jp, cur = s.current.jp, w = `${HMP} ${code}`;
       cmp("KF1", w, "Packs", cs[1], k.packsPerBox); cmp("KF1", w, "MSRP / pack", cs[2], k.msrp.jpPack); cmp("KF1", w, "MSRP / box", cs[3], k.msrp.jpBox); cmp("D17", w, "Box sold", cs[4], cur ? cur.median : null);
       cmp("D17", w, "Per pack", cs[5], cur && k.packsPerBox ? cur.median / k.packsPerBox : null); const v = cur && s.msrpUsd.jpBox ? cur.median / s.msrpUsd.jpBox : null; cmp("D17", w, "vs MSRP", cs[6], v); if (v != null) vs[code] = v;

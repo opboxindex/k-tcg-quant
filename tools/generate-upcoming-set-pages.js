@@ -41,7 +41,8 @@ function validatePage(page) {
   for (const key of requiredStrings) {
     if (!page[key] || typeof page[key] !== "string") throw new Error(`${page.slug || "page"}: missing ${key}`);
   }
-  if (!/^(?:op|eb)-\d{2}$/.test(page.slug)) throw new Error(`${page.slug}: invalid upcoming set slug`);
+  // peb = Premium Extra Booster(PEB-01, 2027-04 — 2026-12-03 추가). 반다이 제품 주소는 slug 에서 하이픈만 뺀 꼴(op19·eb06·peb01).
+  if (!/^(?:op|eb|peb)-\d{2}$/.test(page.slug)) throw new Error(`${page.slug}: invalid upcoming set slug`);
   for (const key of ["facts", "faq", "related"]) {
     if (!Array.isArray(page[key]) || page[key].length === 0) throw new Error(`${page.slug}: missing ${key}`);
   }

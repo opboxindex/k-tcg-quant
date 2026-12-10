@@ -115,8 +115,13 @@ for (const code of RELEASE_CODES) {
 }
 // 세트 이름은 이 글의 세트 목록 표에서(한 곳)
 const nameOf = (code) => {
+  // 행 안의 이베이 구매 링크(<small class="slBuy">)는 이름이 아니다 — 빼지 않으면 "…(神の支配)eBay from $65↗" 가 이름이 됐다(2026-12-10)
   const m = html.match(new RegExp(`<tr><td>${code}</td><td>([\\s\\S]*?)</td>`));
-  return m ? stripTags(m[1]).replace(/\s*\([^)]*\)\s*$/, "") : "";
+  if (m) return stripTags(m[1].replace(/<small class="slBuy"[\s\S]*?<\/small>/g, "")).replace(/\s*\([^)]*\)\s*$/, "");
+  // 아직 세트 목록 표에 없는 발매 예정 세트 — 예정 페이지 제목의 “이름”
+  const up = UPCOMING.find((p) => p.code === code);
+  const q = up && String(up.headline || "").match(/“([^”]+)”/);
+  return q ? q[1] : "";
 };
 const dateCell = (iso, englishPage) => {
   const t = `<time datetime="${iso}">${shortDay(iso)}</time>`;
@@ -294,6 +299,56 @@ html = html.replace(/<th class="num">JP box[^<]*<\/th>/g, `<th class="num">JP bo
     const nameCell = CARD_LIST.has("EB-04") ? `<a href="../${CARD_LIST.pagePath("EB-04")}">EGGHEAD CRISIS</a>` : "EGGHEAD CRISIS";
     html = html.replace(/<tr><td>EB-04<\/td><td>[\s\S]*?<\/td><td>[^<]*<\/td><td>[\s\S]*?<\/td>(?=<td class="num">)/, () => `<tr><td>EB-04</td><td>${nameCell}</td><td>${shortDay(f4.jpRelease.date)}</td><td>${enCell}</td>`);
   }
+}
+
+// ⑥ 발매일 질문(RELEASE-FAQ) — 2026-12-10. 이 글은 빙 노출의 절반 이상(3개월 15.9K)을 받는데, 실제 검색어가
+// "when does op18 come out"·"op 19 release date"·"eb06 release date"·"one piece tcg release schedule" 같은 질문형이다.
+// 답은 전부 set-facts(반다이 공식 페이지 대조값)에서 굽는다 — 손글씨 없음. 접힌 데이터 FAQ + FAQPage JSON-LD.
+{
+  const firstRel = (c) => [FACTS[c].jpRelease.date, FACTS[c].enRelease.date].sort()[0];
+  const ups = UPCOMING.map((p) => p.code).filter((c) => FACTS[c] && firstRel(c) > dataDate)
+    .sort((a, b) => firstRel(a).localeCompare(firstRel(b)));
+  const sf = FACTS[spanCode];
+  const datesOf = (c) => `${longDate(FACTS[c].enRelease.date)} (English) and ${longDate(FACTS[c].jpRelease.date)} (Japan)`;
+  const named = (c) => { const n = nameOf(c); return n ? `${c} ${n}` : c; };
+  const qa = [];
+  if (ups.length) {
+    const n = ups[0];
+    const later = ups.slice(1).map((c) => `${c} on ${longDate(FACTS[c].enRelease.date)} (English)`);
+    qa.push(["When does the next One Piece TCG booster set release?",
+      `${named(n)} is next: ${datesOf(n)}, per Bandai's official product pages.${later.length ? ` After that: ${later.join(", ")}.` : ""}`]);
+  }
+  for (const c of ups) {
+    const f = FACTS[c];
+    qa.push([`When does ${c} come out?`,
+      `Bandai lists ${longDate(f.enRelease.date)} for the English release and ${longDate(f.jpRelease.date)} for the Japanese release of ${named(c)}. Pack price: $${f.enRelease.msrpUsdPerPack.toFixed(2)} (English) / ¥${f.jpMsrpYenPerPack} (Japanese), ${f.cardTypes} card types.`]);
+  }
+  qa.push([`When did ${spanCode} release?`,
+    `${named(spanCode)} released ${datesOf(spanCode)}. Its sealed Japanese box price is tracked daily on the ${spanCode} page.`]);
+  const years = [...new Set(ups.map((c) => FACTS[c].enRelease.date.slice(0, 4)))];
+  for (const y of years) {
+    const inY = ups.filter((c) => FACTS[c].enRelease.date.startsWith(y));
+    qa.push([`What is the One Piece TCG release schedule for ${y}?`,
+      `Announced so far (English dates): ${inY.map((c) => `${named(c)} — ${longDate(FACTS[c].enRelease.date)}`).join("; ")}. Japanese dates are in the tables above.`]);
+  }
+  const block = `<!-- RELEASE-FAQ:START -->
+      <h2 id="faq" data-ko="발매일 질문">Release date questions</h2>
+      <div class="faqList">
+${qa.map(([q, a]) => `        <details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("\n")}
+      </div>
+      <!-- RELEASE-FAQ:END -->`;
+  const reFaq = /<!-- RELEASE-FAQ:START -->[\s\S]*?<!-- RELEASE-FAQ:END -->/;
+  if (reFaq.test(html)) html = html.replace(reFaq, () => block);
+  else {
+    if (!/<h2 id="gaps">/.test(html)) throw new Error("발매일 질문을 넣을 자리(<h2 id=\"gaps\">)가 없다");
+    html = html.replace(/(\s*)<h2 id="gaps">/, (_m, sp) => `${sp}${block}${sp}<h2 id="gaps">`);
+  }
+  const ld = JSON.stringify({ "@context": "https://schema.org", "@type": "FAQPage",
+    mainEntity: qa.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) });
+  const ldBlock = `<!-- RELEASE-FAQ-LD:START --><script type="application/ld+json">${ld.replace(/</g, "\\u003c")}</script><!-- RELEASE-FAQ-LD:END -->`;
+  const reLd = /<!-- RELEASE-FAQ-LD:START -->[\s\S]*?<!-- RELEASE-FAQ-LD:END -->/;
+  if (reLd.test(html)) html = html.replace(reLd, () => ldBlock);
+  else html = html.replace(/(\s*)<\/head>/, (_m, sp) => `${sp}  ${ldBlock}${sp}</head>`);
 }
 
 if (crlf) html = html.replace(/\r?\n/g, "\r\n");

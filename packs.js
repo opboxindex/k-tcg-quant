@@ -1114,7 +1114,18 @@ function renderMarketStatus() {
 }
 
 // 오늘의 박스 딜: 검수된 최저 매물(배송 포함)이 최근 실거래 중앙값보다 싼 박스만(일본판·영문판), 절약액 큰 순 4개.
-// 기준은 호가가 아니라 실거래(ebaySold.median) — 표본 3건 미만이거나 45일 넘게 낡으면 기준으로 안 쓴다(정확도 원칙).
+// 기준은 호가가 아니라 실거래(ebaySold.median) — 표본 3건 미만이거나 "현재가"가 아니면 기준으로 안 쓴다(정확도 원칙).
+// "현재가" = 표·세트 페이지와 같은 규칙(build-box-sold-series.js current): 전 계열 마지막 관측일(asOf)로부터 28일 이내.
+// 2026-12-11 까지는 여기만 45일이었다 — 표에는 "—"인 세트(OP-08 일본판, 11-04 중앙값)가 딜에서는 "최근 실거래 $79"로 나올 수 있었다. 가드 DL1.
+const DEAL_SOLD_CURRENT_DAYS = 28;
+function soldAsOfMs() {
+  let asOf = "";
+  for (const s of Object.values(state.data?.sets || {})) for (const ed of ["jp", "en"]) {
+    const u = s?.boxMarket?.[ed]?.ebaySold?.updated;
+    if (u && u > asOf) asOf = u;
+  }
+  return asOf ? Date.parse(asOf) : NaN;
+}
 // 사진은 매물 사진(bestListing.image). 아직 없으면 세트 그림을 앞면으로 한 입체 박스로 대체한다.
 const DEAL_COUNTRY = { US: ["미국", "US"], JP: ["일본", "Japan"], GB: ["영국", "UK"], CA: ["캐나다", "Canada"], AU: ["호주", "Australia"], SG: ["싱가포르", "Singapore"], DE: ["독일", "Germany"], FR: ["프랑스", "France"], HK: ["홍콩", "Hong Kong"], KR: ["한국", "Korea"] };
 function countryLabel(c) { return DEAL_COUNTRY[c] ? t(DEAL_COUNTRY[c][0], DEAL_COUNTRY[c][1]) : (c || ""); }
@@ -1127,14 +1138,14 @@ function renderTodayDeals() {
   if (!el || !state.data) return;
   const deals = [];
   const codes = [...(state.data.jp?.list || []), ...(state.data.extra?.list || [])];
-  const staleBefore = Date.now() - 45 * 86400000;
+  const staleBefore = soldAsOfMs() - DEAL_SOLD_CURRENT_DAYS * 86400000;
   for (const code of codes) for (const ed of ["jp", "en"]) {   // 영문판도 딜 후보 — 미국 유저는 영문판을 산다(2026-09-22)
     const set = state.data.sets?.[code];
     const bm = set?.boxMarket?.[ed];
     const m = bm?.ebayActive, so = bm?.ebaySold, b = m?.bestListing;
     if (!b || !b.url || b.total == null) continue;
     if (!/new/i.test(b.condition || "") || /unseal|open box|opened|no packs|missing packs|reseal|damaged/i.test(b.title || "")) continue;   // 개봉 박스는 딜이 아니다(2026-09-22)
-    if (!so || so.median == null || (so.sampleSize || 0) < 3 || !so.updated || Date.parse(so.updated) < staleBefore) continue;
+    if (!so || so.median == null || (so.sampleSize || 0) < 3 || !so.updated || !(Date.parse(so.updated) >= staleBefore)) continue;
     if (!(b.total < so.median)) continue;
     deals.push({ code, ed, name: set.nameEn || set.nameKo || code, total: b.total, sold: so.median, soldN: so.sampleSize, soldTo: String(so.updated).slice(5, 10), mid: m.middle, asks: m.sampleSize || 0, currency: so.currency || m.currency || "USD", url: b.url, image: b.image || "", country: b.country || "", shipping: Number(b.shipping) || 0, save: so.median - b.total });
   }

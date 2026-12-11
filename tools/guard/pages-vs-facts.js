@@ -340,6 +340,18 @@ function summaryTables() {
     cmp("SE1", "box-prices.html", "최저가 표 세트", trs.map((r) => first(strip(cells(r)[0]), /^((?:OP|EB|PRB)-\d{2})/)).join(","), H.cheapRows.join(","));
     for (const r of trs) { const cs = cells(r), code = first(strip(cs[0]), /^((?:OP|EB|PRB)-\d{2})/), b = B[code]; if (!b) continue; cmp("D17", "box-prices.html", `최저가 표 ${code} 값`, cs[1], b.nowUsd); cmp("D17", "box-prices.html", `최저가 표 ${code} 기준일`, cs[2], b.nowDate); cmp("D17", "box-prices.html", `최저가 표 ${code} n`, first(cs[3], /^(\d+)/), b.n); }
   }
+  // DL1 — 홈 "오늘의 박스 딜" 카드의 두 금액 = 사실의 최저 매물(ask.total)·현재 실거래 중앙값(keyFacts.sold.median). 2026-12-11.
+  //   딜은 packs.js 가 packs.json 에서 직접 그려 프리렌더된다(사실을 안 거친다). 표가 "—"로 숨긴 낡은 중앙값을 딜이 기준으로 쓰거나
+  //   표와 다른 금액을 내면 여기서 막는다(소유자: 핫딜·박스·카드 금액이 다르게 올라오면 절대 안 된다).
+  for (const f of ["index.html", "packs.html"].filter(exists)) {
+    const h = read(f);
+    for (const m of h.matchAll(/<a class="dealCard" href="[^"]*customid=home-deal-((?:op|eb|prb)-\d{2})-(jp|en)[^"]*"[\s\S]*?<span class="dealPrice">([^<]*)<\/span><span class="dealWas">([^<]*)<\/span>/g)) {
+      const code = m[1].toUpperCase(), ed = m[2], set = F.sets[code] || {};
+      const ask = (set.ask || {})[ed], sold = ((set.keyFacts || {})[ed] || {}).sold;
+      cmp("DL1", f, `딜 ${code} ${ed} 매물가`, m[3], ask && ask.total != null ? ask.total : null);
+      cmp("DL1", f, `딜 ${code} ${ed} 최근 실거래`, dollars(m[4]), sold && sold.median != null ? sold.median : null);
+    }
+  }
   if (exists("ko/index.html")) {
     const h = read("ko/index.html"), K = F.koHub, d = descOf(h);
     for (const tr of rows(h)) {

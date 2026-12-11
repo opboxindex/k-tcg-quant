@@ -524,6 +524,8 @@ fs.writeFileSync(seriesPath, JSON.stringify(store, null, 1) + "\n", "utf8");
           sampleSize: last.n, basis: "sold", currency: "USD",
           updated: last.d,   // 판매일 기준 관측일 — 수집일이 아니다
           windowDays: (node.windowDays && node.windowDays[ed]) || undefined,
+          // 표의 "현재가"와 같은 판정(위 current: 기준일로부터 STALE_DAYS 이내 + 발매된 판) — 홈 딜·두 숫자 패널이 이 값을 읽는다(packs.js soldCurrent).
+          current: !!(node.current && node.current[ed]),
         };
         synced++;
       } else if (target.boxMarket[ed].ebaySold) {

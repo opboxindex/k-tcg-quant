@@ -139,6 +139,7 @@ function cheapestBoxCta(code) {
 }
 
 function cheapestBox(code, m) {
+  if (!F.sets[code].ask.en) return "";   // Key facts 표의 "Lowest live ask"가 비면 이 칸도 비운다 — 판정은 build-site-facts.lowestAsk 한 곳(2026-12-11)
   const bl = m.ask?.bestListing;
   if (!bl || bl.total == null || !/new/i.test(bl.condition || "")) return "";
   if (/unseal|open|empty|no packs|reseal|damaged/i.test(bl.title || "")) return "";

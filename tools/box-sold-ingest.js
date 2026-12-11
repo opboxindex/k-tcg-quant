@@ -52,6 +52,8 @@ const SINGLE_PACK = /\bbooster pack\b(?!s)/i;
 // $30 = 일본판 박스 최저 정가(¥4,752) 수준. 밀봉 박스가 일본 정가 아래로 팔린 기록은 덤프에 없다(그 아래는 팩·개봉품).
 // 원화 문턱은 환율 따라 달러값이 움직이므로 달러로 고정한다. 영문판(박스 $200~)은 종전 하한이 잡음을 잘 거르고 있어 그대로 둔다.
 const JP_FLOOR_USD = 30;
+// 영문판 하한 — 종전 ₩90,000 의 2026-12 환율 값($68)으로 고정(2026-12-11). 걸러지는 매물은 그대로다(영문판 박스 실거래는 $176~).
+const EN_FLOOR_USD = 68;
 // 개봉품·봉인 절단·낱팩을 "booster box" 제목으로 판 것 — 종전엔 값 하한이 걸렀다. 하한을 내리면서 제목 규칙으로 옮긴다.
 //   실측(일본판 하한 아래): "Opened One Piece Card Game Royal Blood (OP-10) Booster Box Japanese Edition NM" $39.64,
 //   "10 Pack Seven Heroes of the Blue OP-14 Booster Box Pack Japanese" $37.49, "PRB02 ... Booster Box Japanese cut Seal" $61.55.
@@ -217,7 +219,7 @@ function judgeItem(item, targetCode, fxUsdKrw, nameMap, declaredEd, fmt) {
   if (!Number.isFinite(totalUsd)) return { drop: "bad-currency" };
   const unit = unitPrice(totalUsd, qty);
   // 상한 8000 — OP-01 영문 Blue Bottom(초판)은 실제 $4~6천대다. 5000 이면 그 세트의 진짜 거래를 버린다.
-  if (unit == null || unit < (ed === "jp" ? JP_FLOOR_USD : 90000 / fxUsdKrw) || unit > 8000) return { drop: "price-out-of-range" };
+  if (unit == null || unit < (ed === "jp" ? JP_FLOOR_USD : EN_FLOOR_USD) || unit > 8000) return { drop: "price-out-of-range" };
 
   // ── 언어 신고값 교차검증 — 2026-08-24.
   // eBay Language 패싯은 판매자 신고값이라 영문판이 Japanese 로 신고되는 일이 잦다.

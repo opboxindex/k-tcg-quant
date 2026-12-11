@@ -89,7 +89,7 @@ const FLOOR_CASES = [
   ["OP-08", "jp", "One Piece Card Game OP-08 Two Legends Japanese Booster Box Sealed Bandai OP08", 86621, "keep"],
   ["OP-18", "jp", "ONE PIECE Card Game OP-18 The Dominance of God Booster Box 24 Packs Japanese", 62000, "keep"],
   ["OP-18", "jp", "One Piece Card Game OP-18 Booster Box Japanese", 30000, "price-out-of-range"],                                   // (합성) 일본판 정가 아래
-  ["OP-18", "en", "One Piece Card Game OP-18 The Dominance of God Booster Box English Sealed", 80000, "price-out-of-range"],     // (합성) 영문판 하한은 그대로
+  ["OP-18", "en", "One Piece Card Game OP-18 The Dominance of God Booster Box English Sealed", 60000, "price-out-of-range"],     // (합성) 영문판 하한은 그대로
   ["OP-10", "jp", "Opened One Piece Card Game Royal Blood (OP-10) Booster Box Japanese Edition NM", 52300, "not-sealed"],
   ["PRB-02", "jp", "One Piece Card Game PRB02 The Best Vol.2 Premium Booster Box Japanese cut Seal", 81200, "not-sealed"],
   ["OP-14", "jp", "10 Pack Seven Heroes of the Blue OP-14 Booster Box Pack Japanese One Piece", 49500, "not-sealed"],

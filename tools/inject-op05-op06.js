@@ -76,10 +76,10 @@ const isFresh = (d) => typeof d === "string" && Date.parse(d) >= now - STALE_DAY
 
 // 값 모으기 — 신선하지 않으면 null
 const sold = (c, ed) => { const l = lastObs(c, ed); return l && isFresh(l.d) && l.median > 0 ? { v: l.median, n: l.n } : null; };
+// 최저 매물 = 사실 파일 sets[c].ask[ed](build-site-facts.lowestAsk, 달러) — 세트 페이지 "Lowest live ask"·구매 버튼과 같은 값(2026-12-11).
 const listing = (c, ed) => {
-  const m = active(c, ed);
-  const bl = m && m.bestListing;
-  return m && isFresh(m.updated) && bl && bl.currency === "USD" && bl.total > 0 ? bl.total : null;
+  const a = P[c].ask && P[c].ask[ed];
+  return a && isFresh(a.updated) && a.total > 0 ? a.total : null;
 };
 const psa = (c) => {
   const f = P[c].grading.psa.jp;

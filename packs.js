@@ -318,7 +318,7 @@ function ebayLinks(pack) {
   const q = encodeURIComponent(ebayQueryFor(pack));
   const base = `https://www.ebay.com/sch/i.html?_nkw=${q}`;
   const market = pack.set?.boxMarket?.jp?.ebayActive;
-  const best = market?.bestListing;
+  const best = verifiedBest(market);
   const bestUrl = epnUrl(safeEbayUrl(best?.url), `home-detail-${String(pack.code).toLowerCase()}-jp`);
   const bestPrice = best?.total != null ? triMain(best.total, best.currency).main : "";
   // 실데이터 기반 할인 배지: 최저 매물이 중간 호가보다 3% 이상 싸면 표시(추정 금지)
@@ -332,7 +332,7 @@ function ebayLinks(pack) {
   }
   // 영문판 최저가 버튼 — 표본 3건 이상 + 검수된 최저매물 있을 때만 (JP와 명확히 구분 표기)
   const enMarket = pack.set?.boxMarket?.en?.ebayActive;
-  const enBest = enMarket && (enMarket.sampleSize || 0) >= 3 ? enMarket.bestListing : null;
+  const enBest = verifiedBest(enMarket);
   const enBestUrl = epnUrl(safeEbayUrl(enBest?.url), `home-detail-${String(pack.code).toLowerCase()}-en`);
   const enBestPrice = enBest?.total != null ? triMain(enBest.total, enBest.currency).main : "";
   let enDealChip = "";
@@ -369,7 +369,8 @@ function cardBuyLinks(card) {
     const country = best.country ? ` · ${escapeHtml(best.country)}` : "";
     // 실데이터 기반 배지: 최저 매물이 최근 실거래(Sold) 중간값보다 낮을 때만 표시
     let dealChip = "";
-    if (best.total != null && card.psa10Ebay?.soldBased && card.psa10Ebay.middle != null && (card.psa10Ebay.sampleSize || 0) >= 3) {
+    // 35일 넘은 실거래는 "최근"이 아니다 — 프리미엄 줄과 같은 기준(psa10Stale). 2026-12-11: 칩 58장 중 10장이 6~10월 중앙값 기준이었다.
+    if (best.total != null && card.psa10Ebay?.soldBased && card.psa10Ebay.middle != null && (card.psa10Ebay.sampleSize || 0) >= 3 && !psa10Stale(card.psa10Ebay)) {
       const b = marketKrw(best.total, best.currency);
       const sold = marketKrw(card.psa10Ebay.middle, card.psa10Ebay.currency);
       if (b != null && sold != null && b < sold) {
@@ -391,32 +392,11 @@ function cardBuyLinks(card) {
 }
 
 
-function boxMidKrw(set) {
+// "지난 방문 이후" 등락의 기준값 — 일본판 호가 중앙값(달러). 2026-12-11 까지는 원화 환산값을 저장해 견줘서, 달러 값이 그대로여도
+// 환율이 움직인 만큼 %가 나왔다(11/11→12/09 환율만으로 −1.3%). 저장 키도 바꿨다(SEEN_KEY) — 옛 원화 값과는 견주지 않는다.
+function boxMidUsd(set) {
   const active = set.boxMarket?.jp?.ebayActive;
-  const activeMid = active?.middle != null ? marketKrw(active.middle, active.currency) : null;
-  if (activeMid != null) {
-    return {
-      value: activeMid,
-      source: "eBay Active",
-      sampleSize: active.sampleSize || 0,
-      soldBased: false,
-      updated: active.updated || "",
-    };
-  }
-
-  const points = set.boxSeries?.points || [];
-  const last = points[points.length - 1];
-  if (last?.p != null) {
-    return {
-      value: last.p,
-      source: "eBay Sold",
-      sampleSize: last.n || 0,
-      soldBased: true,
-      updated: last.d || "",
-    };
-  }
-
-  return null;
+  return active?.middle != null ? triMain(active.middle, active.currency).usd : null;
 }
 
 // 2026-10-15: 밸류 구간·투자 매력도·분석 요약 패널(renderSetAnalytics 와 그 계산 함수들)을 지웠다. 어디서도 부르지 않는
@@ -863,17 +843,17 @@ function renderBoxMarket(set) {
 // sold와 ask가 둘 다 있는 판만 표시(정확도 원칙). sold는 수동 수집.
 function boxTwoRow(m, ed) {
   const sold = m && m.ebaySold, active = m && m.ebayActive;
-  const hasSold = sold && sold.median != null && (sold.sampleSize || 0) >= 3;
-  const askVal = active ? (active.low != null ? active.low : active.middle) : null;
-  const hasAsk = askVal != null && (active.sampleSize || 0) >= 3;
-  if (!hasSold || !hasAsk) return "";
-  const soldUsd = sold.currency === "USD" ? sold.median : marketKrw(sold.median, sold.currency);
-  const askUsd = active.currency === "USD" ? askVal : marketKrw(askVal, active.currency);
+  // 실거래 = 표·세트 페이지가 "현재가"로 내는 중앙값만(soldCurrent), 매물 = 구매 버튼과 같은 검증된 최저 총액(verifiedBest) — 2026-12-11.
+  // 종전엔 실거래에 날짜 조건이 없어 표가 "—"인 세트의 옛 중앙값이 나왔고, 매물은 15분위 호가(배송 제외)라 같은 화면 버튼과 값이 달랐다.
+  const best = verifiedBest(active);
+  if (!soldCurrent(sold) || !best) return "";
+  const askVal = best.total, askCur = best.currency || active.currency;
+  const soldUsd = triMain(sold.median, sold.currency).usd, askUsd = triMain(askVal, askCur).usd;
   const gap = soldUsd ? Math.round((askUsd / soldUsd - 1) * 100) : null;
   const range = sold.low != null && sold.high != null ? `${triMain(sold.low, sold.currency).main}–${triMain(sold.high, sold.currency).main}` : "";
   return `<div class="emEdition"><div class="emEdHead"><em class="langTag ${ed.tagCls}">${ed.tag}</em><b>${ed.name}</b>${range ? `<small>${t("실거래 범위", "sold range")} ${range}</small>` : ""}</div><div class="emCards">
       <div class="emCard emMarket"><span class="emLabel">${t("실거래", "Sold")} <em class="emKind">eBay sold</em></span><b class="emVal">${triMain(sold.median, sold.currency).main}</b><small>${sold.updated || ""} · ${t(`${sold.sampleSize}건`, `${sold.sampleSize} sales`)} · ${t("시세", "market")}</small></div>
-      <div class="emCard emAsk"><span class="emLabel">${t("최저 매물", "Lowest listing")} <em class="emKind">${t("호가", "ask")}</em></span><b class="emVal">${triMain(askVal, active.currency).main}</b><small>${active.updated || ""}${gap != null ? ` · <em class="${gap > 0 ? "emUp" : "emDn"}">${t(`실거래 ${gap >= 0 ? "+" : ""}${gap}%`, `${gap >= 0 ? "+" : ""}${gap}% vs sold`)}</em>` : ""}</small></div>
+      <div class="emCard emAsk"><span class="emLabel">${t("최저 매물", "Lowest listing")} <em class="emKind">${t("호가", "ask")}</em></span><b class="emVal">${triMain(askVal, askCur).main}</b><small>${active.updated || ""}${gap != null ? ` · <em class="${gap > 0 ? "emUp" : "emDn"}">${t(`실거래 ${gap >= 0 ? "+" : ""}${gap}%`, `${gap >= 0 ? "+" : ""}${gap}% vs sold`)}</em>` : ""}</small></div>
     </div></div>`;
 }
 // 2026-10-15 소유자 결정: 아래 각주의 해석("매물이 실거래보다 높으면 대기 신호")·이유 설명 문장을 빼고, 숫자의 뜻(실거래/매물 정의·판매자 제외)만 라벨로 남긴다.
@@ -976,7 +956,7 @@ function applyRouteState() {
 }
 
 // 리텐션: 워치리스트(핀) + "지난 방문 이후 변동" — localStorage 기반, 서버 불필요
-const WATCH_KEY = "opbx_watch", SEEN_KEY = "opbx_lastseen";
+const WATCH_KEY = "opbx_watch", SEEN_KEY = "opbx_lastseen_usd";
 function watchList() { try { return JSON.parse(localStorage.getItem(WATCH_KEY)) || []; } catch (e) { return []; } }
 function watchHas(code) { return watchList().includes(code); }
 function watchToggle(code) {
@@ -1038,7 +1018,7 @@ function renderSinceLastVisit() {
   const updated = state.data.updated || "";
   const codes = [...(state.data.jp?.list || []), ...(state.data.extra?.list || [])];
   const now = {};
-  for (const code of codes) { const m = boxMidKrw(state.data.sets?.[code] || {}); if (m && m.value != null) now[code] = m.value; }
+  for (const code of codes) { const v = boxMidUsd(state.data.sets?.[code] || {}); if (v != null) now[code] = v; }
   let prev = null; try { prev = JSON.parse(localStorage.getItem(SEEN_KEY)); } catch (e) {}
   try { localStorage.setItem(SEEN_KEY, JSON.stringify({ d: updated, p: now })); } catch (e) {}
   if (!prev || !prev.d || prev.d === updated || !prev.p) return;
@@ -1114,17 +1094,23 @@ function renderMarketStatus() {
 }
 
 // 오늘의 박스 딜: 검수된 최저 매물(배송 포함)이 최근 실거래 중앙값보다 싼 박스만(일본판·영문판), 절약액 큰 순 4개.
-// 기준은 호가가 아니라 실거래(ebaySold.median) — 표본 3건 미만이거나 "현재가"가 아니면 기준으로 안 쓴다(정확도 원칙).
-// "현재가" = 표·세트 페이지와 같은 규칙(build-box-sold-series.js current): 전 계열 마지막 관측일(asOf)로부터 28일 이내.
-// 2026-12-11 까지는 여기만 45일이었다 — 표에는 "—"인 세트(OP-08 일본판, 11-04 중앙값)가 딜에서는 "최근 실거래 $79"로 나올 수 있었다. 가드 DL1.
-const DEAL_SOLD_CURRENT_DAYS = 28;
-function soldAsOfMs() {
-  let asOf = "";
-  for (const s of Object.values(state.data?.sets || {})) for (const ed of ["jp", "en"]) {
-    const u = s?.boxMarket?.[ed]?.ebaySold?.updated;
-    if (u && u > asOf) asOf = u;
-  }
-  return asOf ? Date.parse(asOf) : NaN;
+// 기준은 호가가 아니라 실거래(ebaySold.median) — 표본 3건 미만이거나 "현재가"가 아니면 기준으로 안 쓴다(정확도 원칙). 가드 DL1.
+// 실거래 중앙값이 "현재가"인가 — 표·세트 페이지와 같은 판정. build-box-sold-series.js 가 current(기준일로부터 28일 이내 + 발매된 판)를
+// 계산한 자리에서 boxMarket.<판>.ebaySold.current 로 같이 적는다. 여기서 날짜를 다시 세지 않는다 — 2026-12-11 까지 딜만 45일이라
+// 표에는 "—"인 세트(OP-08 일본판, 11-04 중앙값)가 딜에서는 "최근 실거래 $79"로 나올 수 있었다.
+function soldCurrent(so) {
+  return !!(so && so.median != null && (so.sampleSize || 0) >= 3 && so.current === true);
+}
+// 검증된 최저 실매물 — tools/build-site-facts.js lowestAsk 와 같은 규칙(표본 3건 이상 · 새 제품 · 제목이 개봉/빈 박스/재밀봉/손상을 말하지 않음).
+// 홈 구매 버튼·오늘의 박스 딜·"박스 시세 vs 매물"이 이 함수 하나를 쓴다 — 2026-12-11. 종전엔 자리마다 조건이 달라 같은 세트가
+// 세트 페이지엔 "—", 홈엔 값으로 나오거나, 같은 화면에서 "최저 매물"이 두 값이었다(15분위 호가 vs 최저 총액).
+function verifiedBest(active) {
+  const b = active && active.bestListing;
+  if (!b || b.total == null || !b.url) return null;
+  if ((active.sampleSize || 0) < 3) return null;
+  if (!/new/i.test(b.condition || "")) return null;
+  if (/unseal|open|empty|no packs|missing packs|reseal|damaged/i.test(b.title || "")) return null;
+  return b;
 }
 // 사진은 매물 사진(bestListing.image). 아직 없으면 세트 그림을 앞면으로 한 입체 박스로 대체한다.
 const DEAL_COUNTRY = { US: ["미국", "US"], JP: ["일본", "Japan"], GB: ["영국", "UK"], CA: ["캐나다", "Canada"], AU: ["호주", "Australia"], SG: ["싱가포르", "Singapore"], DE: ["독일", "Germany"], FR: ["프랑스", "France"], HK: ["홍콩", "Hong Kong"], KR: ["한국", "Korea"] };
@@ -1138,14 +1124,11 @@ function renderTodayDeals() {
   if (!el || !state.data) return;
   const deals = [];
   const codes = [...(state.data.jp?.list || []), ...(state.data.extra?.list || [])];
-  const staleBefore = soldAsOfMs() - DEAL_SOLD_CURRENT_DAYS * 86400000;
   for (const code of codes) for (const ed of ["jp", "en"]) {   // 영문판도 딜 후보 — 미국 유저는 영문판을 산다(2026-09-22)
     const set = state.data.sets?.[code];
     const bm = set?.boxMarket?.[ed];
-    const m = bm?.ebayActive, so = bm?.ebaySold, b = m?.bestListing;
-    if (!b || !b.url || b.total == null) continue;
-    if (!/new/i.test(b.condition || "") || /unseal|open box|opened|no packs|missing packs|reseal|damaged/i.test(b.title || "")) continue;   // 개봉 박스는 딜이 아니다(2026-09-22)
-    if (!so || so.median == null || (so.sampleSize || 0) < 3 || !so.updated || !(Date.parse(so.updated) >= staleBefore)) continue;
+    const m = bm?.ebayActive, so = bm?.ebaySold, b = verifiedBest(m);   // 개봉 박스(2026-09-22)·표본 3건 미만 매물은 딜이 아니다
+    if (!b || !soldCurrent(so)) continue;
     if (!(b.total < so.median)) continue;
     deals.push({ code, ed, name: set.nameEn || set.nameKo || code, total: b.total, sold: so.median, soldN: so.sampleSize, soldTo: String(so.updated).slice(5, 10), mid: m.middle, asks: m.sampleSize || 0, currency: so.currency || m.currency || "USD", url: b.url, image: b.image || "", country: b.country || "", shipping: Number(b.shipping) || 0, save: so.median - b.total });
   }

@@ -352,6 +352,20 @@ function summaryTables() {
       cmp("DL1", f, `딜 ${code} ${ed} 최근 실거래`, dollars(m[4]), sold && sold.median != null ? sold.median : null);
     }
   }
+  // 홈(packs.js)이 packs.json 에서 직접 읽는 두 판정이 사실과 같은가 — 2026-12-11.
+  //   · boxMarket.<판>.ebaySold.current(홈 딜·"박스 시세 vs 매물"의 실거래 자격) = 사실에 현재 중앙값이 있는가
+  //   · packs.js verifiedBest 의 제목 규칙·표본 문턱 = build-site-facts lowestAsk(세트 페이지 "Lowest live ask")
+  {
+    const PK = json("data/onepiece-packs.json", {}).sets || {};
+    for (const [code, set] of Object.entries(F.sets)) for (const ed of ["jp", "en"]) {
+      const so = PK[code] && PK[code].boxMarket && PK[code].boxMarket[ed] && PK[code].boxMarket[ed].ebaySold;
+      if (!so) continue;
+      const fs_ = ((set.keyFacts || {})[ed] || {}).sold;
+      cmp("DL1", "data/onepiece-packs.json", `${code} ${ed} ebaySold.current`, String(so.current === true), String(!!(fs_ && fs_.median != null)));
+    }
+    const ruleOf = (src, fn) => { const i = src.indexOf(`function ${fn}(`); if (i < 0) return null; const body = src.slice(i, i + 1200); const re = body.match(/\/unseal[^/\n]*\/i/), n = body.match(/sampleSize[^;\n]*< (\d+)/); return re && n ? `${re[0]} n<${n[1]}` : null; };
+    cmp("DL1", "packs.js", "verifiedBest 규칙 = build-site-facts lowestAsk", ruleOf(read("packs.js"), "verifiedBest") || "(packs.js 에서 못 찾음)", ruleOf(read("tools/build-site-facts.js"), "lowestAsk") || "(build-site-facts 에서 못 찾음)");
+  }
   if (exists("ko/index.html")) {
     const h = read("ko/index.html"), K = F.koHub, d = descOf(h);
     for (const tr of rows(h)) {

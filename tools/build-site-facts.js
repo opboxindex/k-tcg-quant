@@ -136,8 +136,11 @@ function lowestAsk(src, set, ed) {
   const a = set && set.boxMarket && set.boxMarket[ed] && set.boxMarket[ed].ebayActive;
   const bl = a && a.bestListing;
   if (!bl || bl.total == null || !N.epnUrl(bl.url)) return null;
+  // 표본 3건 미만이면 "최저"라고 말하지 않는다 — 2026-12-11. OP-07 일본판: 매물 2건($94.99·$211.84) 중 싼 쪽이 수집기의 "호가 중앙값 절반 미만" 규칙에
+  // 걸려(2건의 중앙값 = 큰 값) $211.84 가 최저 매물로 나갔다(실거래 중앙값 $80). 호가 위젯(liveAsk)·AI 데이터(normalizeActive)·홈(packs.js verifiedBest)과 같은 문턱.
+  if (!Number.isInteger(a.sampleSize) || a.sampleSize < 3) return null;
   if (!/new/i.test(bl.condition || "")) return null;
-  if (/unseal|open|empty|no packs|reseal|damaged/i.test(bl.title || "")) return null;
+  if (/unseal|open|empty|no packs|missing packs|reseal|damaged/i.test(bl.title || "")) return null;
   const fx = (src.packs.fx || {}).usdKrw;
   const toU = (v, cur) => (v == null ? null : cur === "USD" ? v : cur === "KRW" && fx ? v / fx : null);
   const total = toU(bl.total, bl.currency || a.currency);

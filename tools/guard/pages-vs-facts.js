@@ -352,7 +352,8 @@ function summaryTables() {
     cmp("KD1", "ko/index.html", "기준일", first(h, /기준일 (\d{4}-\d{2}-\d{2})\b/), F.dataDate); cmp("KD1", "ko/index.html", "마지막 갱신", first(h, /마지막 갱신 (\d{4}-\d{2}-\d{2})\./), F.dataDate); cmp("KD1", "ko/index.html", "설명문 기준일", first(d, /기준일 (\d{4}-\d{2}-\d{2})/), F.dataDate); cmp("KD1", "ko/index.html", "제목 기준일", first(h, /<title>[^<]*\((\d{4}-\d{2}-\d{2}) 기준\)/), F.dataDate);
     for (const [lbl, v] of [["최고", K.max], ["최저", K.min]]) { const m = d.match(new RegExp(`${lbl} ([A-Z0-9·-]+) ([\\d,]+)원`)); cmp("CH1", "ko/index.html", `설명문 ${lbl} 세트`, m && m[1].split("·").sort().join("·"), v ? [...v.codes].sort().join("·") : null); cmp("CH1", "ko/index.html", `설명문 ${lbl} 원화`, m && m[2], v ? v.krw : null); }
     const up = d.match(/급등 (\S+) ([+-][\d.]+%)/), dn = d.match(/급락 (\S+) ([+-]?[\d.]+%)/);
-    if (K.topUp.length) { cmp("D17", "ko/index.html", "설명문 급등", up && up[1], K.topUp[0]); cmp("D17", "ko/index.html", "설명문 급등률", up && up[2], B[K.topUp[0]].changePct); cmp("D17", "ko/index.html", "설명문 급락", dn && dn[1], K.topDn[0]); cmp("D17", "ko/index.html", "설명문 급락률", dn && dn[2], B[K.topDn[0]].changePct); }
+    if (K.topUp.length) { cmp("D17", "ko/index.html", "설명문 급등", up && up[1], K.topUp[0]); cmp("D17", "ko/index.html", "설명문 급등률", up && up[2], B[K.topUp[0]].changePct); }
+    if (K.topDn.length) { cmp("D17", "ko/index.html", "설명문 급락", dn && dn[1], K.topDn[0]); cmp("D17", "ko/index.html", "설명문 급락률", dn && dn[2], B[K.topDn[0]].changePct); }
     const fx = ans(faqOf(h), /어디 기준인가요/) || "";
     cmp("KO1", "ko/index.html", "환율 문답", first(fx, /₩([\d.]+)\/\$/), F.fx.usdKrw); cmp("KO1", "ko/index.html", "환율 문답 날짜", first(fx, /(\d{4}-\d{2}-\d{2})/), F.fx.date);
     const ds = ldFlat(h).find((j) => j["@type"] === "Dataset"); if (ds && F.coverage.boxCsv) cmp("DS1", "ko/index.html", "Dataset 기간", ds.temporalCoverage, F.coverage.boxCsv.coverage);

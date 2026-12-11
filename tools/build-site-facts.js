@@ -68,6 +68,10 @@ const INPUTS = [
 const CURRENT_DAYS = 28;
 // PSA 10 sold 중앙값 낡음 기준(일) — 홈 packs.js PSA10_STALE_DAYS 와 같은 값. 넘으면 원본 대비 배수(Premium)를 내지 않는다.
 const PSA10_STALE_DAYS = 35;
+// "가장 싼" 순위 주장(홈·box-prices 최저가, 최저가 5개 표·문답, compare 'Lowest JP box price')에 들어갈 수 있는 중앙값 나이(일) — 2026-12-11.
+//   OP-07 일본판: 11-13 중앙값 $80(한 판매자 매물이 끝난 뒤 4주 판매 0)이 "가장 싼 박스"로 나갔는데 그날 최저 실매물은 $212 였다.
+//   표의 값 칸(28일 규칙)·최고가·4주 등락은 그대로다 — 묵은 값은 "지금 가장 싸다"는 순위에만 못 들어간다.
+const CHEAP_FRESH_DAYS = 14;
 const sha1 = (buf) => crypto.createHash("sha1").update(buf).digest("hex");
 const listHtml = (dir) => { try { return fs.readdirSync(path.join(ROOT, dir)).filter((f) => f.endsWith(".html")).sort(); } catch { return []; } };
 function inputHashes() {
@@ -800,29 +804,35 @@ function build(inputs) {
   // ── 홈 요약 문답·box-prices 설명문의 값 — 최저가가 같은(화면 금액 기준) 세트는 표 순서대로 모두(5차 규칙), 28일 넘게 거래 없는 세트는 등락 집계에서 뺀다.
   const usdStr = (n) => "$" + Math.round(n).toLocaleString("en-US");
   const byPrice = rows.filter((b) => b.nowUsd != null).sort((a, b) => b.nowUsd - a.nowUsd);
-  const cheapest = byPrice[byPrice.length - 1] || null;
+  const cheapFresh = (d) => !!(d && sold.asOf && (Date.parse(sold.asOf) - Date.parse(d)) / DAY <= CHEAP_FRESH_DAYS);
+  const freshByPrice = byPrice.filter((b) => cheapFresh(b.nowDate));
+  const cheapest = freshByPrice[freshByPrice.length - 1] || null;
   const withChg = rows.filter((b) => b.changePct != null && b.nowUsd != null);
   const byChg = [...withChg].sort((a, b) => b.changePct - a.changePct);
   const home = {
-    cheapest: cheapest ? { usd: cheapest.nowUsd, codes: rows.filter((b) => b.nowUsd != null && usdStr(b.nowUsd) === usdStr(cheapest.nowUsd)).map((b) => b.code) } : null,
+    cheapFreshDays: CHEAP_FRESH_DAYS, nPriced: byPrice.length,
+    cheapest: cheapest ? { usd: cheapest.nowUsd, codes: rows.filter((b) => b.nowUsd != null && cheapFresh(b.nowDate) && usdStr(b.nowUsd) === usdStr(cheapest.nowUsd)).map((b) => b.code) } : null,
     priciest: byPrice[0] ? { code: byPrice[0].code, usd: byPrice[0].nowUsd } : null,
     runnerUp: byPrice[1] ? { code: byPrice[1].code, usd: byPrice[1].nowUsd } : null,
     withChg: withChg.length, nUp: withChg.filter((b) => b.changePct > 0).length, nDn: withChg.filter((b) => b.changePct < 0).length,
     topUp: byChg[0] ? { code: byChg[0].code, pct: byChg[0].changePct } : null,
     topDn: byChg.length ? { code: byChg[byChg.length - 1].code, pct: byChg[byChg.length - 1].changePct } : null,
-    cheapRows: [...rows].filter((b) => b.nowUsd != null).sort((a, b) => a.nowUsd - b.nowUsd || orderKey(a.code) - orderKey(b.code)).slice(0, 5).map((b) => b.code),
+    cheapRows: [...rows].filter((b) => b.nowUsd != null && cheapFresh(b.nowDate)).sort((a, b) => a.nowUsd - b.nowUsd || orderKey(a.code) - orderKey(b.code)).slice(0, 5).map((b) => b.code),
     // 영문판 최저가 5개 — 세트 페이지 영문판 현재가(sold current.en, 화면 반올림 금액)와 같은 값, 오름차순(2026-12-11: "cheapest one piece booster box" 답이 일본판뿐이었다)
-    cheapRowsEn: codes.map((c) => ({ code: c, usd: sold.sets[c] && sold.sets[c].current && sold.sets[c].current.en && sold.sets[c].current.en.median != null ? Math.round(sold.sets[c].current.en.median) : null }))
-      .filter((x) => x.usd != null).sort((a, b) => a.usd - b.usd || orderKey(a.code) - orderKey(b.code)).slice(0, 5).map((x) => x.code),
+    cheapRowsEn: codes.map((c) => { const e = sold.sets[c] && sold.sets[c].current && sold.sets[c].current.en; return { code: c, usd: e && e.median != null ? Math.round(e.median) : null, d: e ? e.d : null }; })
+      .filter((x) => x.usd != null && cheapFresh(x.d)).sort((a, b) => a.usd - b.usd || orderKey(a.code) - orderKey(b.code)).slice(0, 5).map((x) => x.code),
   };
-  // 한국어 허브 — 최고·최저 박스(화면 원화 반올림 기준, 같은 금액이면 모두)와 급등·급락 3개(등락 내림차순 — 값 없는 세트는 0% 로 놓고 센다, 종전 정렬과 같다).
+  // 한국어 허브 — 최고·최저 박스(화면 원화 반올림 기준, 같은 금액이면 모두)와 급등·급락 최대 3개(등락 내림차순).
+  //   급등은 오른 세트(> 0)만, 급락은 내린 세트(< 0)만 — 2026-12-11: 오른 세트가 2개뿐인 날 "급등" 3번째 줄에 OP-07 +0.0% 가 들어갔다.
   const krwOf = (b) => (b.nowUsd != null && fx.usdKrw ? Math.round(b.nowUsd * fx.usdKrw) : null);
   const priced = rows.filter((b) => krwOf(b) != null);
   const pick = (v) => ({ krw: v, codes: priced.filter((b) => krwOf(b) === v).map((b) => b.code) });
+  const pricedFresh = priced.filter((b) => cheapFresh(b.nowDate));
+  const minKrw = pricedFresh.length ? Math.min(...pricedFresh.map(krwOf)) : null;
   const movers = [...board].sort((a, b) => (b.changePct ?? 0) - (a.changePct ?? 0));
   const koHub = {
-    max: priced.length ? pick(Math.max(...priced.map(krwOf))) : null, min: priced.length ? pick(Math.min(...priced.map(krwOf))) : null,
-    topUp: movers.slice(0, 3).map((b) => b.code), topDn: movers.slice(-3).reverse().map((b) => b.code),
+    max: priced.length ? pick(Math.max(...priced.map(krwOf))) : null, min: pricedFresh.length ? { krw: minKrw, codes: pricedFresh.filter((b) => krwOf(b) === minKrw).map((b) => b.code) } : null,   // 최저는 영어 지면과 같은 규칙(CHEAP_FRESH_DAYS 안 중앙값만)
+    topUp: movers.filter((b) => b.changePct > 0).slice(0, 3).map((b) => b.code), topDn: movers.filter((b) => b.changePct < 0).slice(-3).reverse().map((b) => b.code),
   };
 
   // ── 주간 표 기준 주 — 시리즈 전체에서 가장 늦은 주간 점 날짜. weekly.html 의 데이터일은 시리즈 갱신일.
@@ -896,7 +906,7 @@ function build(inputs) {
     const live = board.filter((b) => b.nowUsd != null);
     const row = (k, label, ties, unit, value, date, extra = {}) => (ties ? { k, label, codes: ties.map((t) => t.code), unit, value: value(ties[0]), dates: ties.map(date), ...extra } : null);
     const out = [
-      row("cheapest", "Lowest JP box price", pick(live, (b) => b.nowUsd, -1, "usd"), "usd", (b) => b.nowUsd, (b) => b.nowDate),
+      row("cheapest", "Lowest JP box price", pick(live.filter((b) => cheapFresh(b.nowDate)), (b) => b.nowUsd, -1, "usd"), "usd", (b) => b.nowUsd, (b) => b.nowDate),
       row("gain", "Largest 4-week gain (JP)", pick(live.filter((b) => b.changePct != null), (b) => b.changePct, 1, "pct"), "pct", (b) => b.changePct, (b) => b.nowDate),
       row("fall", "Largest 4-week fall (JP)", pick(live.filter((b) => b.changePct != null), (b) => b.changePct, -1, "pct"), "pct", (b) => b.changePct, (b) => b.nowDate),
       row("lowMsrp", "Lowest × MSRP (JP)", pick(live, (b) => b.vsMsrp, -1, "x"), "x", (b) => b.vsMsrp, (b) => b.nowDate),

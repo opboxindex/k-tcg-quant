@@ -59,14 +59,29 @@ const rowHtml = (withMsrp) => rows.map((b) => {
   // 구매 링크가 0개였다. 이름 칸 아래 링크 줄에 넣어 표 폭(390px 한 화면)은 그대로 둔다. 홈 요약표(봇용 접힘)는 그대로.
   const ask = withMsrp && s.ask && s.ask.jp;
   const buy = ask ? buyLink({ url: ask.url, price: ask.total, spot: `bp-${slug}`, label: "eBay from" }) : "";
+  // 최저 실매물이 실거래 중앙값과 얼마나 다른가 — 화면의 두 금액(반올림)으로 센다. 2026-12-11: OP-05 는 중앙값 $150 옆 매물이 $404 인데 숫자 둘만 나란히 있었다.
+  const buyGap = buy ? askGap(ask, b.nowUsd) : "";
   // 구매 링크는 링크 줄(rowLinks)과 따로 한 줄 — 모바일(720px 이하)은 styles.css 가 rowLinks 를 통째로 숨겨 처음 단 23개가 폰에서 안 보였다(2026-11-02).
   const links = [enLink, clLink, topLink].filter(Boolean).join(" · ");
   const when = b.nowDate
     ? `<td class="num when" title="Median point ${esc(b.nowDate)}${b.n != null ? ` · ${b.n} sales in its ${b.windowDays ? `${b.windowDays}-day ` : ""}window` : ""}">${esc(mmdd(b.nowDate))}${nCell(b)}</td>`
     : `<td class="num when" title="${esc(NO_MEDIAN)}">—</td>`;
-  return `<tr${none ? ' class="stale"' : ""}><td class="code"><a href="sets/${slug}.html">${esc(b.code)}</a></td><td class="name">${esc(s.nameFull || s.nameEn || "")}${buy ? `<small class="rowBuyLine" style="display:block;margin-top:2px;font-size:12px">${buy}</small>` : ""}${links ? `<small class="rowLinks">${links}</small>` : ""}</td><td class="num">${usd(b.nowUsd)}${withMsrp && b.vsMsrp != null ? `<small class="msrpSub">${b.vsMsrp.toFixed(1)}× MSRP</small>` : ""}</td>${when}<td class="num ${chg == null ? "" : chg > 0 ? "up" : chg < 0 ? "down" : "flat"}">${chg != null ? (chg > 0 ? "+" : "") + chg + "%" : "—"}</td>${withMsrp ? msrpTds(b) : ""}</tr>`;
+  return `<tr${none ? ' class="stale"' : ""}><td class="code"><a href="sets/${slug}.html">${esc(b.code)}</a></td><td class="name">${esc(s.nameFull || s.nameEn || "")}${buy ? `<small class="rowBuyLine" style="display:block;margin-top:2px;font-size:12px">${buy}${buyGap}</small>` : ""}${links ? `<small class="rowLinks">${links}</small>` : ""}</td><td class="num">${usd(b.nowUsd)}${withMsrp && b.vsMsrp != null ? `<small class="msrpSub">${b.vsMsrp.toFixed(1)}× MSRP</small>` : ""}</td>${when}<td class="num ${chg == null ? "" : chg > 0 ? "up" : chg < 0 ? "down" : "flat"}">${chg != null ? (chg > 0 ? "+" : "") + chg + "%" : "—"}</td>${withMsrp ? msrpTds(b) : ""}</tr>`;
 }).join("\n");
 const tr = rowHtml(false);
+// 최저 실매물(구매 버튼과 같은 값 — 검증된 이베이 실매물, 배송 포함)과 실거래 중앙값의 차이, 매물 칸 — 2026-12-11.
+function askGap(ask, soldUsd) {
+  if (!ask || ask.total == null || !soldUsd) return "";
+  const g = Math.round((Math.round(ask.total) / soldUsd - 1) * 100), sign = g > 0 ? "+" : g < 0 ? "−" : "";
+  return ` <span class="askGap" data-ko="실거래 대비 ${sign}${Math.abs(g)}%">${sign}${Math.abs(g)}% vs sold</span>`;
+}
+const askOf = (code, ed) => { const a = ((F.sets[code] || {}).ask || {})[ed]; return a && a.total != null ? a : null; };
+const askTd = (code, ed, spot) => {
+  const a = askOf(code, ed), link = a ? buyLink({ url: a.url, price: a.total, spot, label: "eBay" }) : "";
+  return `<td class="num">${link ? `${link}${a.listings != null ? `<small> / ${a.listings}</small>` : ""}` : "—"}</td>`;
+};
+const listedFrom = (code, ed) => { const a = askOf(code, ed); return a ? `, listed from ${usd(a.total)}` : ""; };
+const ASK_TH = `<th><span data-ko="최저 매물">Listed from</span> <small data-ko="/ 매물 수">/ listings</small></th>`;
 const trBox = rowHtml(true);
 
 
@@ -98,7 +113,7 @@ const topDn = H.topDn ? { code: H.topDn.code, changePct: H.topDn.pct } : null;
 const faqs = [
   {
     q: "How much is a One Piece booster box?",
-    a: `Sealed Japanese One Piece booster boxes currently range from about ${usd(cheapest.nowUsd)} (${andList(cheapAll.map((b) => `${b.code} ${nameOf(b.code)}`))}) to ${usd(priciest.nowUsd)} (${priciest.code} ${nameOf(priciest.code)}) — median of completed eBay sales, as of ${DATA_DATE}.`,
+    a: `Sealed Japanese One Piece booster boxes currently range from about ${usd(cheapest.nowUsd)} (${andList(cheapAll.map((b) => `${b.code} ${nameOf(b.code)}`))}) to ${usd(priciest.nowUsd)} (${priciest.code} ${nameOf(priciest.code)}) — median of completed eBay sales, as of ${DATA_DATE}. Median dates: ${[...cheapAll.map((b) => `${b.code} ${b.nowDate}`), `${priciest.code} ${BOARD[priciest.code].nowDate}`].join(", ")}.`,
   },
   {
     q: "Which One Piece booster box is the most valuable?",
@@ -176,12 +191,12 @@ const cheapRows = H.cheapRows.map((c) => BOARD[c]);   // 가격 오름차순 5�
 const cheapTr = cheapRows.map((b) => {
   const s = F.sets[b.code] || {};
   const slug = b.code.toLowerCase();
-  return `<tr><td><a href="sets/${slug}.html">${esc(b.code)}</a><br><small>${esc(s.nameFull || s.nameEn || "")}</small></td><td class="num">${usd(b.nowUsd)}</td><td class="num when">${esc(b.nowDate || "—")}</td><td class="num">${b.n != null ? b.n : "—"}${b.windowDays ? `<small> / ${b.windowDays}d</small>` : ""}</td></tr>`;
+  return `<tr><td><a href="sets/${slug}.html">${esc(b.code)}</a><br><small>${esc(s.nameFull || s.nameEn || "")}</small></td><td class="num">${usd(b.nowUsd)}</td><td class="num when">${esc(b.nowDate || "—")}</td><td class="num">${b.n != null ? b.n : "—"}${b.windowDays ? `<small> / ${b.windowDays}d</small>` : ""}</td>${askTd(b.code, "jp", `bpc-${slug}`)}</tr>`;
 }).join("\n");
 const cheapSection = cheapRows.length ? `<h2 id="cheapest" data-ko="가장 싼 일본판 부스터 박스">Cheapest Japanese booster boxes</h2>
       <div style="overflow-x:auto">
       <table class="homeSummaryTable tblFit" data-cheapest>
-        <thead><tr><th data-ko="세트">Set</th><th data-ko="박스 시세">Box price</th><th data-ko="기준일">As of</th><th data-ko="창 안 판매 수 / 창">n / window</th></tr></thead>
+        <thead><tr><th data-ko="세트">Set</th><th data-ko="박스 시세">Box price</th><th data-ko="기준일">As of</th><th data-ko="창 안 판매 수 / 창">n / window</th>${ASK_TH}</tr></thead>
         <tbody>
 ${cheapTr}
         </tbody>
@@ -194,24 +209,24 @@ const cheapEn = (H.cheapRowsEn || []).map((c) => ({ code: c, s: F.sets[c] || {},
 const cheapEnSection = cheapEn.length ? `<h2 id="cheapest-english" data-ko="가장 싼 영문판 부스터 박스">Cheapest English booster boxes</h2>
       <div style="overflow-x:auto">
       <table class="homeSummaryTable tblFit" data-cheapest-en>
-        <thead><tr><th data-ko="세트">Set</th><th data-ko="박스 시세">Box price</th><th data-ko="기준일">As of</th><th data-ko="창 안 판매 수 / 창">n / window</th></tr></thead>
+        <thead><tr><th data-ko="세트">Set</th><th data-ko="박스 시세">Box price</th><th data-ko="기준일">As of</th><th data-ko="창 안 판매 수 / 창">n / window</th>${ASK_TH}</tr></thead>
         <tbody>
-${cheapEn.map(({ code, s, e }) => `<tr><td><a href="sets/${code.toLowerCase()}-english.html">${esc(code)}</a><br><small>${esc(s.nameFull || s.nameEn || "")}</small></td><td class="num">${usd(Math.round(e.median))}</td><td class="num when">${esc(e.d || "—")}</td><td class="num">${e.n != null ? e.n : "—"}${e.windowDays ? `<small> / ${e.windowDays}d</small>` : ""}</td></tr>`).join("\n")}
+${cheapEn.map(({ code, s, e }) => `<tr><td><a href="sets/${code.toLowerCase()}-english.html">${esc(code)}</a><br><small>${esc(s.nameFull || s.nameEn || "")}</small></td><td class="num">${usd(Math.round(e.median))}</td><td class="num when">${esc(e.d || "—")}</td><td class="num">${e.n != null ? e.n : "—"}${e.windowDays ? `<small> / ${e.windowDays}d</small>` : ""}</td>${askTd(code, "en", `bpce-${code.toLowerCase()}`)}</tr>`).join("\n")}
         </tbody>
       </table>
       </div>` : "";
 const boxFaqs = [];
 if (cheapRows.length) boxFaqs.push({
   q: "What is the cheapest One Piece booster box?",
-  a: `Cheapest sealed Japanese boxes by median completed eBay sale: ${cheapRows.map((b) => `${b.code} ${nameOf(b.code)} ${usd(b.nowUsd)} (${b.nowDate})`).join(", ")}.${cheapEn.length ? ` Cheapest English boxes: ${cheapEn.map(({ code, e }) => `${code} ${nameOf(code)} ${usd(Math.round(e.median))} (${e.d})`).join(", ")}.` : ""} Dates are each median's date; data ${DATA_DATE}.`,
+  a: `Cheapest sealed Japanese boxes by median completed eBay sale: ${cheapRows.map((b) => `${b.code} ${nameOf(b.code)} ${usd(b.nowUsd)} (${b.nowDate}${listedFrom(b.code, "jp")})`).join(", ")}.${cheapEn.length ? ` Cheapest English boxes: ${cheapEn.map(({ code, e }) => `${code} ${nameOf(code)} ${usd(Math.round(e.median))} (${e.d}${listedFrom(code, "en")})`).join(", ")}.` : ""} Ranked among medians dated within ${H.cheapFreshDays} days; dates are each median's date; "listed from" is the cheapest verified live eBay listing including shipping; data ${DATA_DATE}.`,
 });
 if (cheapEn.length && cheapRows.length) boxFaqs.push({
   q: "Are Japanese or English One Piece booster boxes cheaper?",
-  a: `By median completed eBay sale, the cheapest Japanese box is ${cheapRows[0].code} at ${usd(cheapRows[0].nowUsd)} and the cheapest English box is ${cheapEn[0].code} at ${usd(Math.round(cheapEn[0].e.median))} (data ${DATA_DATE}).`,
+  a: `By median completed eBay sale, the cheapest Japanese box is ${cheapRows[0].code} at ${usd(cheapRows[0].nowUsd)} (${cheapRows[0].nowDate}${listedFrom(cheapRows[0].code, "jp")}) and the cheapest English box is ${cheapEn[0].code} at ${usd(Math.round(cheapEn[0].e.median))} (${cheapEn[0].e.d}${listedFrom(cheapEn[0].code, "en")}); data ${DATA_DATE}.`,
 });
 if (cheapest && priciest) boxFaqs.push({
   q: "How much is a One Piece booster box?",
-  a: `Sealed Japanese boxes sell for ${usd(cheapest.nowUsd)} to ${usd(priciest.nowUsd)} across ${rows.length} sets (${cheapAll.map((b) => b.code).join(", ")} lowest, ${priciest.code} highest) — median of completed eBay sales, data ${DATA_DATE}.`,
+  a: `Sealed Japanese boxes sell for ${usd(cheapest.nowUsd)} to ${usd(priciest.nowUsd)} across the ${H.nPriced} of ${rows.length} sets with a current median (${cheapAll.map((b) => `${b.code} ${b.nowDate}`).join(", ")} lowest, ${priciest.code} ${BOARD[priciest.code].nowDate} highest) — median of completed eBay sales, data ${DATA_DATE}.`,
 });
 const boxFaqLd = boxFaqs.length ? `<script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: boxFaqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) })}</script>` : "";
 const boxFaqSection = boxFaqs.length ? `<h2 id="faq" data-ko="박스 시세 질문">Box price questions</h2>
@@ -263,7 +278,7 @@ const pricesPage = `<!doctype html>
     <meta name="theme-color" content="#0a0c10" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
-    <style>.homeSummaryTable .msrpSub{display:none}@media (max-width:720px){.homeSummaryTable .msrpCol{display:none}.homeSummaryTable .msrpSub{display:block;font-size:11.5px;color:var(--muted);font-weight:400}}
+    <style>.askGap{color:var(--muted);font-weight:400}.homeSummaryTable .msrpSub{display:none}@media (max-width:720px){.homeSummaryTable .msrpCol{display:none}.homeSummaryTable .msrpSub{display:block;font-size:11.5px;color:var(--muted);font-weight:400}}
 ${KF_CSS_BODY}
     </style>
     <script type="application/ld+json">${dsLd}</script>
@@ -277,7 +292,7 @@ ${KF_CSS_BODY}
       <h1>Japanese One Piece booster box prices — all ${rows.length} sets</h1>
       ${boxKf}
       ${AFF_TOP}
-      <p class="note"><span data-ko="이베이 실거래 중앙값 · 기준일 = 그 중앙값 점의 날짜 · n = 그 점의 평균 창(28~56일, 세트별) 안 판매 건수 · 4주 등락 = 28일 전 중앙값 대비 · — = 28일 안에 날짜가 찍힌 중앙값 없음(중앙값은 창 안 판매 6건 이상) · × 정가 = 박스 시세 ÷ 일본판 박스 정가">Median of completed eBay sales · "As of" = date of that median point · n = sales inside its rolling window (28–56 days, set per series) · "4-wk change" = vs the median 28 days earlier · — = no median dated within ${STALE_DAYS} days (a median needs at least 6 sales in its window) · × MSRP = box price ÷ JP box MSRP</span> · ${nUp} up, ${nDn} down</p>
+      <p class="note"><span data-ko="이베이 실거래 중앙값 · 기준일 = 그 중앙값 점의 날짜 · n = 그 점의 평균 창(28~56일, 세트별) 안 판매 건수 · 4주 등락 = 28일 전 중앙값 대비 · — = 28일 안에 날짜가 찍힌 중앙값 없음(중앙값은 창 안 판매 6건 이상) · × 정가 = 박스 시세 ÷ 일본판 박스 정가 · 가장 싼 표 = ${H.cheapFreshDays}일 안에 날짜가 찍힌 중앙값만 · 최저 매물 = 검증된 이베이 실매물 최저가(배송 포함), % 는 실거래 중앙값 대비">Median of completed eBay sales · "As of" = date of that median point · n = sales inside its rolling window (28–56 days, set per series) · "4-wk change" = vs the median 28 days earlier · — = no median dated within ${STALE_DAYS} days (a median needs at least 6 sales in its window) · × MSRP = box price ÷ JP box MSRP · Cheapest tables = medians dated within ${H.cheapFreshDays} days · Listed from / eBay from = cheapest verified live eBay listing incl. shipping, % vs the sold median</span> · ${nUp} up, ${nDn} down</p>
       ${cheapSection}
       ${cheapEnSection}
       <h2 id="all-sets" data-ko="전체 ${rows.length}개 세트">All ${rows.length} sets</h2>

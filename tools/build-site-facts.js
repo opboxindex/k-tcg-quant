@@ -811,6 +811,9 @@ function build(inputs) {
     topUp: byChg[0] ? { code: byChg[0].code, pct: byChg[0].changePct } : null,
     topDn: byChg.length ? { code: byChg[byChg.length - 1].code, pct: byChg[byChg.length - 1].changePct } : null,
     cheapRows: [...rows].filter((b) => b.nowUsd != null).sort((a, b) => a.nowUsd - b.nowUsd || orderKey(a.code) - orderKey(b.code)).slice(0, 5).map((b) => b.code),
+    // 영문판 최저가 5개 — 세트 페이지 영문판 현재가(sold current.en, 화면 반올림 금액)와 같은 값, 오름차순(2026-12-11: "cheapest one piece booster box" 답이 일본판뿐이었다)
+    cheapRowsEn: codes.map((c) => ({ code: c, usd: sold.sets[c] && sold.sets[c].current && sold.sets[c].current.en && sold.sets[c].current.en.median != null ? Math.round(sold.sets[c].current.en.median) : null }))
+      .filter((x) => x.usd != null).sort((a, b) => a.usd - b.usd || orderKey(a.code) - orderKey(b.code)).slice(0, 5).map((x) => x.code),
   };
   // 한국어 허브 — 최고·최저 박스(화면 원화 반올림 기준, 같은 금액이면 모두)와 급등·급락 3개(등락 내림차순 — 값 없는 세트는 0% 로 놓고 센다, 종전 정렬과 같다).
   const krwOf = (b) => (b.nowUsd != null && fx.usdKrw ? Math.round(b.nowUsd * fx.usdKrw) : null);
@@ -985,7 +988,11 @@ function build(inputs) {
   const through = sold.builtFrom?.updated || sold.asOf || "";
   const upcoming = {};
   // 반다이 상품 페이지 확인 — checkedOn = 두 판 상품 페이지에서 데이터 파일의 발매일·정가를 그대로 본 마지막 날(사실이 바뀐 날 modified 와 별도), cardList = 공식 목록 공개 여부와 확인일.
-  const BANDAI = readJson("data/bandai-product-check.json", { sets: {} }).sets || {};
+  const BANDAI_FILE = readJson("data/bandai-product-check.json", { sets: {} });
+  const BANDAI = BANDAI_FILE.sets || {};
+  // 다음 본편(아직 상품 페이지가 없는 다음 OP 번호) — 두 공식 사이트가 200/404 로 답한 마지막 날과 그때의 공개 여부(2026-12-11)
+  const bn = BANDAI_FILE.next || null;
+  const nextMain = bn && bn.code && bn.checkedOn ? { code: bn.code, announced: bn.announced === true, checkedOn: bn.checkedOn } : null;
   for (const page of UP.pages || []) {
     const s = sets[page.code] || null;
     const relOf = (ed) => (s && s.seriesRelease && s.seriesRelease[ed]) || (ed === "jp" ? page.releaseJp : page.releaseEn);
@@ -995,11 +1002,17 @@ function build(inputs) {
     const hasTable = hasRow("jp") || hasRow("en");
     const askAsOf = (ask.jp && ask.jp.d) || (ask.en && ask.en.d) || preorder.updated || "";
     const bc = BANDAI[page.code] || null;
-    const bandai = bc ? { checkedOn: bc.lastOkOn || null, cardList: bc.cardList ? { listed: !!bc.cardList.listed, checkedOn: bc.cardList.checkedOn || null } : null } : null;
+    // preRelease = 영문판 상품 페이지에서 마지막으로 읽은 "Pre-Release Date"(없으면 null) — 그 페이지를 받은 날(lastTriedOn)에만 값이 있다(2026-12-11)
+    const bandai = bc ? { checkedOn: bc.lastOkOn || null, cardList: bc.cardList ? { listed: !!bc.cardList.listed, checkedOn: bc.cardList.checkedOn || null } : null,
+      preRelease: bc.en && bc.en.status === 200 && bc.en.preRelease ? { date: bc.en.preRelease, seenOn: bc.lastTriedOn || null } : null } : null;
     const dates = [page.modified, through, bandai && bandai.checkedOn, bandai && bandai.cardList && bandai.cardList.checkedOn];
     if (hasTable) { dates.push(askAsOf); for (const ed of ["jp", "en"]) dates.push(released(ed) ? s && s.current[ed] && s.current[ed].d : s && s.preRelease[ed] && s.preRelease[ed].last); }
     const prod = (page.facts || []).find((f) => f[0] === "Product");
+    // 검증된 영문판 프리릴리즈 — 사람이 적은 값(set-facts enRelease.preReleaseDate)이 반다이 확인 도구가 그날 영문판 상품 페이지에서 읽은 값과 같을 때만(2026-12-11).
+    const wantPre = (facts.sets && facts.sets[page.code] && facts.sets[page.code].enRelease && facts.sets[page.code].enRelease.preReleaseDate) || null;
+    const preReleaseEn = wantPre && bandai && bandai.preRelease && bandai.preRelease.date === wantPre ? wantPre : null;
     upcoming[page.code] = {
+      preReleaseEn,
       slug: page.slug, modified: page.modified, release: { jp: relOf("jp"), en: relOf("en") }, released: { jp: released("jp"), en: released("en") },
       ask, askAsOf, through, hasTable, pageDate: N.latestDate(...dates), bandai,
       nameJa: prod ? String(prod[1]).split(" · ")[0].replace(/【[^】]*】/g, "").trim() : "",
@@ -1093,7 +1106,7 @@ function build(inputs) {
     latestSets: latestSets(facts, codes, dataDate),
     board, home, koHub, baselines, psaWeekly,
     weekly: { weekEnd, weekStart: src.weekStart, dataDate: seriesDate },
-    releases: { newestOp, nextUp, bandaiAnnouncesReprints: facts.bandaiAnnouncesReprints === true },
+    releases: { newestOp, nextUp, nextMain, bandaiAnnouncesReprints: facts.bandaiAnnouncesReprints === true },
     releaseFacts: buildReleaseFacts(src, datasetUpdatedOn),
     cardLists,
     cardPages,

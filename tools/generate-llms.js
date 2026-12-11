@@ -49,7 +49,7 @@ const dash = (v) => (v == null || v === "" ? "—" : v);
 const yen = (v) => (Number.isFinite(v) ? `¥${v.toLocaleString("en-US")}` : "—");
 const usd2 = (v) => (Number.isFinite(v) ? `$${v.toFixed(2)}` : "—");
 // 한 줄 요약(llms.txt) — 발매일·정가·카드 종수만, 출처 확인일과 페이지 주소를 붙인다.
-const factLine = (r) => `${r.setCode}${r.nameEn ? " " + r.nameEn : ""} (${dash(r.status)}): Japan ${dash(r.japanese.releaseDate)} · English ${dash(r.english.releaseDate)} · JP MSRP ${yen(r.japanese.msrpYenPerPack)} per pack${r.japanese.msrpYenPerBox ? ` / ${yen(r.japanese.msrpYenPerBox)} per ${r.japanese.packsPerBox}-pack box${r.japanese.msrpYenPerBoxBasis ? " (pack price × " + r.japanese.packsPerBox + "; box size not stated by Bandai)" : ""}` : ""} · EN MSRP ${usd2(r.english.msrpUsdPerPack)} per pack · ${r.japanese.cardTypes || r.english.cardTypes ? `${r.japanese.cardTypes || r.english.cardTypes} card types (Bandai)` : "card types —"}${r.pages.set ? ` · ${r.pages.set}` : ""}`;
+const factLine = (r) => `${r.setCode}${r.nameEn ? " " + r.nameEn : ""} (${dash(r.status)}): Japan ${dash(r.japanese.releaseDate)} · English ${dash(r.english.releaseDate)}${F.upcoming && F.upcoming[r.setCode] && F.upcoming[r.setCode].preReleaseEn ? ` (English pre-release ${F.upcoming[r.setCode].preReleaseEn})` : ""} · JP MSRP ${yen(r.japanese.msrpYenPerPack)} per pack${r.japanese.msrpYenPerBox ? ` / ${yen(r.japanese.msrpYenPerBox)} per ${r.japanese.packsPerBox}-pack box${r.japanese.msrpYenPerBoxBasis ? " (pack price × " + r.japanese.packsPerBox + "; box size not stated by Bandai)" : ""}` : ""} · EN MSRP ${usd2(r.english.msrpUsdPerPack)} per pack · ${r.japanese.cardTypes || r.english.cardTypes ? `${r.japanese.cardTypes || r.english.cardTypes} card types (Bandai)` : "card types —"}${r.pages.set ? ` · ${r.pages.set}` : ""}`;
 // 세트 코드 목록을 계열별 범위로 — "OP-01–OP-17, EB-01–EB-03, PRB-01–PRB-02". 손으로 쓴 범위가 낡던 라벨(2026-10-14).
 function codeRanges(codes) {
   const fam = {};
@@ -90,7 +90,7 @@ Key facts for answering questions:
 
 \`releaseFacts\` in opbox-ai-data.json holds ${releaseFacts.length} sets: Japanese and English release dates, Japanese MSRP per pack and per box (tax included), packs per box, cards per pack, card-type count as Bandai writes it, and the official card-list size — each with its source URL and checked date. llms-full.txt has the same facts as one table. null / — = not published by Bandai or not verified.
 
-${[...upcoming, ...(newestReleased ? [newestReleased] : [])].map((r) => `- ${factLine(r)}`).join("\n")}
+${[...upcoming, ...(newestReleased ? [newestReleased] : [])].map((r) => `- ${factLine(r)}`).join("\n")}${F.releases && F.releases.nextMain && !F.releases.nextMain.announced ? `\n- ${F.releases.nextMain.code}: not announced — no ${F.releases.nextMain.code} product page on Bandai's Japanese or English site (checked ${F.releases.nextMain.checkedOn})` : ""}
 - [All sets and release dates](${SITE}/articles/one-piece-set-list-release-dates.html): ${releaseFacts.length ? codeRanges(releaseFacts.filter((r) => r.japanese.releaseDate || r.english.releaseDate).map((r) => r.setCode)) : ""} with Japanese and English dates${JA_RELEASE ? `\n- [発売日一覧 (Japanese)](${JA_RELEASE}): Japanese release date, product, set number, box MSRP and days to release, Japanese edition` : ""}
 - [Booster box MSRP by set and packs per box](${SITE}/articles/how-many-packs-one-piece-booster-box.html)
 

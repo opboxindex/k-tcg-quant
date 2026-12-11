@@ -188,6 +188,38 @@ ${cheapTr}
       </table>
       </div>` : "";
 
+// ── 가장 싼 영문판 박스 5개 + 문답 — 2026-12-11. 빙 AI 인용 "cheapest one piece booster box" 118건(3개월)인데 이 페이지 답은 일본판 표뿐이고 문답·FAQPage 가 없었다.
+//    값은 세트 페이지 영문판 현재가(사실 파일 sets[c].current.en — 이베이 실거래 중앙값·그 점의 날짜·창 안 판매 수), 순서는 사실 파일 home.cheapRowsEn.
+const cheapEn = (H.cheapRowsEn || []).map((c) => ({ code: c, s: F.sets[c] || {}, e: (F.sets[c] && F.sets[c].current && F.sets[c].current.en) || null })).filter((x) => x.e && x.e.median != null);
+const cheapEnSection = cheapEn.length ? `<h2 id="cheapest-english" data-ko="가장 싼 영문판 부스터 박스">Cheapest English booster boxes</h2>
+      <div style="overflow-x:auto">
+      <table class="homeSummaryTable tblFit" data-cheapest-en>
+        <thead><tr><th data-ko="세트">Set</th><th data-ko="박스 시세">Box price</th><th data-ko="기준일">As of</th><th data-ko="창 안 판매 수 / 창">n / window</th></tr></thead>
+        <tbody>
+${cheapEn.map(({ code, s, e }) => `<tr><td><a href="sets/${code.toLowerCase()}-english.html">${esc(code)}</a><br><small>${esc(s.nameFull || s.nameEn || "")}</small></td><td class="num">${usd(Math.round(e.median))}</td><td class="num when">${esc(e.d || "—")}</td><td class="num">${e.n != null ? e.n : "—"}${e.windowDays ? `<small> / ${e.windowDays}d</small>` : ""}</td></tr>`).join("\n")}
+        </tbody>
+      </table>
+      </div>` : "";
+const boxFaqs = [];
+if (cheapRows.length) boxFaqs.push({
+  q: "What is the cheapest One Piece booster box?",
+  a: `Cheapest sealed Japanese boxes by median completed eBay sale: ${cheapRows.map((b) => `${b.code} ${nameOf(b.code)} ${usd(b.nowUsd)} (${b.nowDate})`).join(", ")}.${cheapEn.length ? ` Cheapest English boxes: ${cheapEn.map(({ code, e }) => `${code} ${nameOf(code)} ${usd(Math.round(e.median))} (${e.d})`).join(", ")}.` : ""} Dates are each median's date; data ${DATA_DATE}.`,
+});
+if (cheapEn.length && cheapRows.length) boxFaqs.push({
+  q: "Are Japanese or English One Piece booster boxes cheaper?",
+  a: `By median completed eBay sale, the cheapest Japanese box is ${cheapRows[0].code} at ${usd(cheapRows[0].nowUsd)} and the cheapest English box is ${cheapEn[0].code} at ${usd(Math.round(cheapEn[0].e.median))} (data ${DATA_DATE}).`,
+});
+if (cheapest && priciest) boxFaqs.push({
+  q: "How much is a One Piece booster box?",
+  a: `Sealed Japanese boxes sell for ${usd(cheapest.nowUsd)} to ${usd(priciest.nowUsd)} across ${rows.length} sets (${cheapAll.map((b) => b.code).join(", ")} lowest, ${priciest.code} highest) — median of completed eBay sales, data ${DATA_DATE}.`,
+});
+const boxFaqLd = boxFaqs.length ? `<script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: boxFaqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) })}</script>` : "";
+const boxFaqSection = boxFaqs.length ? `<h2 id="faq" data-ko="박스 시세 질문">Box price questions</h2>
+      <div class="faqList">
+      ${boxFaqs.map((f) => `<details class="homeFaq"><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join("\n      ")}
+      </div>
+      ${boxFaqLd}` : "";
+
 const NAV = `<header class="topbar">
       <a class="brand" href="./"><span class="brandMark">OP</span><span><strong>OP Box Index</strong><small>Booster box research</small></span></a>
       ${navHtml("")}
@@ -247,6 +279,7 @@ ${KF_CSS_BODY}
       ${AFF_TOP}
       <p class="note"><span data-ko="이베이 실거래 중앙값 · 기준일 = 그 중앙값 점의 날짜 · n = 그 점의 평균 창(28~56일, 세트별) 안 판매 건수 · 4주 등락 = 28일 전 중앙값 대비 · — = 28일 안에 날짜가 찍힌 중앙값 없음(중앙값은 창 안 판매 6건 이상) · × 정가 = 박스 시세 ÷ 일본판 박스 정가">Median of completed eBay sales · "As of" = date of that median point · n = sales inside its rolling window (28–56 days, set per series) · "4-wk change" = vs the median 28 days earlier · — = no median dated within ${STALE_DAYS} days (a median needs at least 6 sales in its window) · × MSRP = box price ÷ JP box MSRP</span> · ${nUp} up, ${nDn} down</p>
       ${cheapSection}
+      ${cheapEnSection}
       <h2 id="all-sets" data-ko="전체 ${rows.length}개 세트">All ${rows.length} sets</h2>
       <div style="overflow-x:auto">
       <table class="homeSummaryTable tblFit" data-all-sets>
@@ -256,6 +289,7 @@ ${trBox}
         </tbody>
       </table>
       </div>
+      ${boxFaqSection}
       <p class="note">Updated ${esc(DATA_DATE)} · <a href="free-data.html">Data (JSON/CSV)</a> · <a href="psa-grading.html">Grading population</a> · <a href="auction.html">Auctions</a> · <a href="ko/">한국어</a></p>
     </main>
     <footer class="footer">

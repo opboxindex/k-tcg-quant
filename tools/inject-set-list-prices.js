@@ -128,6 +128,10 @@ const dateCell = (iso, englishPage) => {
   return englishPage && fileExists(`sets/${englishPage}`) ? `<a href="../sets/${englishPage}">${t}</a>` : t;
 };
 
+// 영문판 프리릴리즈 — set-facts 의 enRelease.preReleaseDate 가 반다이 확인 도구(check-bandai-product-pages.js)가 영문판 상품 페이지에서
+// 마지막으로 읽은 "Pre-Release Date" 와 같을 때만 쓴다(2026-12-11). 다르거나 공식 페이지에서 사라졌으면 그리지 않는다(지어내지 않는다).
+const preReleaseOf = (code) => (F.upcoming && F.upcoming[code] && F.upcoming[code].preReleaseEn) || null;   // 판정은 build-site-facts
+
 // ① 맨 위 표
 {
   const order = [spanCode, ...UPCOMING.map((p) => p.code).sort((a, b) => FACTS[a].enRelease.date.localeCompare(FACTS[b].enRelease.date))];
@@ -155,7 +159,10 @@ const dateCell = (iso, englishPage) => {
     const eds = [
       ["Japanese", "일본판", f.jpRelease.date, `¥${f.jpMsrpYenPerPack}`, f.cardTypes],
       ["English", "영문판", f.enRelease.date, `$${f.enRelease.msrpUsdPerPack.toFixed(2)}`, f.enRelease.cardTypes || "—"],
-    ].sort((a, b) => a[2].localeCompare(b[2]));
+    ];
+    const pre = preReleaseOf(code);
+    if (pre) eds.push(["English pre-release", "영문판 프리릴리즈", pre, "—", "—"]);
+    eds.sort((a, b) => a[2].localeCompare(b[2]));
     const rows = eds.map(([ed, edKo, iso, price, types]) => `<tr><td data-ko="${edKo}">${ed}</td><td><strong>${dateCell(iso, ed === "English" ? `${slug}-english.html` : null)}</strong> ${weekday(iso)}</td><td>${esc(price)}</td><td>${esc(types)}</td></tr>`);
     const labels = [];
     const rc = f.jpRarityCounts;
@@ -322,6 +329,23 @@ html = html.replace(/<th class="num">JP box[^<]*<\/th>/g, `<th class="num">JP bo
     const f = FACTS[c];
     qa.push([`When does ${c} come out?`,
       `Bandai lists ${longDate(f.enRelease.date)} for the English release and ${longDate(f.jpRelease.date)} for the Japanese release of ${named(c)}. Pack price: $${f.enRelease.msrpUsdPerPack.toFixed(2)} (English) / ¥${f.jpMsrpYenPerPack} (Japanese), ${f.cardTypes} card types.`]);
+    // 프리릴리즈 — 빙 "op18 prerelease"·"op 18 prerelease date" 검색과 AI 인용(3개월 90여 건)에 날짜로 답한다(2026-12-11)
+    const pre = preReleaseOf(c);
+    if (pre) qa.push([`When is the ${c} pre-release?`,
+      `Bandai's English ${c} product page lists a pre-release date of ${longDate(pre)}. The English release is ${longDate(f.enRelease.date)} and the Japanese release is ${longDate(f.jpRelease.date)}.`]);
+  }
+  // 다음 본편(아직 공식 상품 페이지가 없는 번호) — "op 20 release date" 검색(빙 3위·AI 인용 24건)에 '미발표 + 확인일 + 지난 간격'으로 답한다.
+  // 공개 여부·확인일은 반다이 확인 도구가 매일 두 공식 사이트에서 받은 결과(site-facts releases.nextMain). 공개되면 이 문답은 사라진다.
+  {
+    const nm = F.releases.nextMain;
+    const mains = Object.keys(FACTS).filter((c) => /^OP-\d+$/.test(c) && FACTS[c].jpRelease && FACTS[c].jpRelease.date).sort((a, b) => +a.slice(3) - +b.slice(3));
+    if (nm && !nm.announced && !FACTS[nm.code] && mains.length >= 5) {
+      const last5 = mains.slice(-5), day = (iso) => Date.parse(`${iso}T00:00:00Z`) / 86400000;
+      const gaps = last5.slice(1).map((c, i) => Math.round(day(FACTS[c].jpRelease.date) - day(FACTS[last5[i]].jpRelease.date)));
+      const lastMain = last5[4];
+      qa.push([`When does ${nm.code} release?`,
+        `Bandai has not announced ${nm.code}: neither the Japanese nor the English official site had an ${nm.code} product page when checked on ${longDate(nm.checkedOn)}. The latest announced main set is ${named(lastMain)} — ${datesOf(lastMain)}. The last four gaps between Japanese main-set releases (${last5[0]} to ${lastMain}) were ${gaps.slice(0, 3).join(", ")} and ${gaps[3]} days.`]);
+    }
   }
   qa.push([`When did ${spanCode} release?`,
     `${named(spanCode)} released ${datesOf(spanCode)}. Its sealed Japanese box price is tracked daily on the ${spanCode} page.`]);

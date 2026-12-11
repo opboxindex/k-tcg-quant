@@ -1,10 +1,10 @@
 {
  "note": "Written only by tools/check-bandai-product-pages.js. lastOkOn = last day both Bandai product pages (JP, EN) were fetched and still showed the release date and pack MSRP in data/upcoming-set-pages.json; cardList.checkedOn = last day the Japanese /cardlist/ product selector was fetched. log = every attempt.",
- "updated": "2026-12-10",
+ "updated": "2026-12-11",
  "sets": {
   "EB-06": {
-   "lastOkOn": "2026-12-10",
-   "lastTriedOn": "2026-12-10",
+   "lastOkOn": "2026-12-11",
+   "lastTriedOn": "2026-12-11",
    "ok": true,
    "jp": {
     "url": "https://www.onepiece-cardgame.com/products/eb06.html",
@@ -22,17 +22,18 @@
     "releaseText": "January 29, 2027",
     "releaseFound": true,
     "price": "$4.99",
-    "priceFound": true
+    "priceFound": true,
+    "preRelease": null
    },
    "mismatch": [],
    "cardList": {
     "listed": false,
-    "checkedOn": "2026-12-10"
+    "checkedOn": "2026-12-11"
    }
   },
   "OP-19": {
-   "lastOkOn": "2026-12-10",
-   "lastTriedOn": "2026-12-10",
+   "lastOkOn": "2026-12-11",
+   "lastTriedOn": "2026-12-11",
    "ok": true,
    "jp": {
     "url": "https://www.onepiece-cardgame.com/products/op19.html",
@@ -50,17 +51,18 @@
     "releaseText": "March 5, 2027",
     "releaseFound": true,
     "price": "$4.99",
-    "priceFound": true
+    "priceFound": true,
+    "preRelease": "2027-02-26"
    },
    "mismatch": [],
    "cardList": {
     "listed": false,
-    "checkedOn": "2026-12-10"
+    "checkedOn": "2026-12-11"
    }
   },
   "PEB-01": {
-   "lastOkOn": "2026-12-10",
-   "lastTriedOn": "2026-12-10",
+   "lastOkOn": "2026-12-11",
+   "lastTriedOn": "2026-12-11",
    "ok": true,
    "jp": {
     "url": "https://www.onepiece-cardgame.com/products/peb01.html",
@@ -78,12 +80,13 @@
     "releaseText": "April 23, 2027",
     "releaseFound": true,
     "price": "$7.99",
-    "priceFound": true
+    "priceFound": true,
+    "preRelease": null
    },
    "mismatch": [],
    "cardList": {
     "listed": false,
-    "checkedOn": "2026-12-10"
+    "checkedOn": "2026-12-11"
    }
   }
  },
@@ -791,6 +794,67 @@
    "jp": 200,
    "en": 200,
    "list": 200
+  },
+  {
+   "d": "2026-12-11",
+   "code": "EB-06",
+   "ok": true,
+   "jp": 200,
+   "en": 200,
+   "list": 200
+  },
+  {
+   "d": "2026-12-11",
+   "code": "OP-19",
+   "ok": true,
+   "jp": 200,
+   "en": 200,
+   "list": 200
+  },
+  {
+   "d": "2026-12-11",
+   "code": "PEB-01",
+   "ok": true,
+   "jp": 200,
+   "en": 200,
+   "list": 200
+  },
+  {
+   "d": "2026-12-11",
+   "code": "EB-06",
+   "ok": true,
+   "jp": 200,
+   "en": 200,
+   "list": 200
+  },
+  {
+   "d": "2026-12-11",
+   "code": "OP-19",
+   "ok": true,
+   "jp": 200,
+   "en": 200,
+   "list": 200
+  },
+  {
+   "d": "2026-12-11",
+   "code": "PEB-01",
+   "ok": true,
+   "jp": 200,
+   "en": 200,
+   "list": 200
   }
- ]
+ ],
+ "next": {
+  "code": "OP-20",
+  "jp": {
+   "url": "https://www.onepiece-cardgame.com/products/op20.html",
+   "status": 404
+  },
+  "en": {
+   "url": "https://en.onepiece-cardgame.com/products/op20.html",
+   "status": 404
+  },
+  "announced": false,
+  "checkedOn": "2026-12-11"
+ }
 }

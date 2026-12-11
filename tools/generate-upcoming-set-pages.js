@@ -87,7 +87,7 @@ function validatePage(page) {
 
 const REVEAL_TYPES = { Leader: "리더", Character: "캐릭터", Event: "이벤트", Stage: "스테이지" };
 // 사실 표 라벨 한국어(토글) — 값은 영어 원문 그대로(공식 표기·날짜).
-const FACT_KO = { "Product": "제품", "Japanese release": "일본판 발매일", "English release": "영문판 발매일", "Japanese MSRP": "일본판 정가", "English MSRP": "영문판 정가", "Pack contents": "팩 구성", "Total card types": "카드 종류", "Rarity breakdown (Japanese)": "레어리티(일본판)", "Theme": "테마", "Packs per box": "박스당 팩 수", "Card list": "카드 리스트", "Market-data status": "시세 데이터 상태" };
+const FACT_KO = { "Product": "제품", "Japanese release": "일본판 발매일", "English release": "영문판 발매일", "English pre-release": "영문판 프리릴리즈", "Japanese MSRP": "일본판 정가", "English MSRP": "영문판 정가", "Pack contents": "팩 구성", "Total card types": "카드 종류", "Rarity breakdown (Japanese)": "레어리티(일본판)", "Theme": "테마", "Packs per box": "박스당 팩 수", "Card list": "카드 리스트", "Market-data status": "시세 데이터 상태" };
 const REVEAL_COLORS = { Red: "빨강", Green: "초록", Blue: "파랑", Purple: "보라", Black: "검정", Yellow: "노랑" };
 
 // 발매일 검색(2026-10-02): "one piece op 18 release date" 는 노출 1위인데 순위 7~9위·클릭 0 이었다(Bing 70일).

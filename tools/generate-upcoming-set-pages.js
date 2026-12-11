@@ -485,7 +485,14 @@ function renderPageKo(page) {
   // 설명문 = 이 페이지 표의 값만(발매일·최저 호가). 소개 문구 없음.
   const u = U(page);
   const askBits = [["일본판", u.ask.jp], ["영문판", u.ask.en]].filter(([, a]) => a && a.best).map(([ed, a]) => `${ed} ${usd(a.best.total)}`);
-  const desc = `${page.code} ${name} 부스터박스 발매일 영문판 ${page.releaseEn} · 일본판 ${page.releaseJp}${askBits.length ? ` · 최저 호가 ${askBits.join(" · ")} (이베이${u.askAsOf ? `, ${u.askAsOf} 기준` : ""})` : ""}`;
+  // 2026-12-11: 57자뿐이라 빙 "메타 설명이 짧다"에 걸렸다 — 검증된 영문판 프리릴리즈(사실 파일)와 반다이 공식 팩 정가·카드 종류(releaseFacts)를 덧붙인다. 없는 값은 쓰지 않는다.
+  const rf = (F.releaseFacts || []).find((r) => r.setCode === page.code) || null;
+  const officialBits = [
+    u.preReleaseEn ? `영문판 프리릴리즈 ${u.preReleaseEn}` : "",
+    rf && rf.japanese.msrpYenPerPack && rf.english.msrpUsdPerPack ? `팩 정가 ¥${rf.japanese.msrpYenPerPack} / $${rf.english.msrpUsdPerPack.toFixed(2)}` : "",
+    rf && (rf.japanese.cardTypes || rf.english.cardTypes) ? `카드 ${rf.japanese.cardTypes || rf.english.cardTypes}종(반다이)` : "",
+  ].filter(Boolean);
+  const desc = `${page.code} ${name} 부스터박스 발매일 영문판 ${page.releaseEn} · 일본판 ${page.releaseJp}${officialBits.length ? ` · ${officialBits.join(" · ")}` : ""}${askBits.length ? ` · 최저 호가 ${askBits.join(" · ")} (이베이${u.askAsOf ? `, ${u.askAsOf} 기준` : ""})` : ""}`;
   const breadcrumbSchema = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",

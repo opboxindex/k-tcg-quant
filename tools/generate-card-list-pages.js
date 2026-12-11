@@ -313,7 +313,16 @@ function pageKo(p, rows, nameEn, nameKo, src, box, links) {
   const titleFull = `${label} 카드 리스트 (${n.cards}장) | opboxindex`;
   const title = titleFull.length <= 40 ? titleFull : `${label} 카드 리스트 (${n.cards}장)`;
   const descFull = `${label} 공식 카드 리스트 ${n.cards}장(카드 번호 ${n.numbers}종) — 번호·레어도·종류·색·코스트·파워와 확인된 시세.`;
-  const desc = descFull.length <= 80 ? descFull : `${code} 공식 카드 리스트 ${n.cards}장 — 번호·레어도·종류·색·코스트·파워.`;
+  // 2026-12-11: 80자를 넘으면 41자짜리 한 줄로 떨어져 25장이 빙 웹마스터 "메타 설명이 짧다"에 걸렸다 — 같은 페이지의 요약 숫자(번호 종수·패러렐·레어도별 카드 수)로 80자 안에서 가장 긴 것을 고른다.
+  const rarKo = ["SEC", "SR", "R", "UC", "C", "L"].filter((r) => n.rarity && n.rarity[r] != null).map((r) => `${r} ${n.rarity[r]}`).join("·");
+  const headKo = `${code} 공식 카드 리스트 ${n.cards}장(번호 ${n.numbers}종${n.parallel ? `·패러렐 ${n.parallel}장` : ""})`;
+  const desc = [
+    descFull,
+    rarKo ? `${headKo} · 레어도별 ${rarKo} · 색·코스트·파워·확인된 시세` : "",
+    rarKo ? `${headKo} · 레어도별 ${rarKo} · 색·코스트·파워` : "",
+    rarKo ? `${headKo} · 레어도별 ${rarKo}` : "",
+    `${headKo} — 번호·레어도·종류·색·코스트·파워`,
+  ].find((d) => d && d.length <= 80) || `${code} 공식 카드 리스트 ${n.cards}장 — 번호·레어도·종류·색·코스트·파워.`;
   const crumb = JSON.stringify({ "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [
     { "@type": "ListItem", position: 1, name: "OP Box Index", item: `${SITE}/` },
     { "@type": "ListItem", position: 2, name: "한국어 시세", item: `${SITE}/ko/` },

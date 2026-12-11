@@ -7,6 +7,7 @@
 // 4) 합본 제품코드 OP14-EB04·OP15-EB04 는 영문 OP-14·OP-15 박스다(combined-set-codes.js).
 // 5) 판매일은 eBay 표시일 그대로, 실행 머신 TZ 와 무관(box-sold-ingest.js soldDateOf, 2026-10-01).
 // 6) 시계열 이상치 판정 — OP-07 일본판 9/17·9/24 $134 사고, 발매 주·수준 이동은 남긴다(build-box-sold-series.js, 2026-10-15).
+// 7) 하한은 판별로 다르다 — 일본판 $30(달러 고정)·영문판 ₩90,000. 개봉·봉인 절단·낱팩 묶음은 제목으로 버린다(2026-12-11).
 //
 // 제목·가격·날짜는 C:/Users/kimtt/opbox-heartbeat/box-sold-cdp/box-2026-09-18~30.json 덤프 원문이다.
 // "(합성)" 표시가 붙은 것만 위험 경계를 막으려고 만든 제목이다.
@@ -78,6 +79,30 @@ const DROP = [
 for (const [code, ed, t, k, want] of DROP) {
   const r = judgeItem(item(t, k), code, R, null, ed, "bin");
   assert.equal(r.drop, want, `버려야 할 것이 ${r.drop ? r.drop : "통과"}: ${t}`);
+}
+
+// ── 7. 하한은 판별로 다르다 — 2026-12-11. 두 판 공통 ₩90,000 하한이 환율 따라 $58→$68 로 올라가 일본판 진짜 박스($47~68)를 버렸다.
+//    제목은 box-2026-11-24~12-11 덤프 원문, 원화는 그 판매의 표시가 근처 값이다.
+const FLOOR_CASES = [
+  ["OP-18", "jp", "[Sealed] The Dominance of God  Booster Box One Piece Card Japanese OP-18", 80000, "keep"],
+  ["EB-05", "jp", "ONE PIECE Card Heroines Edition Vol.2 EB-05 Extra Booster BOX JPN New Sealed", 86900, "keep"],
+  ["OP-08", "jp", "One Piece Card Game OP-08 Two Legends Japanese Booster Box Sealed Bandai OP08", 86621, "keep"],
+  ["OP-18", "jp", "ONE PIECE Card Game OP-18 The Dominance of God Booster Box 24 Packs Japanese", 62000, "keep"],
+  ["OP-18", "jp", "One Piece Card Game OP-18 Booster Box Japanese", 30000, "price-out-of-range"],                                   // (합성) 일본판 정가 아래
+  ["OP-18", "en", "One Piece Card Game OP-18 The Dominance of God Booster Box English Sealed", 80000, "price-out-of-range"],     // (합성) 영문판 하한은 그대로
+  ["OP-10", "jp", "Opened One Piece Card Game Royal Blood (OP-10) Booster Box Japanese Edition NM", 52300, "not-sealed"],
+  ["PRB-02", "jp", "One Piece Card Game PRB02 The Best Vol.2 Premium Booster Box Japanese cut Seal", 81200, "not-sealed"],
+  ["OP-14", "jp", "10 Pack Seven Heroes of the Blue OP-14 Booster Box Pack Japanese One Piece", 49500, "not-sealed"],
+  ["OP-17", "jp", "ONE PIECE Card Game OP-17 Booster Box Sealed + 4th Anniversary Pack x4 JP", 234000, "pack-lot"],
+  ["OP-17", "en", "4X PACK (OP-17) THE WORLDS STRONGEST WARRIORS ONE-PIECE TCG BOOSTER BOX (ENG)", 97700, "pack-lot"],
+  ["OP-10", "jp", "Sealed Japanese OP-10 One Piece Royal Bloodline Booster Box Please Read Descrip.", 68820, "read-description"],   // 이베이 상태 Open Box/Used
+  ["PRB-01", "jp", "Japanese PRB-01 Booster Box One Piece TCG Premium Booster (Vol 1)  Read Descrip", 75702, "read-description"],    // 이베이 상태 Open Box/Used
+  ["OP-07", "jp", "[Opened Live] One Piece Japanese OP07: 500 Years In The Future Booster Box", 160000, "keep"],                   // 라이브 개봉 조건의 박스 판매
+  ["OP-06", "en", "One Piece OP-06 Wings of the Captain Booster Box English, Unsealed by Bandai", 300000, "keep"],                // 수축 포장 없이 출고된 영문판 새 박스
+];
+for (const [code, ed, t, k, want] of FLOOR_CASES) {
+  const r = judgeItem(item(t, k), code, R, null, ed, "bin");
+  assert.equal(r.drop || (r.rec && r.rec.qty === 1 ? "keep" : "qty " + (r.rec && r.rec.qty)), want, t);
 }
 
 // ── 1-c. 경계: case 문구를 지운 뒤 다수량이 보이면 모름(null). 케이스를 개당가로 나눠 넣지 않는다.
@@ -269,4 +294,4 @@ let outlierCases = 0;
   assert.deepEqual(OUTLIER, { k: 3.5, refDays: 90, refMinSales: 8, scaleFloor: 0.2 }, "이상치 기준을 바꾸면 위 사례와 전 계열 시뮬레이션을 다시 볼 것");
 }
 
-console.log(JSON.stringify({ ok: true, keep: KEEP.length, drop: DROP.length, combined: COMBINED_CASES.length, dates: 9, outliers: outlierCases }));
+console.log(JSON.stringify({ ok: true, keep: KEEP.length, drop: DROP.length, floor: FLOOR_CASES.length, combined: COMBINED_CASES.length, dates: 9, outliers: outlierCases }));

@@ -15,7 +15,8 @@
 //    단 "w/ Acrylic Case"·"Case Fresh" 처럼 박스 1개에 붙는 case 문구는 케이스가 아니다(box-case-words.js).
 //  - 다수량: lot-quantity.js 규칙 — "x3"/"3 boxes"는 총액÷개수=개당가, 개수 불명은 버림.
 //  - 언어: 제목에 english→en, japanese→jp, 표기 없으면 버림(추측 금지).
-//  - 개당가 문턱: 9만원(≈$58) 미만 버림(팩/오매칭), $5,000 초과 버림(이상치).
+//  - 개당가 문턱: 영문판 9만원 미만·일본판 $30(JP_FLOOR_USD) 미만 버림(팩/오매칭), $8,000 초과 버림(이상치).
+//  - 개봉·봉인 절단·낱팩 묶음(팩 수 20 미만 명시)·"Read Description" 은 값과 무관하게 버림(NOT_SEALED·PACK_COUNT·READ_DESC).
 //  - 날짜: "Sold <날짜>" 파싱 실패·미래 날짜 버림.
 //
 // Run: node tools/box-sold-ingest.js <dump.json>
@@ -45,6 +46,24 @@ const BOOSTER = /booster box/i;
 // 적는 매물이 있다. 단수 "booster pack" 이 보이면 박스가 아니다 — 박스는 "24 booster packs"(복수)로 쓴다.
 // 2026-08-13: 이 두 건이 박스 시세에 $251(OP-01 영문 초판) · $66(PRB-01 영문)으로 섞여 있었다.
 const SINGLE_PACK = /\bbooster pack\b(?!s)/i;
+// 일본판 개당가 하한(달러 고정) — 2026-12-11. 종전 하한은 두 판 공통 ₩90,000 이었다. 7월(환율 1,548)엔 $58 이었는데
+// 원화가 오르며 $68(1,319)이 됐고, 그 사이 일본판 새 세트는 $47~68 에 팔리기 시작했다. 9~12월 덤프 79개를 다시 판정하니
+// 진짜 밀봉 박스 판매가 이 하한에 걸려 빠져 있었다(OP-18 일본판 11/23~12/10 에만 18건) — 아래쪽이 잘려 중앙값이 위로 밀린다.
+// $30 = 일본판 박스 최저 정가(¥4,752) 수준. 밀봉 박스가 일본 정가 아래로 팔린 기록은 덤프에 없다(그 아래는 팩·개봉품).
+// 원화 문턱은 환율 따라 달러값이 움직이므로 달러로 고정한다. 영문판(박스 $200~)은 종전 하한이 잡음을 잘 거르고 있어 그대로 둔다.
+const JP_FLOOR_USD = 30;
+// 개봉품·봉인 절단·낱팩을 "booster box" 제목으로 판 것 — 종전엔 값 하한이 걸렀다. 하한을 내리면서 제목 규칙으로 옮긴다.
+//   실측(일본판 하한 아래): "Opened One Piece Card Game Royal Blood (OP-10) Booster Box Japanese Edition NM" $39.64,
+//   "10 Pack Seven Heroes of the Blue OP-14 Booster Box Pack Japanese" $37.49, "PRB02 ... Booster Box Japanese cut Seal" $61.55.
+//   ⚠️ unsealed 는 넣지 않는다 — 영문판 "Unsealed by Bandai"(수축 포장 없이 출고된 새 박스) 정상 판매가 원장에 200건 넘게 있다.
+//   "[Opened Live]"(라이브 개봉 조건의 박스 판매)·"fresh from open case"·"case opening" 도 박스 판매다.
+const NOT_SEALED = /\bopened\b(?!\s+live)|\bopen\s+(?:box|packs?)\b|\bcut\s*seal|\bhalf\b|\bloose\b|\bbooster box packs?\b/i;
+// "Read Description" 은 상태 단서(개봉·파손)를 설명에 숨긴 매물이다. 제목만으로는 밀봉인지 알 수 없어 버린다.
+//   실측: "Sealed Japanese OP-10 ... Booster Box Please Read Descrip." $50.31, "Japanese PRB-01 Booster Box ... Read Descrip" $55.35
+//   — 두 건 모두 이베이 상품 페이지의 상태가 Open Box/Used 였다(2026-12-11 확인). 제목의 "Sealed" 를 믿을 수 없는 경우다.
+const READ_DESC = /\bread\s+desc/i;
+// 팩 수를 적었는데 한 박스(20~24팩)보다 적으면 낱팩 묶음이다: "10 Pack ...", "4X PACK ...", "+ Anniversary Pack x4".
+const PACK_COUNT = /\b(\d{1,2})\s*x?\s*packs?\b|\bpacks?\s*x\s*(\d{1,2})\b/i;
 const SET_CODE = /\b(OP|EB|PRB|ST)[-\s]?(\d{2})\b/gi;
 
 // 세트 이름으로도 코드를 잡는다 — 2026-08-12 신설.
@@ -160,6 +179,10 @@ function judgeItem(item, targetCode, fxUsdKrw, nameMap, declaredEd, fmt) {
   const t = String(item.t || "");
   if (!BOOSTER.test(t)) return { drop: "not-booster-box" };
   if (SINGLE_PACK.test(t)) return { drop: "single-pack" };
+  if (NOT_SEALED.test(t)) return { drop: "not-sealed" };
+  if (READ_DESC.test(t)) return { drop: "read-description" };
+  const packs = t.match(PACK_COUNT);
+  if (packs && Number(packs[1] || packs[2]) < 20) return { drop: "pack-lot" };
   if (ACCESSORY_ONLY.test(t)) return { drop: "accessory-only" };
   // BAD 의 case 는 12박스 케이스를 막으려는 것이다. 단품 박스에 붙는 case 문구만 지우고 검사한다
   // (box-case-words.js — 9/18~9/30 덤프에서 이 이유로 단품 판매 109건이 빠져 있었다).
@@ -194,7 +217,7 @@ function judgeItem(item, targetCode, fxUsdKrw, nameMap, declaredEd, fmt) {
   if (!Number.isFinite(totalUsd)) return { drop: "bad-currency" };
   const unit = unitPrice(totalUsd, qty);
   // 상한 8000 — OP-01 영문 Blue Bottom(초판)은 실제 $4~6천대다. 5000 이면 그 세트의 진짜 거래를 버린다.
-  if (unit == null || unit < 90000 / fxUsdKrw || unit > 8000) return { drop: "price-out-of-range" };
+  if (unit == null || unit < (ed === "jp" ? JP_FLOOR_USD : 90000 / fxUsdKrw) || unit > 8000) return { drop: "price-out-of-range" };
 
   // ── 언어 신고값 교차검증 — 2026-08-24.
   // eBay Language 패싯은 판매자 신고값이라 영문판이 Japanese 로 신고되는 일이 잦다.
@@ -373,7 +396,7 @@ function ingestNameMap(packs) {
   return buildNameMap(packs, require("./box-sold-urls.js").UPCOMING);
 }
 
-module.exports = { judgeItem, editionOf, soldDateOf, buildNameMap, codesFromName, ingestNameMap };
+module.exports = { judgeItem, editionOf, soldDateOf, buildNameMap, codesFromName, ingestNameMap, JP_FLOOR_USD };
 if (require.main === module) {
   if (!process.argv[2]) { console.error("usage: node tools/box-sold-ingest.js <dump.json>"); process.exit(1); }
   main(process.argv[2]);

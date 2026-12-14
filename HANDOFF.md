@@ -102,6 +102,21 @@
 - 빙 웹마스터 요령: 로그인 = Sign In → Google → "감자감자"(비밀번호 없이). 검색어 `POST /webmasters/api/searchperf/keyword/stats`(PageSize 500 까지, 1000 은 빈 응답), 페이지별은 같은 본문으로 `/page/stats`,
   키워드 조사 `/webmasters/api/keywordresearch/statswithglobalbreakdown`(본문 keyword·siteUrl·StartDate·EndDate). 페이지의 fetch 를 감싸 헤더째 다시 부른다. 빙 검색 결과는 탭을 직접 옮겨 읽는다(웹마스터 탭 안 fetch 는 엉뚱한 결과를 준다).
 
+### 같은 날 — 오늘 매일 갱신이 건너뛰어진 것(도장 바로잡음) + TCG 표본 재조회 준비
+
+- **오늘 예약 실행(49236238296, 07:33Z)은 25초 만에 건너뛰었다** — gate 가 `data/active-listing-audit.json` 의 `updated` 가 오늘이면 예약 실행을 넘긴다.
+  그 도장(2026-12-14T01:43Z)은 아침 복구 커밋 925f26609 에서 내가 로컬로 `audit-active-listings.js` 를 돌려 찍힌 것이고, 실제 수집분은 12/13 20:24Z 실행(49158686577)이다.
+  → `updated` 를 아티팩트 값 `2026-12-13T20:24:41.108Z` 로 되돌렸다(summary·issues 는 아티팩트와 같음). 자가치유는 20시(UTC) 이후 `updated` 가 오늘이 아니면 dispatch 한다(self-heal-policy.js:80) — **오늘 20:17Z 실행이 선렌더 수정의 첫 러너 검증**이다(아직 확인 전).
+  규칙: 아티팩트·수동 복구 뒤 로컬에서 `audit-active-listings.js` 를 돌렸으면 `updated` 를 수집 시각으로 되돌린다(오늘 날짜로 두면 그날 매일 갱신이 통째로 빠진다).
+- **TCG 표본 재조회(소유자 12/14 "어")는 목록·도구까지 준비, 실행 전** — 본 clone `.env` 를 쓰는 명령이라 소유자 승인 창을 거친다.
+  목록 1,517건 = 감시 이력에서 빠진 1,268 + 대기 중인데 30시간을 넘긴 249. 종료일별 12-13 602 · 12-12 641 · 12-11 270(덤 6) · 12-10 1 · 12-07 3.
+  도구(영구 사본) `box-sold-cdp/runs/tcg-recover-1214/`: `tcg-recover-1214.js <repo> <lost.json> <out.json> <from> <to> <max>`(4건 동시, 한도 4,000 미만이면 읽지 않고 끝, 원장에는 안 씀) → `tcg-apply.js <repo> <out.json> --write`(원장 덧붙이기) → `build-tcg-series.js` → 가드 → ship.
+  실행 결과의 `age`(종료일별 시도·읽힘·404·경과 시간)가 이베이가 종료 뒤 몇 시간까지 읽어 주는지의 실측이다.
+- **한도 구조(내 계산, 추정)**: TCG 정산에 돌아가는 몫은 하루 약 3,000콜인데 새 표본이 하루 1,625건, 밀린 것이 약 3,750건(대기 중 끝난 것 2,232 + 위 1,517).
+  30시간 시한이 그대로면 재조회에 쓴 만큼 새 표본이 다시 시한을 넘긴다 → 며칠간 매일 재조회가 필요하다. 시한을 늘리면 워크플로가 오래된 것부터 스스로 따라잡는다.
+  다만 30시간은 8곳에 박혀 있다(settle-tcg.js·topup-tcg-watch.js·collect-tcg-snapshot.js:285·audit-collection-health.js:83·self-heal-policy·collection-continuity·테스트 2개) — 한 상수로 모아 바꾸는 일은 재조회 실측을 본 뒤에 한다(이번 주말 정지 두 건이 급히 넣은 가드 탓이었다).
+- 수집 건강 점검(04:18Z 실패)의 지금 사유는 "TCG 감시 목록에 시한 넘긴 건 249건" 하나. collect-status: todo 0 · autoBroken 0 · gaps 9(전부 TCG 정산 12-10~12-13) · auction-deals.json 3일째(위 건너뜀 탓).
+
 ## 2026-12-11(금) — 박스 sold 적재기: 일본판 가격 하한 고침 + 빠진 판매 41건 보충
 
 - **원인**: 개당가 하한이 두 판 공통 ₩90,000 이었다. 원화가 오르며 달러로 $58(7월)→$68(12월)이 됐고, 일본판 새 세트가

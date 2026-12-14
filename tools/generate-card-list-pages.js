@@ -17,7 +17,7 @@
 // Run: node tools/generate-card-list-pages.js   (generate-card-pages.js 뒤 — 사실 파일이 cards/card-map.json 을 읽는다)
 const fs = require("node:fs");
 const path = require("node:path");
-const { SITE, CSS_VER, esc, usd, pageHead, foot, kfTableAny, KF_CSS, buyLink, AFF_TOP } = require("./set-page-shared");
+const { SITE, CSS_VER, esc, usd, pageHead, foot, kfTableAny, KF_CSS, buyLink, AFF_TOP, epnUrl } = require("./set-page-shared");
 // 영문 카드리스트의 구매 링크(2026-11-02) — 이 페이지들은 빙·검색 유입이 있는데(eb-05-card-list 10월 사용자 94명) 이베이 링크가 0개였다.
 // 값은 세트 페이지 구매 버튼과 같은 최저 실매물(사실 파일 ask·cards[i].psa10Ask)만, customid cl-<세트>-box-jp/en · cl-<번호>. 한국어 판은 그대로.
 const boxBuyLine = (code) => {
@@ -25,7 +25,16 @@ const boxBuyLine = (code) => {
   const bits = [a.jp && buyLink({ url: a.jp.url, price: a.jp.total, spot: `cl-${slug}-box-jp`, label: "JP box" }), a.en && buyLink({ url: a.en.url, price: a.en.total, spot: `cl-${slug}-box-en`, label: "EN box" })].filter(Boolean);
   return bits.length ? `<p class="clBuy">eBay: ${bits.join(" · ")}</p>` : "";
 };
-const hasBuy = (code) => !!boxBuyLine(code) || ((F.sets[code] || {}).cards || []).some((c) => c.psa10Ask && c.psa10Ask.buy);
+// 카드 줄마다 이베이 검색 링크 — 2026-12-14(소유자 "클릭이 계속 떨어져, 올려야 하는데"). GA4 4주 두 번(10/19~11/15 · 11/16~12/13) 동안
+// 카드리스트 방문자 166명(eb-05 125 · op-18 41)이 누른 이베이 링크는 1건이었다(같은 기간 홈 443명 57건 · 발매일 글 535명 29건).
+// 이 페이지에 오는 사람은 카드 한 장을 찾는데 링크는 맨 위 박스 줄과 PSA 10 값이 있는 몇 장뿐이었다.
+// 값은 붙이지 않는다 — 검색 링크는 가격 주장이 아니다. 카드 번호로만 찾는다(이름·패러렐 표기는 판매자마다 달라 결과를 깎는다).
+// customid cls-<공식 ID> — PSA 10 최저 매물 링크(cl-<번호>)와 자리를 가른다. 한국어 판은 그대로.
+const cardSearchLink = (r) => {
+  if (!/^[A-Z]{1,3}\d{2}-\d{3}$/.test(r.num || "")) return "";
+  const href = epnUrl(`https://www.ebay.com/sch/i.html?_nkw=${encodeURIComponent(`One Piece ${r.num}`)}&customid=cls-${anchorOf(r.id)}`);
+  return href ? `<a class="rowBuy" href="${esc(href)}" target="_blank" rel="noopener noreferrer sponsored" aria-label="${esc(r.id)} on eBay">eBay&#8599;</a>` : "";
+};
 const CL = require("./card-list-shared");
 const { addUrls } = require("./sitemap-detail-urls");
 const { navHtmlKo } = require("./site-nav");
@@ -266,7 +275,7 @@ function pageEn(p, rows, nameEn, src, box, links) {
       + `${ourBits.length ? `<span class="sub">${esc(ourBits.join(" · "))}</span>` : ""}</td>`
       + `<td class="wide">${esc(r.rarity)}</td><td class="wide">${esc(TYPE_EN[r.type] || r.type)}</td><td class="wide">${esc(r.color)}</td>`
       + `<td class="num wide">${costShow(r, "Life")}</td><td class="num wide">${dashOr(r.power)}</td>`
-      + `<td class="num wide">${numCell(r.nm, nmSub)}</td><td class="num wide">${numCell(r.auction, aucSub, paid)}</td><td class="num wide">${numCell(r.auctionEn, aucSub, paid)}</td><td class="num wide">${numCell(r.psa10, psaSub)}</td></tr>`;
+      + `<td class="num wide">${numCell(r.nm, nmSub)}</td><td class="num wide">${numCell(r.auction, aucSub, paid)}</td><td class="num wide">${numCell(r.auctionEn, aucSub, paid)}</td><td class="num wide">${numCell(r.psa10, psaSub)}</td><td class="num">${cardSearchLink(r)}</td></tr>`;
   }).join("\n          ");
 
   const linkBits = [
@@ -288,12 +297,12 @@ function pageEn(p, rows, nameEn, src, box, links) {
       ${summaryTable(code, n, src.jp.checked, false)}
       <p class="clMeta"><span data-ko="공식 목록(일본판):">Official list (Japanese):</span> <a href="${esc(src.jp.url)}" target="_blank" rel="noopener noreferrer">Bandai card list</a> checked <time datetime="${src.jp.checked}">${src.jp.checked}</time><br /><span data-ko="영문 이름:">English names:</span> Bandai English card list ${enSrc}<br />${boxBit("jp", "JP box sold median")} · ${boxBit("en", "EN box")}</p>
       <p class="clLinks">${linkBits.join("")}</p>
-      ${hasBuy(code) ? `${AFF_TOP} ${boxBuyLine(code)}` : ""}
+      ${AFF_TOP} ${boxBuyLine(code)}
       ${extraSections(code, rows, n, false)}
       <h2 class="clH2" id="all-cards" data-ko="전체 ${n.cards}장">All ${n.cards} cards</h2>
       ${LEGEND_EN}
       <table class="clTable text">
-        <thead><tr><th data-ko="카드">Card</th><th class="wide" data-ko="레어도">Rarity</th><th class="wide" data-ko="종류">Type</th><th class="wide" data-ko="색">Color</th><th class="num wide" data-ko="코스트/라이프">Cost / Life</th><th class="num wide" data-ko="파워">Power</th><th class="num wide">NM</th><th class="num wide" data-ko="경매 일본판">Auction JP</th><th class="num wide" data-ko="경매 영문판">Auction EN</th><th class="num wide">PSA 10</th></tr></thead>
+        <thead><tr><th data-ko="카드">Card</th><th class="wide" data-ko="레어도">Rarity</th><th class="wide" data-ko="종류">Type</th><th class="wide" data-ko="색">Color</th><th class="num wide" data-ko="코스트/라이프">Cost / Life</th><th class="num wide" data-ko="파워">Power</th><th class="num wide">NM</th><th class="num wide" data-ko="경매 일본판">Auction JP</th><th class="num wide" data-ko="경매 영문판">Auction EN</th><th class="num wide">PSA 10</th><th class="num">eBay</th></tr></thead>
         <tbody>
           ${tr}
         </tbody>

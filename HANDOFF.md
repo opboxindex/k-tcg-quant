@@ -102,20 +102,36 @@
 - 빙 웹마스터 요령: 로그인 = Sign In → Google → "감자감자"(비밀번호 없이). 검색어 `POST /webmasters/api/searchperf/keyword/stats`(PageSize 500 까지, 1000 은 빈 응답), 페이지별은 같은 본문으로 `/page/stats`,
   키워드 조사 `/webmasters/api/keywordresearch/statswithglobalbreakdown`(본문 keyword·siteUrl·StartDate·EndDate). 페이지의 fetch 를 감싸 헤더째 다시 부른다. 빙 검색 결과는 탭을 직접 옮겨 읽는다(웹마스터 탭 안 fetch 는 엉뚱한 결과를 준다).
 
-### 같은 날 — 오늘 매일 갱신이 건너뛰어진 것(도장 바로잡음) + TCG 표본 재조회 준비
+### 같은 날 — 오늘 매일 갱신이 건너뛰어진 것(도장 바로잡음) + TCG 표본 재조회 1,481건 + 재조회 시한 72시간
 
 - **오늘 예약 실행(49236238296, 07:33Z)은 25초 만에 건너뛰었다** — gate 가 `data/active-listing-audit.json` 의 `updated` 가 오늘이면 예약 실행을 넘긴다.
   그 도장(2026-12-14T01:43Z)은 아침 복구 커밋 925f26609 에서 내가 로컬로 `audit-active-listings.js` 를 돌려 찍힌 것이고, 실제 수집분은 12/13 20:24Z 실행(49158686577)이다.
   → `updated` 를 아티팩트 값 `2026-12-13T20:24:41.108Z` 로 되돌렸다(summary·issues 는 아티팩트와 같음). 자가치유는 20시(UTC) 이후 `updated` 가 오늘이 아니면 dispatch 한다(self-heal-policy.js:80) — **오늘 20:17Z 실행이 선렌더 수정의 첫 러너 검증**이다(아직 확인 전).
   규칙: 아티팩트·수동 복구 뒤 로컬에서 `audit-active-listings.js` 를 돌렸으면 `updated` 를 수집 시각으로 되돌린다(오늘 날짜로 두면 그날 매일 갱신이 통째로 빠진다).
-- **TCG 표본 재조회(소유자 12/14 "어")는 목록·도구까지 준비, 실행 전** — 본 clone `.env` 를 쓰는 명령이라 소유자 승인 창을 거친다.
-  목록 1,517건 = 감시 이력에서 빠진 1,268 + 대기 중인데 30시간을 넘긴 249. 종료일별 12-13 602 · 12-12 641 · 12-11 270(덤 6) · 12-10 1 · 12-07 3.
-  도구(영구 사본) `box-sold-cdp/runs/tcg-recover-1214/`: `tcg-recover-1214.js <repo> <lost.json> <out.json> <from> <to> <max>`(4건 동시, 한도 4,000 미만이면 읽지 않고 끝, 원장에는 안 씀) → `tcg-apply.js <repo> <out.json> --write`(원장 덧붙이기) → `build-tcg-series.js` → 가드 → ship.
-  실행 결과의 `age`(종료일별 시도·읽힘·404·경과 시간)가 이베이가 종료 뒤 몇 시간까지 읽어 주는지의 실측이다.
-- **한도 구조(내 계산, 추정)**: TCG 정산에 돌아가는 몫은 하루 약 3,000콜인데 새 표본이 하루 1,625건, 밀린 것이 약 3,750건(대기 중 끝난 것 2,232 + 위 1,517).
-  30시간 시한이 그대로면 재조회에 쓴 만큼 새 표본이 다시 시한을 넘긴다 → 며칠간 매일 재조회가 필요하다. 시한을 늘리면 워크플로가 오래된 것부터 스스로 따라잡는다.
-  다만 30시간은 8곳에 박혀 있다(settle-tcg.js·topup-tcg-watch.js·collect-tcg-snapshot.js:285·audit-collection-health.js:83·self-heal-policy·collection-continuity·테스트 2개) — 한 상수로 모아 바꾸는 일은 재조회 실측을 본 뒤에 한다(이번 주말 정지 두 건이 급히 넣은 가드 탓이었다).
-- 수집 건강 점검(04:18Z 실패)의 지금 사유는 "TCG 감시 목록에 시한 넘긴 건 249건" 하나. collect-status: todo 0 · autoBroken 0 · gaps 9(전부 TCG 정산 12-10~12-13) · auction-deals.json 3일째(위 건너뜀 탓).
+- **TCG 표본 재조회(소유자 12/14 "어") — 08:10~08:15Z 실행, 1,517건 중 1,481건 적재(6f165c144)**. 낙찰 477건.
+  | 종료 예정일 | 시도 | 읽힘 | 404 | 종료 뒤 경과 |
+  |---|---|---|---|---|
+  | 12-13 | 602 | 602 | 0 | 30~32h |
+  | 12-12 | 641 | 641 | 0 | 32~55h |
+  | 12-11 | 270 | 237 | 33 | 57~80h |
+  | 12-10 | 1 | 1 | 0 | 81h |
+  | 12-07 | 3 | 0 | 3 | 163h(12/10 에도 404) |
+  404 36건 = 디지몬 32(12-11 표본, 한 게임에만 몰림 — 시간이 아니라 매물이 내려간 것으로 보임, 추정) · 팰월드 3 · 포켓몬JP 1. 목록 `box-sold-cdp/runs/tcg-recover-1214/gone-404.json`.
+  감사(audit-series-gaps) TCG 문제 9줄 → 1줄(12-13 직전 완료일 — 아직 대기 중인 표본, 워크플로 몫). known-gaps: 팰월드 12-10·12-11·12-12 구조 미달(소실 0, 감시 이력 162개 판 대조) 3건과
+  디지몬 12-11 표본 404 등록, 12-06 팰월드는 30/30 이 돼 해제. 도구 `box-sold-cdp/runs/tcg-recover-1214/`(`tcg-recover-1214.js` → `tcg-apply.js --write` → `build-tcg-series.js` → ship), 빈칸 근거 `palworld-evidence.js <게임> <날짜…>`(같은 폴더).
+- **⚠ 손으로 원장을 올릴 때 collect-tcg 실행과 겹치지 않게 한다** — 08:17Z 자가치유가 쏜 Collect TCG(49242731677)가 정산까지 끝낸 뒤 "Commit changes"에서 실패했다.
+  내 원장 푸시(08:20Z)와 같은 한 줄 JSON 파일(tcg-archive·tcg-series)을 건드려 `git pull --rebase` 가 충돌한 것(내 추정 — 단계 목록만 봤고 로그는 못 읽음). 그 실행이 읽은 행은 아티팩트에만 있고,
+  대기(tcg-watch)는 그대로라 다음 실행이 다시 읽는다(한도만 한 번 더 씀). 규칙: 원장(tcg-archive·tcg-watch·tcg-series)을 손으로 올리기 전에 공개 runs API 로 collect-tcg 가 도는 중인지 보고, 돌고 있으면 끝난 뒤에 올린다.
+- **재조회 시한 30 → 72시간(38f0c67cf)** — 위 실측이 근거(30~55h 1,243/1,243, 57~80h 237/270). 상수는 `tools/tcg-config.js` `TCG_GIVE_UP_HOURS` 한 곳:
+  settle-tcg(대기 정리·읽는 순서 — 급한 표본 = 종료 64h 뒤부터)·topup-tcg-watch·collect-tcg-snapshot(대기 정리)·audit-collection-health(시한 넘김)·self-heal-daily(TCG 밀린 수, 급함 = 시한 10h 전)가 같이 쓴다.
+  원피스 경매(settle-auctions)의 30시간은 그대로. 정산은 이미 원장에 있는 대기를 읽지 않고 뺀다(`dropSettled` — 재조회분 249건이 대기에 남아 1콜씩 쓸 뻔했다). 테스트 `test-ebay-budget-schedule.js`.
+  **러너 확인 전**: 새 코드로 도는 첫 Collect TCG(자가치유 09:17Z 무렵 또는 10:30Z 크론)가 초록인지, 출력 `이미원장` 이 249 근처인지 본다.
+  내 계산(추정): TCG 몫 하루 약 3,000콜 · 새 표본 1,625건/일 · 밀린 것 약 2,000건 → 72시간 안에 이틀쯤이면 따라잡는다. 30시간이었으면 그동안 매일 수백 건이 다시 지워졌다.
+- 수집 건강 점검은 지금 OK(시한 넘김 0). collect-status: todo 0 · autoBroken 0 · gaps 1(12-13 TCG — 대기 중) · auction-deals.json 3일째(매일 갱신 건너뜀 탓, 오늘 20시대 실행에서 풀리는지 볼 것).
+- 이베이 한도 리셋은 겨울에 **08:00Z(17:00 KST)** — 태평양 시간 자정이라 서머타임이 끝나면 한 시간 늦다. `ebay-budget.js` 는 analytics 의 reset 을 먼저 쓰므로 계산은 맞고,
+  크론 주석의 "창 시작 직후(07:20·07:30)"만 겨울에는 창 끝이다. 리셋 직후 4분은 analytics `remaining` 이 옛 값(420)을 줬고 10분 뒤 5000 이었다(재조회 뒤에도 5000 — 늦게 반영된다).
+- 같은 날 모바일: box-prices.html 가장 싼 박스 표 둘이 390px 에서 마지막 열(최저 매물)이 36~44px 잘리던 것 고침(03775489e, styles.css — 12/11 매물 칸 추가 뒤 생긴 것, `audit-mobile-tables` ok).
+  `check.js --gate --fast` 는 이 감사를 건너뛴다 — 표 열을 늘린 날은 `node tools/audit-mobile-tables.js` 를 따로 돌린다.
 
 ## 2026-12-11(금) — 박스 sold 적재기: 일본판 가격 하한 고침 + 빠진 판매 41건 보충
 

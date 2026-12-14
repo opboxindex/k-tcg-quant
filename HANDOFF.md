@@ -18,6 +18,23 @@
   `update-market-data`(주간)는 `npm ci` 가 없어 선렌더를 건너뛴다 → 그 실행 뒤에는 홈 정적 금액이 비고 JS 가 채운다(다음 빌드에서 복구).
   `update-active-listings.yml` 63행 주석("puppeteer-core 는 dev 의존성")은 낡았다.
 
+### 같은 날 — 월요일 등급 인구 수집, TAG W50 공백, TCG 가드 실패 18회(원인 미확인)
+
+- **PSA**(9346 크롬, `runs/psa-1214`): 카드별 393건(팝 리포트 기준일 12/12), 일본판 주간·판별 누적에 W50 점(12/07, 41계열) 추가. W51 은 pending(안 끝난 주), W49 공백은 12/07 에 이미 등록.
+- **TAG**(`node ../box-sold-cdp/tag-run.js <sets.json> <cards.json>`, `runs/tag-1214`): 세트 42계열·카드 380건(12/14).
+  **W50(12/07~12/13) 관측이 없다** — `data/known-gaps.json` 에 TAG 카드별·TAG 세트 누적으로 등록했다.
+  원인: `collect-status` 가 나이(warn 8일)만 봐서 금요일(12/04) 수집 뒤 12/07·12/11 점검에 안 떴다. → `isoWeekly`(psa-pop·tag-pop:
+  이번 ISO 주 관측이 아직 없으면 월요일부터 할 일) 추가, 회귀 검사는 `tools/test-collect-status.js`.
+- **TCG 수집(`collect-tcg`) Guard 단계 실패 18회**: 12/10 23:31Z~12/11 08:17Z 8회, 12/11 23:54Z~12/12 04:47Z 10회, 그 뒤 0회.
+  커밋된 상태 셋(269366f13·de7605bfb·41026e7be)을 깨끗한 LF 복제본에서 그 시각으로 돌리면 가드는 OK 다 — 실패는 그 실행이 받은 데이터 쪽이고
+  **원인은 못 찾았다**(그 워크플로는 `check.js` 를 안 거쳐 "exit code 1" 만 남았다. 로그와 `collect-tcg-data-on-failure` 아티팩트는 로그인이 필요, 12/25~26 만료).
+  TCG 정산 12/10~12/12·표본 회수 12/04·12/09~12/12 미달은 사유를 확인하지 못해 known-gaps 에 **넣지 않았다**.
+  → `guard-invariants.js` 가 워크플로에서 직접 불릴 때 오류 앞 10줄을 주석(`::error::`)으로 낸다(`check.js` 아래에서는 `OPBOX_CHECK` 로 끈다).
+  다음부터는 `api.github.com/repos/opboxindex/k-tcg-quant/check-runs/<job id>/annotations` 로 로그인 없이 읽힌다.
+- **가드 재현 요령**: 이 PC 워크트리는 CRLF 라 옛 커밋을 `git worktree add` 로 풀면 가드가 거짓 오류(AB1 "llms-full 경매 표 0행")를 내고,
+  파일을 덮어쓰면 `PUBLISH_TOUCHED` 가 켜져 환율 차이(경고)가 오류로 바뀐다. `git clone --shared --no-checkout --config core.autocrlf=false <git-common-dir> <tmp>`
+  로 깨끗한 복제본을 만들고, `Date` 를 고정하는 preload(`node -r fakedate.js`, `TZ=UTC`)로 그 시각의 가드를 돌린다.
+
 ## 2026-12-11(금) — 박스 sold 적재기: 일본판 가격 하한 고침 + 빠진 판매 41건 보충
 
 - **원인**: 개당가 하한이 두 판 공통 ₩90,000 이었다. 원화가 오르며 달러로 $58(7월)→$68(12월)이 됐고, 일본판 새 세트가

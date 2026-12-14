@@ -69,7 +69,8 @@ function plan({ pre = false, gate = false, fast = false } = {}) {
 const sec = (ms) => `${(ms / 1000).toFixed(1)}s`.padStart(6);
 const run = (args) => {
   const t0 = Date.now();
-  const r = spawnSync(process.execPath, args, { cwd: ROOT, encoding: "utf8", maxBuffer: 256 * 1024 * 1024 });
+  // OPBOX_CHECK — 자식(가드)이 자기 주석(::error::)을 또 내지 않게 한다. 이유는 아래에서 한 번만 띄운다.
+  const r = spawnSync(process.execPath, args, { cwd: ROOT, encoding: "utf8", maxBuffer: 256 * 1024 * 1024, env: { ...process.env, OPBOX_CHECK: "1" } });
   return { ms: Date.now() - t0, code: r.error ? 1 : (r.status ?? 1), out: `${r.stdout || ""}${r.stderr ? `\n[stderr]\n${r.stderr}` : ""}${r.error ? `\n${r.error.message}` : ""}` };
 };
 

@@ -25,6 +25,7 @@ const ROOT = path.resolve(__dirname, "..");
 const R = (p) => path.join(ROOT, p);
 const readJSON = (p) => JSON.parse(fs.readFileSync(R(p), "utf8"));
 const { nmUsable } = require("./market-data-normalizers");   // 화면이 NM 을 싣는 술어 한 곳(nm 행이 같은 카드를 본다)
+const { isoWeek } = require("./psa-snapshot-select");
 const today = new Date().toISOString().slice(0, 10);
 const daysAgo = (d) => (d ? Math.round((Date.parse(`${today}T00:00:00Z`) - Date.parse(`${d}T00:00:00Z`)) / 86400000) : null);
 // 영업일 기준 경과일 — (d, today] 구간의 평일(월~금) 수. 환율(ECB)은 주말·공휴일에 새 값이 없어서
@@ -216,7 +217,7 @@ const SOURCES = [
   { key: "boxmarket", name: "박스 진행매물 시세(JP/EN)", mode: "auto", every: "매일 03:00 KST",
     wf: "update-active-listings", warn: 2, late: 3, get: pick.packsField("box"), files: [] },
   { key: "psa-pop", name: "PSA 카드별 등급 인구", mode: "manual", every: "주 1회(월)",
-    warn: 8, late: 14, get: pick.field("data/psa-card-pop.json", "updated"), files: ["psa-card-pop.json"],
+    warn: 8, late: 14, isoWeekly: true, get: pick.field("data/psa-card-pop.json", "updated"), files: ["psa-card-pop.json"],
     how: "브라우저로 GemRate 카드별 수집 → node tools/collect-psa-card-pop.js" },
   // PSA 세트 원장 둘 — 2026-09-30 수동으로 정정(전엔 auto·update-market-data). 그 워크플로의 GemRate 단계는 러너 IP 가
   // 막혀 매주 실패한다(continue-on-error — 워크플로 주석: "PSA 는 어차피 매주 월요일에 사람이 로컬에서"). 아래 원장들을 Actions 가
@@ -240,7 +241,7 @@ const SOURCES = [
     warn: 8, late: 14, get: pick.psaFullOldest, files: [],
     how: "psa-weekly 와 같은 작업 — import-gemrate-psa-history.js·import-gemrate-en-totals.js 가 packs.json 의 psaFull·psaFullEn 을 갱신한다" },
   { key: "tag-pop", name: "TAG 등급 인구(박스+카드별)", mode: "manual", every: "주 1회(월)",
-    warn: 8, late: 14, get: pick.earliest(pick.observed("data/tag-card-pop.json"), pick.observed("data/tag-grading-history.json")),
+    warn: 8, late: 14, isoWeekly: true, get: pick.earliest(pick.observed("data/tag-card-pop.json"), pick.observed("data/tag-grading-history.json")),
     files: ["tag-card-pop.json", "tag-grading-history.json"],
     how: "브라우저로 TAG 팝리포트(node tools/tag-pop.js --setup → __tagYear 연도별 → __tagAgg) → node tools/tag-pop-ingest.js(10/10P 분리 포함) + node tools/tag-card-pop-ingest.js" },
   { key: "psa10-sold", name: "PSA10 실거래(sold) 시세", mode: "manual", every: "월 1회",
@@ -286,7 +287,10 @@ const rows = SOURCES.map((s) => {
   let last = null, err = null;
   try { last = s.get(); } catch (e) { err = String(e.message || e).slice(0, 70); }
   const age = s.businessDays ? businessDaysAgo(last) : daysAgo(last);
-  const state = err ? "오류" : age == null ? "없음" : age >= s.late ? "늦음" : age >= s.warn ? "지연" : "정상";
+  // isoWeekly — 감사(audit-series-gaps)가 ISO 주마다 관측 하나를 요구하는 수집원. 이번 주 관측이 아직 없으면 월요일부터 할 일로 올린다.
+  //   나이(warn 8일)만 보면 금요일에 받은 다음 주가 통째로 빈다: TAG 12/04(금) 수집 뒤 12/07·12/11 알림에 안 떠 2026-W50 관측이 없다(2026-12-14).
+  const weekBehind = !!(s.isoWeekly && last && isoWeek(String(last).slice(0, 10)) < isoWeek(today));
+  const state = err ? "오류" : age == null ? "없음" : age >= s.late ? "늦음" : (age >= s.warn || weekBehind) ? "지연" : "정상";
   return { ...s, last, age, state, err };
 });
 

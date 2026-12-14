@@ -100,6 +100,13 @@ for (const r of now.rows.filter((x) => x.mode === "auto")) {
   }
 }
 
+// ── 주 단위 수집원(감사가 ISO 주마다 관측 하나를 요구)은 isoWeekly 여야 한다 — 2026-12-14 ──
+//   나이(warn 8일)만 보면 금요일 수집 뒤 다음 주가 통째로 빈다(TAG 12/04 수집 → 2026-W50 관측 없음).
+for (const key of ["psa-pop", "tag-pop"]) {
+  const r = now.rows.find((x) => x.key === key);
+  if (!r || r.isoWeekly !== true) { fail(`${key}: isoWeekly 가 빠졌다 — 이번 ISO 주 관측이 없어도 할 일로 안 뜬다`); ok = false; }
+}
+
 console.log(JSON.stringify({
   test: ok && !process.exitCode ? "OK" : "FAIL",
   sources: now.rows.length,

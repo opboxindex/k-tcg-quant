@@ -86,7 +86,9 @@ node tools/guard-invariants.js
   값이 아니라 매칭이 바뀐 것을 먼저 의심한다(2026-08-31: x2.26 이 영문판 혼입이었다).
   언제 다시 받을지는 `audit-price-quality.js` 의 psa10_price_stale(35일)이 알려준다.
 
-**TAG 세트·카드** — `tag-pop.js --setup` / `tag-card-pop.js --setup` 후 연도별로 훑는다.
+**TAG 세트·카드** — 9346 크롬 한 탭에서 끝까지 도는 러너가 있다(2026-10-15~, 5분쯤): `node ../box-sold-cdp/tag-run.js $RUN/tag-sets.json $RUN/tag-cards.json`
+→ `node tools/tag-pop-ingest.js $RUN/tag-sets.json` · `node tools/tag-card-pop-ingest.js $RUN/tag-cards.json`. 남은 세트가 있으면 exit 1 이다.
+러너가 안 될 때만 손으로: `tag-pop.js --setup` / `tag-card-pop.js --setup` 후 연도별로 훑는다.
 SPA 라 느리고 렌더러가 얼기도 한다. 결과 회수는 다운로드가 막히므로
 `document.body` 를 비우고 `<pre>` 에 렌더한 뒤 `get_page_text` 로 읽는다(40KB 까지 안전).
 세트는 `window.__tagAgg()` → `node tools/tag-pop-ingest.js <파일>` 한 번이면 10·10P 분리값까지 담긴다.

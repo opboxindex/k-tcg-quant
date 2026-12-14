@@ -58,9 +58,18 @@ async function main() {
   const { errors, warnings } = lib;
   if (errors.length) {
     console.error(JSON.stringify({ guard: "FAIL", errors, ...(warnings.length ? { warnings } : {}) }, null, 2));
+    annotate(errors);
     process.exit(1);
   }
   console.log(JSON.stringify({ guard: "OK", checkedPages: lib.PUBLIC_HTML.length, version: require("./guard/runtime").version(), ...(warnings.length ? { warnings } : {}), checks, ms: Date.now() - t0 }));
 }
 
-main().catch((e) => { console.error(JSON.stringify({ guard: "FAIL", errors: [`guard: 실행 실패 — ${e.stack || e.message}`] }, null, 2)); process.exit(1); });
+// 가드를 직접 부르는 워크플로(collect-tcg·settle-auctions·collect-auction-market·collect-grading·update-fx)에서도 실패 이유가 주석으로 남게 한다.
+// 로그는 로그인해야 읽히지만 주석은 공개 API(check-runs/<job id>/annotations)로 읽힌다. check.js 아래(OPBOX_CHECK)에서는 check.js 가 낸다.
+//   2026-12-14: collect-tcg 가 12/10~12/12 Guard 단계에서 18회 실패했는데 "exit code 1" 만 남아 원인을 찾지 못했다.
+function annotate(errors) {
+  if (!process.env.GITHUB_ACTIONS || process.env.OPBOX_CHECK) return;
+  for (const e of errors.slice(0, 10)) console.log(`::error::guard-invariants: ${String(e).replace(/\r?\n/g, " ").slice(0, 400)}`);
+}
+
+main().catch((e) => { const errors = [`guard: 실행 실패 — ${e.stack || e.message}`]; console.error(JSON.stringify({ guard: "FAIL", errors }, null, 2)); annotate(errors); process.exit(1); });

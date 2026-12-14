@@ -853,8 +853,10 @@ function hubPage() {
           const name = p.name;
           return `<li><a href="${slug(p.code)}-card-list.html"><strong>${p.code}</strong>${name ? " " + esc(name) : ""}</a> — <span data-ko="카드 ${p.counts.cards}장 · 번호 ${p.counts.numbers}종">${p.counts.cards} cards · ${p.counts.numbers} card numbers</span></li>`;
         }).join("\n        ");
+        // 첫 줄 = 전 세트 허브(sets/card-lists.html, 2026-12-14) — 세트별 25장이 한 표로 모인 페이지로 가는 길.
         return `<h2 id="card-lists" data-ko="공식 카드 리스트">Official card lists</h2>
       <ul class="chaseList">
+        <li><a href="card-lists.html"><strong data-ko="원피스 카드 리스트 — 전 ${lists.length}세트 한 표">One Piece card list — all ${lists.length} sets in one table</strong></a></li>
         ${li}
       </ul>`;
       })()}

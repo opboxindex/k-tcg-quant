@@ -79,6 +79,29 @@
 - **이베이 한도(12/14 06:21Z 실측)**: 남은 550/5,000, 리셋은 API 값으로 **08:00Z(17시 KST)** — `ebay-budget.js` 주석·`RESET_UTC_HOUR` 는 07:00 이지만 API 값을 먼저 쓰니 동작은 맞다(겨울 시간 차이로 보임, 추정).
   남은 550 은 원피스 정산 몫이라 TCG 재조회에 쓰지 않았다. 남은 TCG 표본 재조회는 리셋 뒤 여유분으로(소유자 승인 필요).
 
+### 같은 날 — 소유자 "유입 좀 늘려봐, 네가 할 수 있는 걸 더 해봐" → 빙 스니펫 날짜 + 카드리스트 허브
+
+- **빙 웹마스터 실측(화면·내부 API 에서 읽음, 4주 11/16~12/13)**: 노출 1,799 · 클릭 174(직전 4주 3,369 · 220). 페이지별 노출·클릭·평균 순위 —
+  발매일 글 4,844·154·4.7(클릭의 88%) · box-prices 404·11·5.3 · how-many-packs 256·2·3.1 · ja/release-dates 254·11·5.9 · 가격 가이드 179·4·5.4 · 홈 156·4 · sets/op-18 126·1·7.6 · sets/op-19 86·0·6.9 · op-17-card-list 79·3·7.4.
+  검색어 묶음 — 발매 1,002·74 · 박스 207·38 · 가격 124·15 · 일본어 102·11 · 카드리스트 84·14. 노출은 큰데 클릭 0: "op 18 release date" 261(6.0위) · "one piece release date" 98(8.3위) · "op 19 release date" 66(6.2위) · "eb06 release date" 36(6.2위).
+  구글(GSC 28일)은 클릭 4 · 노출 342 · 평균 50.4위 — 지금 유입은 빙 계열(빙·덕덕고·야후·에코시아·ChatGPT, 4주 약 500세션)에서 온다. sets/op-19·eb-06 은 빙 URL 검사에서 "Indexed successfully".
+- **원인 하나를 화면에서 확인**: 빙은 스니펫 날짜로 `datePublished` 를 쓴다. "op 19 release date" 결과 5위인 우리 글이 **"Jul 16, 2026"** 으로, sets/op-19 는 "Nov 30, 2026", 가격 가이드는 "Jul 6, 2026" 으로 찍혔다.
+  게시일이 없는 box-prices·sets/index·홈은 "3 days ago"·"7 hours ago". 10/14 에 바이라인을 Updated 먼저로 바꾼 것(W3)은 두 달 뒤에도 효과가 없었다.
+- **고친 것 ①(a98a65336 + 다음 커밋)**: 매일 갱신하는 글 7편(발매일 글 + 시세 주입 글 6편: best-box·how-many-packs·japan-vs-english·jp-vs-en-data-2026·price-guide·sea)과
+  발매 전 세트 3장(영·한)에서 최초 게시일을 JSON-LD·`article:published_time`·바이라인 어디에도 내지 않는다. `sync-article-dates.js` 의 `NO_PUBLISHED`(여기 든 글에 datePublished 가 다시 생기면 가드 AD1 이 막는다),
+  `generate-upcoming-set-pages.js`, 가드 UP1(Updated 만 있고 Published 없음). 본문이 그대로인 글 11편은 게시일을 그대로 낸다. `data/upcoming-set-pages.json` 의 `published` 는 기록으로만 남는다.
+- **고친 것 ②(aa01a0293)**: `sets/card-lists.html` 신설(`generate-card-list-pages.js` `pageHub`) — 25세트·3,888장 한 표(카드 수·번호 종수·발매일·레어도별·패러렐·SP·이베이 검색 `clh-<세트>`) + 발매 예정 3세트 "미공개 · 반다이 목록 확인일".
+  근거: 빙 키워드 조사(9/14~12/11) "one piece card list" 1,107회 · "one piece cards" 4,475회인데 이 말에 답하는 페이지가 없었다. 값은 싣지 않는다(금액은 세트별 페이지에만).
+  발매일은 `releaseFacts`(발매일 글과 같은 원천). 세트별 카드리스트 50장의 "All card lists" 와 sets/index 카드리스트 구획 첫 줄이 여기로 간다. 가드 L3·audit-seo 는 허브를 카드리스트 규칙(CollectionPage·ItemList·BreadcrumbList)으로 본다.
+  확인: 로컬 1280·375 폭 가로 넘침 0(375 에선 Set·Cards·eBay), 내부 링크 404 0, 라이브 200, IndexNow 200 OK.
+- **측정(12/24 무렵, 카드리스트 `cls-*` 와 함께)**: ① 빙 결과에서 발매일 글 날짜 표기가 바뀌었는지(지금 "Jul 16, 2026") ② 빙 페이지별 CTR — 발매일 글 3.2%(154/4,844), 가격 가이드 2.2%, how-many-packs 0.8% ③ `sets/card-lists.html` 노출·순위.
+  빙 "one piece card list" 1쪽은 공식 사이트 3곳·카드 DB 6곳이라 허브가 머리 검색어 상위에 든다는 보장은 없다(추정: 긴 꼬리부터).
+- **해 보고 안 한 것**: 발매 전 세트의 빈 카드리스트 페이지 미리 만들기(내용이 "미공개" 한 줄 — 찾는 사람이 원하는 공개 카드가 없다), 일본어 카드리스트 25장(ja/release-dates 가 4주 11클릭·CTR 4.3% 라 다음 후보 —
+  기존 페이지 hreflang 을 건드려야 해 소유자 확인 필요), 한국어·일본어 페이지 이베이 링크(네이버 4주 48세션).
+  빙 일본어 결과는 ja/release-dates 를 "2026年1月31日"(본문 속 날짜)로 찍는다 — 원인 미확인.
+- 빙 웹마스터 요령: 로그인 = Sign In → Google → "감자감자"(비밀번호 없이). 검색어 `POST /webmasters/api/searchperf/keyword/stats`(PageSize 500 까지, 1000 은 빈 응답), 페이지별은 같은 본문으로 `/page/stats`,
+  키워드 조사 `/webmasters/api/keywordresearch/statswithglobalbreakdown`(본문 keyword·siteUrl·StartDate·EndDate). 페이지의 fetch 를 감싸 헤더째 다시 부른다. 빙 검색 결과는 탭을 직접 옮겨 읽는다(웹마스터 탭 안 fetch 는 엉뚱한 결과를 준다).
+
 ## 2026-12-11(금) — 박스 sold 적재기: 일본판 가격 하한 고침 + 빠진 판매 41건 보충
 
 - **원인**: 개당가 하한이 두 판 공통 ₩90,000 이었다. 원화가 오르며 달러로 $58(7월)→$68(12월)이 됐고, 일본판 새 세트가

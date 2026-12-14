@@ -31,7 +31,8 @@ const DIR = path.join(ROOT, "articles");
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const longDate = (iso) => { const [y, m, d] = iso.split("-").map(Number); return `${MONTHS[m - 1]} ${d}, ${y}`; };
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
-const NO_PUBLISHED = new Set(["articles/one-piece-set-list-release-dates.html"]);
+// 발매일 글 + 시세를 매일 주입하는 글 6편(가격 가이드가 Bing 에 "Jul 6, 2026" 으로 찍혔다). 본문이 그대로인 글은 게시일을 그대로 낸다.
+const NO_PUBLISHED = new Set(["one-piece-set-list-release-dates", "best-one-piece-booster-box", "how-many-packs-one-piece-booster-box", "japan-vs-english", "japanese-vs-english-box-price-data-2026", "one-piece-booster-box-price-guide", "one-piece-booster-box-prices-sea"].map((x) => `articles/${x}.html`));
 
 // Article 계열 JSON-LD 블록(문자열 그대로) — 서식(공백 유무)을 보존하려고 파싱 결과가 아니라 원문을 고친다.
 function articleLd(html) {

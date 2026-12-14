@@ -59,4 +59,12 @@ function tcgOffHour(at) {
   return h < TCG_SNAPSHOT_STD_HOURS.from || h >= TCG_SNAPSHOT_STD_HOURS.to;
 }
 
-module.exports = { TCGS, TCG_KEYS, EXCLUDED_TCG_KEYS, TCG_SCHEDULE_UTC, TCG_WATCH_PER_GAME, TCG_WATCH_PER_GAME_MIN, TCG_SNAPSHOT_PAGES, TCG_SNAPSHOT_CALLS, TCG_SNAPSHOT_RESERVE, TCG_SNAPSHOT_STD_HOURS, tcgOffHour };
+// 끝난 경매를 이베이 getItem 으로 다시 읽기를 포기하는 시한(종료 후 시간). settle-tcg(대기 정리·읽는 순서)·topup-tcg-watch·
+// collect-tcg-snapshot(대기 정리)·audit-collection-health(시한 넘김)·self-heal-daily(밀린 수)가 이 값 하나를 쓴다.
+// 2026-12-14: 30 → 72. 종전 30 은 "그 뒤엔 이베이가 조회를 막는다"는 가정이었는데 실측은 달랐다 — 12/14 08:10~08:15Z 에 시한을 넘긴
+// 1,517건을 다시 읽으니 종료 30~55시간 뒤 1,243건은 전부 읽혔고, 57~80시간 뒤 270건은 237건이 읽혔다(404 33건 중 32건이 한 게임 —
+// 시간이 아니라 그 매물이 내려간 것). 주말에 한도가 바닥나면 30시간 안에 못 읽은 표본이 대기에서 지워져(12/11~12/13 1,268건) 사람이
+// 손으로 다시 읽어 메워야 했다. 72 면 한도가 돌아온 뒤 정산이 오래된 표본부터 스스로 따라잡는다. 80시간 너머는 실측이 없어 더 늘리지 않는다.
+const TCG_GIVE_UP_HOURS = 72;
+
+module.exports = { TCG_GIVE_UP_HOURS, TCGS, TCG_KEYS, EXCLUDED_TCG_KEYS, TCG_SCHEDULE_UTC, TCG_WATCH_PER_GAME, TCG_WATCH_PER_GAME_MIN, TCG_SNAPSHOT_PAGES, TCG_SNAPSHOT_CALLS, TCG_SNAPSHOT_RESERVE, TCG_SNAPSHOT_STD_HOURS, tcgOffHour };

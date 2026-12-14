@@ -5,6 +5,7 @@ const { previousDayAssessment } = require("./collection-continuity");
 const { buildHealPlan, hasThreeConsecutiveFailures } = require("./self-heal-policy");
 const { createGitHubWorkflowClient, ensureWorkflowDispatch } = require("./workflow-dispatch");
 const { nextReset } = require("./ebay-budget");
+const { TCG_GIVE_UP_HOURS } = require("./tcg-config");
 
 const ROOT = path.resolve(__dirname, "..");
 const DAY = 86400000;
@@ -43,7 +44,7 @@ function backlogSummary(pending, nowMs, giveUpHours = 30) {
     if (ageHours > giveUpHours) { lost += 1; continue; }
     due += 1;
     oldestHours = Math.max(oldestHours, ageHours);
-    if (ageHours > 20) urgent += 1;
+    if (ageHours > giveUpHours - 10) urgent += 1;   // 마감 10시간 안 — 시한 30(원피스)이면 종전과 같은 20시간
   }
   return { due, urgent, lost, oldestHours: Math.round(oldestHours) };
 }
@@ -108,7 +109,7 @@ function inspectArtifacts(now = new Date()) {
   }
   const search = { liveWatched, newestEndMinutes: newestEnd ? Math.round((nowMs - newestEnd) / 60000) : 9999 };
   const tcgWatch = readJson("data/tcg-watch.json");
-  const tcgBacklog = backlogSummary(tcgWatch?.pending, nowMs);
+  const tcgBacklog = backlogSummary(tcgWatch?.pending, nowMs, TCG_GIVE_UP_HOURS);
   // eBay 쿼터 창(07:00 UTC 리셋) 기준으로 "이번 창의 첫 실행이 있었나"를 산출물 도장으로 본다 — 2026-09-03.
   // GitHub 이 창 첫 크론(07:20 전수 검색·07:30 TCG)을 통째로 건너뛰었는데, 종전 기준(오늘 스냅샷 있음·backlog 800)
   // 으로는 정상으로 보여 4,800콜이 놀았다. 크론 실행 이력이 아니라 파일의 도장(sweptAt·checkedAt)을 믿는다.

@@ -146,25 +146,34 @@ console.log("eBay budget schedule tests passed");
   assert.match(fs.readFileSync(path.join(__dirname, "..", ".github", "workflows", "update-active-listings.yml"), "utf8"), /check-ebay-quota\.js --min \d+ --reserve tcgSnapshot/, "진행 매물 갱신 게이트도 스냅샷 몫을 남긴다");
 }
 
-// TCG 정산 순서 — 마감(종료 + 30h) 8시간 안 표본(base)을 먼저, 나머지는 게임별로 돌아가며(2026-10-14).
+// TCG 정산 순서 — 마감(종료 + GIVE_UP_HOURS) 8시간 안 표본(base)을 먼저, 나머지는 게임별로 돌아가며(2026-10-14).
 {
   const { pickDue, GIVE_UP_HOURS, URGENT_HOURS } = require("./settle-tcg");
   const now = at("2026-10-14T12:00:00Z");
   const ago = (h) => new Date(now - h * 3600000).toISOString();
+  const U = GIVE_UP_HOURS - URGENT_HOURS;   // 종료 뒤 이 시간부터 급한 표본
   const pending = [
     { id: "a-new", g: "a", end: ago(1) },
     { id: "a-new2", g: "a", end: ago(2) },
     { id: "b-new", g: "b", end: ago(3) },
-    { id: "c-urg1", g: "c", end: ago(25) },
-    { id: "c-urg2", g: "c", end: ago(24) },
-    { id: "c-urg3", g: "c", end: ago(23) },
-    { id: "a-xurg", g: "a", end: ago(26), extra: true },   // 여유분은 마감이 임박해도 앞당기지 않는다
-    { id: "b-dead", g: "b", end: ago(31) },                 // 시한 지남
+    { id: "c-urg1", g: "c", end: ago(U + 3) },
+    { id: "c-urg2", g: "c", end: ago(U + 2) },
+    { id: "c-urg3", g: "c", end: ago(U + 1) },
+    { id: "a-xurg", g: "a", end: ago(U + 4), extra: true },   // 여유분은 마감이 임박해도 앞당기지 않는다
+    { id: "b-dead", g: "b", end: ago(GIVE_UP_HOURS + 1) },                 // 시한 지남
     { id: "b-live", g: "b", end: ago(-1) },                 // 아직 안 끝남
   ];
-  assert.equal(GIVE_UP_HOURS - URGENT_HOURS, 22);
+  assert.equal(GIVE_UP_HOURS, require("./tcg-config").TCG_GIVE_UP_HOURS, "정산 시한은 tcg-config 한 곳");
+  assert.equal(GIVE_UP_HOURS, 72, "2026-12-14 실측(종료 30~55h 1,243/1,243 · 57~80h 237/270 읽힘)으로 30 → 72");
+  assert.equal(URGENT_HOURS, 8);
+  { const tu = fs.readFileSync(path.join(__dirname, "topup-tcg-watch.js"), "utf8"), sn = fs.readFileSync(path.join(__dirname, "collect-tcg-snapshot.js"), "utf8"), hl = fs.readFileSync(path.join(__dirname, "audit-collection-health.js"), "utf8");
+    for (const [name, src] of [["topup", tu], ["snapshot", sn], ["health", hl]]) { assert.match(src, /TCG_GIVE_UP_HOURS/, `${name} 도 같은 상수를 쓴다`); assert.doesNotMatch(src, /\b30 \* 3600 \* 1000/, `${name} 에 30시간이 따로 박혀 있지 않다`); } }
   assert.deepEqual(pickDue(pending, now, 3).map((p) => p.id), ["c-urg1", "c-urg2", "c-urg3"], "마감 8시간 안 표본이 다른 게임보다 먼저");
   assert.deepEqual(pickDue(pending, now, 7).map((p) => p.id), ["c-urg1", "c-urg2", "c-urg3", "b-new", "a-new2", "a-new", "a-xurg"], "그 뒤는 종전 규칙(게임별 순환, 표본 먼저·여유분 뒤, 오래된 것부터)");
   assert.equal(pickDue(pending, now, 100).length, 7, "시한 지난 것·안 끝난 것은 빼고 전부");
+  // 이미 원장에 있는 대기는 읽지 않는다 — 2026-12-14.
+  const { dropSettled } = require("./settle-tcg");
+  assert.deepEqual(dropSettled(pending, new Set(["c-urg1", "a-new"])).map((p) => p.id), ["a-new2", "b-new", "c-urg2", "c-urg3", "a-xurg", "b-dead", "b-live"], "원장에 있는 id 만 빠지고 순서는 그대로");
+  assert.deepEqual(dropSettled(pending, new Set()).length, pending.length);
 }
 console.log("eBay budget snapshot-reserve / settle order tests passed");

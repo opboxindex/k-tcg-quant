@@ -13,6 +13,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const { settleBudget, RESERVE_KEYS } = require("./ebay-budget");
+const { TCG_GIVE_UP_HOURS } = require("./tcg-config");
 
 const ROOT = path.join(__dirname, "..");
 const WATCH = path.join(ROOT, "data", "tcg-watch.json");
@@ -28,8 +29,8 @@ const ARCHIVE = path.join(ROOT, "data", "tcg-archive");
 // 배분 규칙은 tools/ebay-budget.js 한 곳에 있다.
 const MIN_PER_RUN = 60;
 const MAX_PER_RUN_CAP = 1500;     // 워크플로 타임아웃(30분) 안에 드는 상한 — 건당 0.54초 ≈ 13.5분. 창 마감 드레인 회차가 남은 몫을 다 쓰도록 900→1500(2026-09-08)
-const GIVE_UP_HOURS = 30;         // 이보다 오래된 건 조회가 안 될 수 있다 — 추측하지 않고 버린다.
-// 마감(종료 + 30시간)까지 이 시간 안으로 남은 표본(base)은 다른 것보다 먼저 읽는다 — 2026-10-14.
+const GIVE_UP_HOURS = TCG_GIVE_UP_HOURS;   // 종료 후 이 시간이 지난 건 추측하지 않고 버린다(tcg-config — 2026-12-14 실측으로 30 → 72).
+// 마감(종료 + GIVE_UP_HOURS)까지 이 시간 안으로 남은 표본(base)은 다른 것보다 먼저 읽는다 — 2026-10-14.
 // 종전엔 게임별로 한 건씩 돌아가며 뽑아서, 한 게임에 마감 임박 표본이 몰려 있어도 덜 급한 다른 게임 표본·여유분과
 // 같은 비율로만 읽혔고, 쿼터가 얇은 창에서 그 나머지가 시한을 넘겼다(표본일 기준 base 소실 60일 4,517건 — 2026-10-14 감사).
 // 예약을 새로 잡지는 않는다 — 원피스 몫은 그대로고, TCG 가 받은 몫 안에서 읽는 순서만 바꾼다.
@@ -39,8 +40,13 @@ const URGENT_HOURS = 8;
  * 이번 회차에 읽을 대기 목록(최대 n건). 순서:
  *   ① 마감 URGENT_HOURS 안의 표본(base) — 게임별로 돌아가며, 게임 안에서는 오래된 것부터
  *   ② 나머지 — 게임별로 돌아가며, 게임 안에서는 표본 먼저·여유분(extra) 뒤, 같은 급은 오래된 것부터(2026-09-03·09-07 규칙)
- * 끝나지 않은 것과 시한(30시간)이 지난 것은 뺀다.
+ * 끝나지 않은 것과 시한(GIVE_UP_HOURS)이 지난 것은 뺀다.
  */
+/** 대기 목록에서 이미 원장에 있는 id 를 뺀다(읽을 필요가 없다 — 원장은 id 하나를 한 번만 적는다). */
+function dropSettled(pending, ledgerIds) {
+  return (pending || []).filter((p) => !ledgerIds.has(p.id));
+}
+
 function pickDue(pending, now, n) {
   const giveUp = now - GIVE_UP_HOURS * 3600 * 1000;
   const urgentBefore = now - (GIVE_UP_HOURS - URGENT_HOURS) * 3600 * 1000;   // 이보다 먼저 끝난 것 = 마감 8시간 안
@@ -105,7 +111,7 @@ async function main() {
   if (!fs.existsSync(WATCH)) { console.log(JSON.stringify({ status: "skip", why: "감시 목록 없음" })); return; }
   const watch = JSON.parse(fs.readFileSync(WATCH, "utf8"));
   const now = Date.now();
-  // 시한(30시간)이 지난 대기는 쿼터가 없어 정산을 건너뛰는 회차에도 지운다 — 2026-09-07.
+  // 시한(GIVE_UP_HOURS)이 지난 대기는 쿼터가 없어 정산을 건너뛰는 회차에도 지운다 — 2026-09-07.
   // 종전엔 정산이 실제로 돈 회차에만 지워서, 쿼터가 바닥난 주말에 만료분 6천 건이 파일에 쌓였고
   // 자가치유는 그걸 "대기"로 세어 재실행을 반복했다. 지우는 것은 어차피 못 읽는 건이다(추측 금지).
   {
@@ -127,8 +133,22 @@ async function main() {
     console.log(JSON.stringify({ status: "ok", settled: 0, pending: watch.pending.length, note: "쿼터 없음 — 건너뜀", budget: budget.note }));
     return;
   }
+  // 이미 원장에 있는 대기는 읽지 않고 뺀다 — 2026-12-14. 시한을 넘겨 손으로 다시 읽어 원장에 넣은 건이나 같은 번호로 재등록된 매물이
+  // 대기에 남아 있으면 1콜씩 쓰고 나서 아래 중복 방지에서 버려졌다(12/14 재조회분 249건이 그 상태였다).
+  fs.mkdirSync(ARCHIVE, { recursive: true });
+  const already = new Set();
+  for (const f of fs.readdirSync(ARCHIVE).filter((n) => /^\d{4}-\d{2}-\d{2}\.json$/.test(n))) {
+    for (const s2 of (JSON.parse(fs.readFileSync(path.join(ARCHIVE, f), "utf8")).sales || [])) already.add(s2.id);
+  }
+  const kept = dropSettled(watch.pending, already);
+  const inLedger = watch.pending.length - kept.length;
+  watch.pending = kept;
   const due = pickDue(watch.pending, now, budget.n);
-  if (!due.length) { console.log(JSON.stringify({ status: "ok", settled: 0, pending: watch.pending.length })); return; }
+  if (!due.length) {
+    if (inLedger) fs.writeFileSync(WATCH, `${JSON.stringify({ ...watch, updated: new Date().toISOString() })}\n`, "utf8");
+    console.log(JSON.stringify({ status: "ok", settled: 0, pending: watch.pending.length, 이미원장: inLedger }));
+    return;
+  }
 
   const tok = await token();
   const byDay = new Map();
@@ -172,13 +192,8 @@ async function main() {
     });
   }
 
-  fs.mkdirSync(ARCHIVE, { recursive: true });
-  // 이미 어느 날짜 파일에든 들어간 id 는 다시 쓰지 않는다. 같은 경매가 두 번 세어지면
+  // 이미 어느 날짜 파일에든 들어간 id 는 다시 쓰지 않는다(already — 위에서 읽었다). 같은 경매가 두 번 세어지면
   // 낙찰률 분모가 부풀고, append-only 원장이라 되돌릴 수도 없다.
-  const already = new Set();
-  for (const f of fs.readdirSync(ARCHIVE).filter((n) => /^\d{4}-\d{2}-\d{2}\.json$/.test(n))) {
-    for (const s2 of (JSON.parse(fs.readFileSync(path.join(ARCHIVE, f), "utf8")).sales || [])) already.add(s2.id);
-  }
   let written = 0;
   for (const [day, rows] of byDay) {
     const f = path.join(ARCHIVE, `${day}.json`);
@@ -207,11 +222,11 @@ async function main() {
     byGame[r.g][0] += 1; if (r.sold) byGame[r.g][1] += 1;
   }
   console.log(JSON.stringify({
-    status: "ok", settled: written, 사라진매물: gone, pending: pending.length,
+    status: "ok", settled: written, 사라진매물: gone, 이미원장: inLedger, pending: pending.length,
     게임별: Object.fromEntries(Object.entries(byGame).map(([k, [n, s]]) => [k, `${s}/${n}`])),
   }, null, 1));
 }
 
 if (require.main === module) main().catch((e) => { console.error(String(e.message || e)); process.exit(1); });
 
-module.exports = { pickDue, GIVE_UP_HOURS, URGENT_HOURS };
+module.exports = { pickDue, dropSettled, GIVE_UP_HOURS, URGENT_HOURS };

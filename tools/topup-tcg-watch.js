@@ -7,7 +7,7 @@
 // 규칙
 //  · 표본(스냅샷 250/게임)이 먼저다. settle-tcg 는 표본을 다 읽은 뒤에만 여유분(extra)을 읽는다.
 //  · 넣는 양은 남는 쿼터만큼만. 창 잔여 − 원피스 정산 몫 − 검색 − 안전 = TCG 가 쓸 수 있는 콜 수이고,
-//    거기서 아직 못 읽은 대기(표본+여유분, 시한 30시간 안)를 빼면 "이번에 더 넣어도 읽을 수 있는 수"다.
+//    거기서 아직 못 읽은 대기(표본+여유분, 시한 안 — tcg-config TCG_GIVE_UP_HOURS)를 빼면 "이번에 더 넣어도 읽을 수 있는 수"다.
 //    읽는 데 건당 1콜이므로 그 수만큼만 넣는다 — 못 읽고 시한을 넘길 것을 넣지 않는다(9/6 실측: 회차마다
 //    400건씩 넣어 하루 만에 대기 1만 건, 그중 6천 건이 버려졌다).
 //  · 게임마다 같은 몫(정수 나눗셈). 게임당 한 페이지(200건 = 1콜) 안에서만 — 검색은 싸다.
@@ -17,12 +17,12 @@
 const fs = require("fs");
 const path = require("path");
 const { token, settleBudget, nextReset, RESERVE_KEYS } = require("./ebay-budget");
-const { TCGS } = require("./tcg-config");
+const { TCGS, TCG_GIVE_UP_HOURS } = require("./tcg-config");
 
 const ROOT = path.join(__dirname, "..");
 const WATCH = path.join(ROOT, "data", "tcg-watch.json");
 const PAGE = 200;               // Browse API 한 호출 상한
-const GIVE_UP_HOURS = 30;       // settle-tcg.js 와 같은 시한
+const GIVE_UP_HOURS = TCG_GIVE_UP_HOURS;   // settle-tcg.js 와 같은 시한(tcg-config)
 const MAX_DUE_PER_GAME = 400;   // 끝났는데 못 읽은 여유분이 이보다 많은 게임은 더 넣지 않는다
 const MARGIN = 50;              // 계산 오차 여유 — 이만큼은 남긴다
 const marketplaceId = process.env.EBAY_MARKETPLACE_ID || "EBAY_US";

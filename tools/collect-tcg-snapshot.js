@@ -19,7 +19,7 @@
 // Run: node tools/collect-tcg-snapshot.js
 const fs = require("node:fs");
 const path = require("node:path");
-const { TCGS, TCG_WATCH_PER_GAME, TCG_WATCH_PER_GAME_MIN, TCG_SNAPSHOT_PAGES, TCG_SNAPSHOT_CALLS, TCG_SNAPSHOT_RESERVE } = require("./tcg-config");
+const { TCGS, TCG_WATCH_PER_GAME, TCG_WATCH_PER_GAME_MIN, TCG_SNAPSHOT_PAGES, TCG_SNAPSHOT_CALLS, TCG_SNAPSHOT_RESERVE, TCG_GIVE_UP_HOURS } = require("./tcg-config");
 
 const ROOT = path.join(__dirname, "..");
 const OUT = path.join(ROOT, "data", "tcg-snapshot.json");
@@ -281,8 +281,8 @@ const { quota, nextReset, settleBudget, RESERVE_KEYS } = require("./ebay-budget"
     points: points.filter((p) => p.d >= cut),
   })}\n`, "utf8");
 
-  // 종료 후 30시간이 지나도 못 읽은 건 버린다 — 추측값을 채우느니 비워 둔다.
-  const cutoff = Date.now() - 30 * 3600 * 1000;
+  // 종료 후 시한(tcg-config TCG_GIVE_UP_HOURS)이 지나도 못 읽은 건 버린다 — 추측값을 채우느니 비워 둔다.
+  const cutoff = Date.now() - TCG_GIVE_UP_HOURS * 3600 * 1000;
   const pending = prevWatch.pending
     .filter((p) => Date.parse(p.end) > cutoff)
     .concat(fresh);

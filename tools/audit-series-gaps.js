@@ -40,9 +40,10 @@ const WINDOW_START = iso(Date.parse(LAST_FULL) - (WINDOW - 1) * DAY);
 const read = (p) => { try { return JSON.parse(fs.readFileSync(path.join(ROOT, p), "utf8")); } catch { return null; } };
 const problems = [], notes = [];
 let knownWrong = null;   // D) 를 돌았을 때만 채운다(--daily-only 는 계열을 다 안 봐서 검증할 수 없다)
+let knownStale = null;   // knownWrong 가운데 "등록한 날·주에 지금은 관측이 있다"인 줄 — 등록 뒤에 관측이 들어와도 생긴다(가드 K1 이 가른다, 2026-12-14)
 
 function finish() {
-  const out = { audit: problems.length ? "FAIL" : "NO_GAPS", today: TODAY, window: WINDOW, problems, notes, ...(knownWrong ? { knownWrong } : {}) };
+  const out = { audit: problems.length ? "FAIL" : "NO_GAPS", today: TODAY, window: WINDOW, problems, notes, ...(knownWrong ? { knownWrong, knownStale } : {}) };
   console.log(JSON.stringify(out, null, process.argv.includes("--json") ? 0 : 1));
   return problems.length ? 1 : 0;
 }
@@ -324,6 +325,7 @@ function isoWeek(d) {
 // 감사의 틀린 기준을 기록부가 그대로 옮겼다), 계열 이름이 틀려 아무것도 못 덮는다. 창과 무관하게 전 항목을 본다.
 // 가드 K1 이 이 목록이 비어 있기를 요구한다.
 knownWrong = [];
+knownStale = [];
 for (const g of (KNOWN_JSON && KNOWN_JSON.gaps) || []) {
   if (!g.reason || !g.confirmed) knownWrong.push(`${g.series} — 사유·확인일이 없다`);
   for (const [unit, list, rules] of [["날", g.dates, dayRules], ["주", g.weeks, weekRules]]) {
@@ -331,7 +333,7 @@ for (const g of (KNOWN_JSON && KNOWN_JSON.gaps) || []) {
     const fns = rules.get(g.series);
     if (!fns) { knownWrong.push(`${g.series} — ${unit} 단위로 감사하는 계열 이름이 아니다(이름이 틀리면 아무것도 안 덮는다)`); continue; }
     for (const x of list) {
-      if (!fns.some((fn) => fn(x))) knownWrong.push(`${g.series} ${x} — 이 계열 기준으로 비어 있지 않다(관측이 있거나 아직 회수 중) · 등록을 빼야 한다`);
+      if (!fns.some((fn) => fn(x))) { const m = `${g.series} ${x} — 이 계열 기준으로 비어 있지 않다(관측이 있거나 아직 회수 중) · 등록을 빼야 한다`; knownWrong.push(m); knownStale.push(m); }
     }
   }
 }

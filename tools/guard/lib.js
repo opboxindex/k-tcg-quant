@@ -48,6 +48,14 @@ const PUBLISH_TOUCHED = (() => {
     return r.status !== 0 || !!String(r.stdout || "").trim();
   } catch { return true; }
 })();
+// 이번 실행이 빈칸 장부(data/known-gaps.json)를 바꿨는가 — 바꾸지 않은 실행(수집 워크플로)에서는 "등록한 날에 관측이 뒤늦게 들어왔다"를
+// 경고로만 남긴다(guard/collection.js K1). 장부가 낡은 것은 방금 받은 수집을 버릴 이유가 아니다.
+const KNOWN_GAPS_TOUCHED = (() => {
+  try {
+    const r = spawnSync("git", ["status", "--porcelain", "--", "data/known-gaps.json"], { cwd: ROOT, encoding: "utf8" });
+    return r.status !== 0 || !!String(r.stdout || "").trim();
+  } catch { return true; }
+})();
 const sink = (code) => (msg) => (PUBLISH_TOUCHED ? errors : warnings).push(PUBLISH_TOUCHED ? `${code}: ${msg}` : `${code}(경고) ${msg}`);
 const fail = (code) => (msg) => errors.push(`${code}: ${msg}`);
 // 같은 코드의 오류가 많을 때 앞 n 건만 남기고 나머지는 건수로.
@@ -60,4 +68,4 @@ let FACTS = null;
 const facts = () => (FACTS ||= require("../build-site-facts").load());
 const useFacts = (f) => { FACTS = f; };   // 테스트용 — 변조한 사실을 가드에 준다(test-guard-structural.js)
 
-module.exports = { ROOT, errors, warnings, read, exists, json, list, PUBLIC_HTML, ISO, money, unH, esc, strip, ldOf, ldFlat, shownText, descOf, longDate, shortDate, MONTHS, PUBLISH_TOUCHED, sink, fail, capped, packs, series, setFacts, facts, useFacts, spawnSync, fs, path };
+module.exports = { ROOT, errors, warnings, read, exists, json, list, PUBLIC_HTML, ISO, money, unH, esc, strip, ldOf, ldFlat, shownText, descOf, longDate, shortDate, MONTHS, PUBLISH_TOUCHED, KNOWN_GAPS_TOUCHED, sink, fail, capped, packs, series, setFacts, facts, useFacts, spawnSync, fs, path };

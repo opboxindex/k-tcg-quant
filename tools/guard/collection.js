@@ -6,12 +6,24 @@
 //  W4 전역 신선도 감사는 커밋 뒤 [2026-09-30 CGC W39 영구 공백] · G9(워크플로) CGC 덤프 → 세트 합 적재 + 화면 블록 [2026-09-30]
 //  PW1 팰월드 전용 수집이 되살아나지 않는다 [2026-11-05 소유자 결정으로 중단·원장 동결]
 //  외부(external, 러너가 병렬로 돌린다): R4·Q1 회귀·G9 적재 테스트·R5 수집 신뢰성 테스트 5개·K1/K2 known-gaps [2026-09-30]·A4 애드센스 준비도 감사
-const { errors, read, exists, list, packs } = require("./lib");
+const { errors, warnings, read, exists, list, packs, KNOWN_GAPS_TOUCHED } = require("./lib");
 
 //  NMP1 유유테이 파서 첫 상품이 메뉴(MENU·収録弾)와 묶여 사라짐 [2026-11-05, 23쪽 전부 — 4장 NM '—'] (외부: test-yuyutei-parser.js)
 //  NMF1 유유테이 NM 행이 최댓값이라 새 세트 하나만 갱신해도 전체 지연이 가려짐 [2026-11-05] — test-collect-status.js 안(R4 가 돌린다)
 const checks = ["D14", "R3", "R4", "Q1", "Q2", "Q3", "Q4", "Q5", "W1", "W2", "W3", "W4", "G9", "R5", "K1", "K2", "A4", "NMP1", "PW1"];
 const tail = (r) => (r.stderr || r.stdout || "unknown").trim().slice(0, 500);
+// K1 판정 — known-gaps.json 오기재(audit-series-gaps 의 knownWrong)를 오류와 경고로 가른다. 2026-12-14.
+//   낡은 등록(knownStale: 등록한 날·주에 지금은 관측이 있다)은 이번 실행이 장부를 바꾸지 않았으면 경고다. 등록 뒤에 관측이 들어온 것이라
+//   수집 탓이 아니고, 막으면 방금 받은 수집이 버려진다 — 12/10 23:31Z~12/12 04:47Z collect-tcg 가 이 줄에서 19회 멈췄다
+//   (12-06 팰월드 29/30 을 빈칸으로 등록해 둔 뒤 그날 끝난 경매 1건이 뒤늦게 읽혀 30/30. 커밋이 안 되니 같은 경매를 30시간 다시 읽었다).
+//   장부를 바꾼 실행과 구조 오류(사유·확인일 없음, 계열 이름 틀림)는 그대로 막는다. 낡은 등록은 collect-status 의 gaps 에 "known-gaps 오기재"로 뜬다.
+function judgeKnownGaps(knownWrong, knownStale, touched) {
+  const stale = new Set(touched ? [] : knownStale || []);
+  return {
+    errors: knownWrong.filter((m) => !stale.has(m)).map((m) => `K1: data/known-gaps.json 오기재 — ${m}`),
+    warnings: knownWrong.filter((m) => stale.has(m)).map((m) => `K1(경고) data/known-gaps.json 낡은 등록 — ${m}`),
+  };
+}
 const testFail = (id, name) => ({ id, args: [`tools/${name}`], judge: (r) => (r.status !== 0 ? [`${id}: ${name} 실패 — ${tail(r)}`] : []) });
 // 러너(guard-invariants.js)가 모듈 실행 전에 전부 띄우고 끝에 결과를 받는다 — 직렬 4초가 병렬 1.3초.
 const external = [
@@ -19,7 +31,7 @@ const external = [
   testFail("Q1", "test-box-sold-filters.js"),
   testFail("G9", "test-pop-ingest-guards.js"),
   ...["test-auction-continuity.js", "test-ebay-budget-schedule.js", "test-self-heal-policy.js", "test-workflow-dispatch.js", "test-tcg-trend-model.js"].map((t) => testFail("R5", t)),
-  { id: "K1", args: ["tools/audit-series-gaps.js", "--json"], judge: (r) => { let j = null; try { j = JSON.parse(r.stdout); } catch {} return !j || !Array.isArray(j.knownWrong) ? [`K1: 공백 감사가 결과를 못 냈다 — ${tail(r).slice(0, 300)}`] : j.knownWrong.map((m) => `K1: data/known-gaps.json 오기재 — ${m}`); } },
+  { id: "K1", args: ["tools/audit-series-gaps.js", "--json"], judge: (r) => { let j = null; try { j = JSON.parse(r.stdout); } catch {} if (!j || !Array.isArray(j.knownWrong)) return [`K1: 공백 감사가 결과를 못 냈다 — ${tail(r).slice(0, 300)}`]; const v = judgeKnownGaps(j.knownWrong, j.knownStale, KNOWN_GAPS_TOUCHED); warnings.push(...v.warnings); return v.errors; } },
   testFail("K2", "test-series-gaps.js"),
   testFail("NMP1", "test-yuyutei-parser.js"),
   { id: "A4", args: ["tools/audit-adsense-readiness.js"], judge: (r) => { if (r.status === 0) return []; let j = null; try { j = JSON.parse(r.stdout || ""); } catch {} return Array.isArray(j?.errors) && j.errors.length ? j.errors.map((e) => `A4: ${e}`) : [`A4: AdSense readiness 감사 실패 — ${tail(r)}`]; } },
@@ -183,4 +195,4 @@ function workflows() {
   if (/^\s+continue-on-error:/m.test(y)) errors.push("W2: collection-health.yml 에 continue-on-error — 실패가 성공으로 덮여 메일이 안 간다");
 }
 
-module.exports = { checks, run, external };
+module.exports = { checks, run, external, judgeKnownGaps };

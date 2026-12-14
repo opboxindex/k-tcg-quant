@@ -110,6 +110,10 @@ jobs:
           echo "D0=$(date -u +%F)" >> "$GITHUB_ENV"
           echo "D1=$(date -u -d '1 day ago' +%F)" >> "$GITHUB_ENV"
           echo "D2=$(date -u -d '2 days ago' +%F)" >> "$GITHUB_ENV"
+          # 이번 실행이 바꾼 원장 파일은 날짜와 상관없이 전부 따로 담는다 — 2026-12-14. 행 날짜는 이베이의 실제 종료일이라 며칠 전 파일로도 간다
+          # (12/10~12/12 가드 K1 정지: 12-06 에 끝난 팰월드 1건이 12-06 파일로 갔는데 오늘·어제·그제 파일만 올려 그 행을 잃었다).
+          mkdir -p data/tcg-archive-changed
+          git status --porcelain -- data/tcg-archive | awk '{print $2}' | xargs -r cp -t data/tcg-archive-changed
 
       - name: Keep collected data on failure
         if: failure()
@@ -123,5 +127,6 @@ jobs:
             data/tcg-archive/${{ env.D0 }}.json
             data/tcg-archive/${{ env.D1 }}.json
             data/tcg-archive/${{ env.D2 }}.json
+            data/tcg-archive-changed/
           retention-days: 14
           if-no-files-found: warn

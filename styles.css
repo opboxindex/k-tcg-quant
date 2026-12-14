@@ -1612,6 +1612,10 @@ small { font-size: 12px; }
   .homeSummaryTable td.when small { display: block; }
   /* 이름 아래 링크 줄(영문판·1위 카드)은 좁은 화면에서 접는다 — 다섯 열이 한 화면에 들어가게. 세트 페이지에서 같은 링크로 간다. */
   .homeSummaryTable .rowLinks { display: none; }
+  /* 가장 싼 박스 표 둘(box-prices.html) — 12/11 에 매물 칸을 붙인 뒤 다섯 열 최소 폭이 390~398px 이라 폰(390px)에서 마지막 열이
+     36~44px 잘렸다(audit-mobile-tables, 2026-12-14). 창 길이·매물 수를 아랫줄로 내리고 머리글은 두 줄로 접혀도 되게 해 한 화면에 넣는다. */
+  .homeSummaryTable:is([data-cheapest], [data-cheapest-en]) td.num small { display: block; }
+  .homeSummaryTable:is([data-cheapest], [data-cheapest-en]) th { white-space: normal; }
 }
 
 /* 발매일 글 세트 목록 표 — 첫 칸(세트 코드)이 'OP-'/'01' 로 갈려 행 높이가 두 배였다(2026-10-14 QA). */

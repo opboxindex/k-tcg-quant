@@ -86,7 +86,7 @@ function checkStaticContent() {
   for (const file of setPages) {
     requiredPageChecks(file);
     // 세트별 공식 카드리스트(2026-10-14, W7)는 FAQ 를 새로 넣지 않는 규칙이라 대신 목록 구조화데이터를 요구한다.
-    if (/-card-list\.html$/.test(file)) {
+    if (/(?:-card-list|\/card-lists)\.html$/.test(file)) {   // 세트별 카드리스트 + 전 세트 허브(sets/card-lists.html, 2026-12-14)
       const content = read(file);
       requireMatch(content, /"@type"\s*:\s*"CollectionPage"/i, "CollectionPage schema", file);
       requireMatch(content, /"@type"\s*:\s*"ItemList"/i, "ItemList schema", file);

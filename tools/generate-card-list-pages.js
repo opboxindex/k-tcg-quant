@@ -283,7 +283,7 @@ function pageEn(p, rows, nameEn, src, box, links) {
     links.english ? `<a href="${CL.slugOf(code)}-english.html" data-ko="${code} 영문판 박스">${code} English box</a>` : "",
     `<a href="${CL.slugOf(code)}-card-list.csv">CSV</a>`,
     `<a href="${CL.slugOf(code)}-card-list.json">JSON</a>`,
-    `<a href="index.html#card-lists" data-ko="전체 카드 리스트">All card lists</a>`,
+    `<a href="card-lists.html" data-ko="전체 카드 리스트">All card lists</a>`,
   ].filter(Boolean);
 
   // 범례 = 정의 라벨만 — 2026-10-15 소유자 결정(데이터 페이지는 숫자·표·라벨만). 설명 문장("Leaders show Life in the cost column"·
@@ -366,7 +366,7 @@ function pageKo(p, rows, nameEn, nameKo, src, box, links) {
     `<a href="../sets/${slug}-card-list.csv">CSV</a>`,
     `<a href="../sets/${slug}-card-list.json">JSON</a>`,
     // 영문판과 같은 묶음 — 전체 카드 리스트·전체 세트 가이드(2026-10-14 QA: ko 판에만 없었다)
-    `<a href="../sets/index.html#card-lists">전체 카드 리스트</a>`,
+    `<a href="../sets/card-lists.html">전체 카드 리스트</a>`,
     `<a href="../sets/index.html">전체 세트 가이드</a>`,
   ].filter(Boolean);
   return `<!doctype html>
@@ -473,6 +473,85 @@ function machineFiles(p, rows, nameEn, src, box) {
 // 사이트맵 lastmod 를 올릴지 — 확인일·데이터일을 뺀 내용이 직전 JSON 과 다를 때만.
 const stableOf = (d) => JSON.stringify({ ...d, updated: null, officialList: { ...d.officialList, checked: null }, englishNames: (d.englishNames || []).map((e) => ({ ...e, checked: null })) });
 
+// ── 허브: 전 세트 카드리스트 한 장(sets/card-lists.html) — 2026-12-14(소유자 "유입 좀 늘려봐").
+// Bing 키워드 조사(2026-09-14~12-11): "one piece card list" 1,107회 · "one piece cards" 4,475회. 우리는 세트별 25장만 있고 이 말에 답하는 페이지가
+// 없었다(sets/index.html#card-lists 는 박스 가격 허브의 한 구획이고, 같은 4주 Bing 에서 카드리스트 묶음은 84회 노출이었다).
+// 값은 싣지 않는다 — 금액은 세트별 페이지·박스 페이지에만 둔다(같은 값이 어긋날 자리를 새로 만들지 않는다). 이베이 칸은 검색 링크(값 없음, customid clh-<세트>).
+// 발매 전 세트는 "미공개 + 반다이 목록 확인일" 한 줄 — 공식 목록에 올라오는 날 위 표로 올라간다.
+const HUB_PATH = "sets/card-lists.html";
+function pageHub(list) {
+  const canonical = `${SITE}/${HUB_PATH}`;
+  const total = list.reduce((t, x) => t + x.counts.cards, 0), totalNum = list.reduce((t, x) => t + x.counts.numbers, 0);
+  const totalShown = total.toLocaleString("en-US");
+  // 발매일은 발매일 글과 같은 원천(releaseFacts) — 추적 세트가 아닌 EB-04 도 여기에는 있다.
+  const RF = Object.fromEntries((F.releaseFacts || []).map((x) => [x.setCode, x]));
+  const rel = (code) => ({ jpRelease: ((RF[code] || {}).japanese || {}).releaseDate || "", enRelease: ((RF[code] || {}).english || {}).releaseDate || "" });
+  const sets = list.map((x) => ({ code: x.code, slug: CL.slugOf(x.code), nameEn: setNameEn(x.code), nameJa: (FL[x.code] || {}).nameJa || "", n: x.counts, jp: rel(x.code).jpRelease || "", en: rel(x.code).enRelease || "" }))
+    .sort((a, b) => (b.jp || "").localeCompare(a.jp || "") || a.code.localeCompare(b.code));
+  const upcoming = Object.entries(F.upcoming || {}).filter(([code]) => !FL[code])
+    .map(([code, u]) => ({ code, slug: u.slug, nameEn: setNameEn(code), jp: (u.release || {}).jp || "", en: (u.release || {}).en || "", checked: (u.bandai && u.bandai.cardList && u.bandai.cardList.checkedOn) || "" }))
+    .filter((u) => u.slug && fs.existsSync(path.join(ROOT, "sets", `${u.slug}.html`)))
+    .sort((a, b) => (a.jp || "").localeCompare(b.jp || ""));
+  const t = (iso) => (iso ? `<time datetime="${esc(iso)}">${esc(iso)}</time>` : "—");
+  const rar = (n, k) => (n.rarity && n.rarity[k] ? n.rarity[k] : "—");
+  const search = (x) => {
+    const href = epnUrl(`https://www.ebay.com/sch/i.html?_nkw=${encodeURIComponent(`One Piece ${x.code}`)}&customid=clh-${x.slug}`);
+    return href ? `<a class="rowBuy" href="${esc(href)}" target="_blank" rel="noopener noreferrer sponsored" aria-label="${esc(x.code)} cards on eBay">eBay&#8599;</a>` : "";
+  };
+  const n = sets.length;
+  const h1 = `One Piece card list — all ${n} sets`;
+  const title = unique(fit([`One Piece Card List by Set — All ${n} Sets, ${totalShown} Cards`, `One Piece Card List by Set — All ${n} Sets`], TITLE_MAX, "card-lists"));
+  const newest = sets[0];
+  const desc = fit([
+    `Official One Piece Card Game card lists for all ${n} Japanese booster sets, OP-01 to ${newest.code} plus Extra and Premium Boosters: ${totalShown} cards with rarity counts.`,
+    `Official One Piece Card Game card lists for all ${n} Japanese booster sets: ${totalShown} cards with rarity counts and release dates.`,
+  ], DESC_MAX, "card-lists");
+  const modified = sets.map((x) => pageDate(x.code)).sort().pop();
+  const crumbs = [
+    { "@type": "ListItem", position: 1, name: "OP Box Index", item: `${SITE}/` },
+    { "@type": "ListItem", position: 2, name: "Set Guides", item: `${SITE}/sets/index.html` },
+    { "@type": "ListItem", position: 3, name: "One Piece Card List", item: canonical },
+  ];
+  const ld = {
+    "@context": "https://schema.org", "@type": "CollectionPage", name: h1, url: canonical, inLanguage: "en", dateModified: modified,
+    isPartOf: { "@type": "WebSite", name: "OP Box Index", url: `${SITE}/` },
+    mainEntity: { "@type": "ItemList", name: "One Piece Card Game official card lists by set (Japanese edition)", numberOfItems: n,
+      itemListElement: sets.map((x, i) => ({ "@type": "ListItem", position: i + 1, name: `${x.code} ${x.nameEn || ""} card list`.replace(/\s+/g, " "), url: `${SITE}/${CL.pagePath(x.code)}` })) },
+  };
+  const extraLd = `<script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: crumbs })}</script>
+    <script type="application/ld+json">${JSON.stringify(ld)}</script>`;
+  const tr = sets.map((x) => `<tr id="${esc(x.slug)}"><td class="cn"><a href="${esc(x.slug)}-card-list.html"><b>${esc(x.code)}</b>${x.nameEn ? ` ${esc(x.nameEn)}` : ""}</a>${x.nameJa ? `<span class="ja" lang="ja">${esc(x.nameJa)}</span>` : ""}</td>`
+    + `<td class="num">${x.n.cards}</td><td class="num wide">${x.n.numbers}</td><td class="num wide">${t(x.jp)}</td><td class="num wide">${t(x.en)}</td>`
+    + `<td class="num wide">${rar(x.n, "L")}</td><td class="num wide">${rar(x.n, "SEC")}</td><td class="num wide">${rar(x.n, "SR")}</td><td class="num wide">${rar(x.n, "R")}</td><td class="num wide">${rar(x.n, "UC")}</td><td class="num wide">${rar(x.n, "C")}</td>`
+    + `<td class="num wide">${x.n.parallel || "—"}</td><td class="num wide">${x.n.sp || "—"}</td><td class="num">${search(x)}</td></tr>`).join("\n          ");
+  const up = upcoming.map((u) => `<tr><td class="cn"><a href="${esc(u.slug)}.html"><b>${esc(u.code)}</b>${u.nameEn ? ` ${esc(u.nameEn)}` : ""}</a></td><td class="num">${t(u.jp)}</td><td class="num">${t(u.en)}</td>`
+    + `<td>${u.checked ? `<span data-ko="미공개 · 반다이 카드 리스트 확인">Not published · Bandai card list checked</span> ${t(u.checked)}` : `<span data-ko="미공개">Not published</span>`}</td></tr>`).join("\n          ");
+  return `${pageHead({ title, desc, canonical, extraLd, extraCss: CSS, chart: false })}
+      <p class="eyebrow" data-ko="공식 카드 리스트 · 일본판">Official card lists · Japanese edition</p>
+      <h1 data-ko="원피스 카드 리스트 — 전 ${n}세트">${esc(h1)}</h1>
+      <!-- CARD-LIST-HUB:START -->
+      <p class="clLinks"><a href="index.html" data-ko="세트별 박스 시세">Box prices by set</a><a href="../articles/one-piece-set-list-release-dates.html" data-ko="발매일 일정">Release dates</a><a href="../psa10-ranking.html" data-ko="PSA 10 랭킹">PSA 10 ranking</a><a href="../free-data.html#card-lists">CSV · JSON</a></p>
+      ${AFF_TOP}
+      <table class="clTable text">
+        <caption><span data-ko="카드 리스트 ${n}세트 · ${totalShown}장 · 반다이 목록 확인">${n} card lists · ${totalShown} cards · Bandai list checked</span> ${t(sets.map((x) => (FL[x.code] || {}).checked || "").sort().pop())}</caption>
+        <thead><tr><th data-ko="세트">Set</th><th class="num" data-ko="카드">Cards</th><th class="num wide" data-ko="카드 번호">Numbers</th><th class="num wide" data-ko="일본 발매">JP release</th><th class="num wide" data-ko="영문 발매">EN release</th><th class="num wide">L</th><th class="num wide">SEC</th><th class="num wide">SR</th><th class="num wide">R</th><th class="num wide">UC</th><th class="num wide">C</th><th class="num wide" data-ko="패러렐">Parallel</th><th class="num wide">SP</th><th class="num">eBay</th></tr></thead>
+        <tbody>
+          ${tr}
+        </tbody>
+        <tfoot><tr><td data-ko="전 ${n}세트">All ${n} sets</td><td class="num"><b>${totalShown}</b></td><td class="num wide"><b>${totalNum.toLocaleString("en-US")}</b></td><td class="wide" colspan="10"></td><td></td></tr></tfoot>
+      </table>
+      <p class="clLegend">Cards = official card IDs (every print) · Numbers = distinct card numbers · L = Leader · Parallel = ID ending _p · SP = rarity SP CARD</p>
+${upcoming.length ? `      <h2 class="clH2" id="upcoming" data-ko="발매 예정 세트">Upcoming sets</h2>
+      <table class="clTable text">
+        <thead><tr><th data-ko="세트">Set</th><th class="num" data-ko="일본 발매">JP release</th><th class="num" data-ko="영문 발매">EN release</th><th data-ko="카드 리스트">Card list</th></tr></thead>
+        <tbody>
+          ${up}
+        </tbody>
+      </table>
+` : ""}      <!-- CARD-LIST-HUB:END -->
+${foot({ chart: false, affiliate: false })}`;
+}
+
 function main() {
   const list = CL.products();
   const smEntriesEn = [], smEntriesKo = [], written = [];
@@ -501,6 +580,9 @@ function main() {
     smEntriesKo.push({ loc: `${SITE}/${CL.koPath(code)}`, changed });
     written.push({ code, rows: rows.length, numbers: rows.filter((r) => r.nm || r.auction || r.auctionEn || r.psa10).length });
   }
+  const hubFile = path.join(ROOT, HUB_PATH), hubNew = !fs.existsSync(hubFile);
+  fs.writeFileSync(hubFile, pageHub(list), "utf8");
+  smEntriesEn.push({ loc: `${SITE}/${HUB_PATH}`, changed: hubNew || smEntriesEn.some((e) => e.changed) });
   const sm = path.join(ROOT, "sitemap.xml");
   const a = addUrls(sm, smEntriesEn, { priority: "0.7" });
   const b = addUrls(sm, smEntriesKo, { priority: "0.5" });

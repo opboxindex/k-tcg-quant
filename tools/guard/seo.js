@@ -58,7 +58,7 @@ function run() {
       for (const q of faq.mainEntity || []) { const probe = String(q.name || "").slice(0, 40); if (probe && !visible.includes(probe)) { errors.push(`L2: ${f} FAQPage 질문이 본문에 없음(숨긴 FAQ): "${probe}…"`); break; } }
     }
     if (f.startsWith("sets/") && f !== "sets/index.html") {
-      if (/-card-list\.html$/.test(f)) { for (const t of ["CollectionPage", "ItemList", "BreadcrumbList"]) if (!new RegExp(`"@type"\\s*:\\s*"${t}"`).test(html)) errors.push(`L3: ${f} 에 ${t} 스키마 없음 (카드리스트 페이지 필수)`); }
+      if (/(?:-card-list|\/card-lists)\.html$/.test(f)) { for (const t of ["CollectionPage", "ItemList", "BreadcrumbList"]) if (!new RegExp(`"@type"\\s*:\\s*"${t}"`).test(html)) errors.push(`L3: ${f} 에 ${t} 스키마 없음 (카드리스트 페이지 필수)`); }
       else if (!/"@type"\s*:\s*"FAQPage"/i.test(html)) errors.push(`L3: ${f} 에 FAQPage 스키마 없음 (세트 페이지 필수 — audit-seo 도 동일 검사)`);
     }
     // I1 · I2

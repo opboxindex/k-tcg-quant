@@ -312,7 +312,7 @@ function renderPage(page) {
     "@type": "Article",
     headline: page.headline,
     description,
-    datePublished: page.published,
+    // datePublished 는 내지 않는다 — 2026-12-14: Bing 이 스니펫 날짜로 써서 OP-19 페이지가 "Nov 30, 2026" 으로 찍혔다(sync-article-dates.js 머리말).
     dateModified: modified,   // 사실 확인일과 화면 시세 날짜 중 늦은 날(pageModified, 2026-10-15)
     inLanguage: "en-US",
     mainEntityOfPage: { "@type": "WebPage", "@id": canonical },
@@ -374,7 +374,6 @@ function renderPage(page) {
     <meta property="og:title" content="${escapeHtml(title)}" />
     <meta property="og:description" content="${escapeHtml(description)}" />
     <meta property="og:url" content="${canonical}" />
-    <meta property="article:published_time" content="${page.published}" />
     <meta property="article:modified_time" content="${modified}" />
     <meta property="og:image" content="https://opboxindex.com/og/og-set-list.png" />
     <meta name="twitter:card" content="summary_large_image" />
@@ -422,7 +421,7 @@ function renderPage(page) {
       </tbody></table>
       <p class="sourceNoteA">${page.sourceHtml}</p>
       ${preorderTable(page)}
-      <p class="articleMeta">Research and data: <a href="../about.html">OP Box Index</a> · Updated <time datetime="${modified}">${displayDate(modified)}</time> · Published <time datetime="${page.published}">${displayDate(page.published)}</time> · <a href="../methodology.html">Data sources &amp; methodology</a></p>${revealedTable(page)}${(() => {
+      <p class="articleMeta">Research and data: <a href="../about.html">OP Box Index</a> · Updated <time datetime="${modified}">${displayDate(modified)}</time> · <a href="../methodology.html">Data sources &amp; methodology</a></p>${revealedTable(page)}${(() => {
         const p = CARD_LIST.productOf(page.code);
         return p ? `\n      <p class="revCount"><a href="${escapeHtml(page.slug)}-card-list.html" data-ko="${escapeHtml(page.code)} 공식 카드 리스트">${escapeHtml(page.code)} official card list</a> · <b>${p.counts.cards}</b> <span data-ko="장">cards</span> · <span data-ko="확인">checked</span> <time datetime="${p.checked}">${p.checked}</time></p>` : "";
       })()}
@@ -532,7 +531,6 @@ function renderPageKo(page) {
     <meta property="og:title" content="${escapeHtml(title)}" />
     <meta property="og:description" content="${escapeHtml(desc)}" />
     <meta property="og:url" content="${koCanonical}" />
-    <meta property="article:published_time" content="${page.published}" />
     <meta property="article:modified_time" content="${modified}" />
     <meta property="og:image" content="https://opboxindex.com/og/og-set-list.png" />
     <meta name="twitter:card" content="summary_large_image" />
@@ -577,7 +575,7 @@ function renderPageKo(page) {
       </tbody></table>
       <p class="sourceNoteA">${page.sourceHtml}</p>
       ${preorderTable(page, true)}
-      <p class="articleMeta">데이터: <a href="../about.html">OP Box Index</a> · 갱신 <time datetime="${modified}">${modified}</time> · 게시 <time datetime="${page.published}">${page.published}</time> · <a href="../methodology.html">출처·집계 방법</a></p>${koify(revealedTable(page))}${cardListHtml}
+      <p class="articleMeta">데이터: <a href="../about.html">OP Box Index</a> · 갱신 <time datetime="${modified}">${modified}</time> · <a href="../methodology.html">출처·집계 방법</a></p>${koify(revealedTable(page))}${cardListHtml}
       <div class="koCta">
         <a class="primary" href="./">전 세트 시세표 →</a>
         <a class="ghost" href="../sets/${escapeHtml(page.slug)}.html">영문 상세 →</a>

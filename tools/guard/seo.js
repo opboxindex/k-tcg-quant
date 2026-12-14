@@ -300,7 +300,8 @@ function run() {
     const f = `sets/${p.slug}.html`;
     if (!exists(f)) { errors.push(`UP1: ${f} 가 없다`); continue; }
     const html = read(f);
-    if (!new RegExp(`Updated <time datetime="\\d{4}-\\d{2}-\\d{2}">[^<]*</time> · Published <time datetime="${p.published}">`).test(html)) errors.push(`UP1: ${f} 바이라인이 "Updated … · Published ${p.published}" 순서가 아니다`);
+    // 2026-12-14: 최초 게시일을 내지 않는다(Bing 스니펫 날짜 = datePublished — sync-article-dates.js 머리말).
+    if (!/Updated <time datetime="\d{4}-\d{2}-\d{2}">[^<]*<\/time>/.test(html) || /Published <time|article:published_time|"datePublished"/.test(html)) errors.push(`UP1: ${f} 바이라인은 "Updated …" 만 — 최초 게시일(Published·article:published_time·datePublished)을 내지 않는다`);
     if ((p.revealedCards || []).length) {
       const tbl = html.match(/<table class="factTable revTbl[^"]*">[\s\S]*?<\/table>/);
       const rows = tbl ? [...tbl[0].matchAll(/<tr><td><a href="([^"]+)"[^>]*>([^<]+)<\/a><\/td>/g)] : [];

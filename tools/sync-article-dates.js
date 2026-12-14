@@ -14,6 +14,10 @@
 //    그 날짜, 아니면 오늘(UTC). HEAD 에 없는 새 글은 파일에 적힌 값을 쓴다.
 //  · <meta property="article:published_time"> · article:modified_time = JSON-LD datePublished · dateModified.
 //  · 화면 바이라인은 "Updated <날짜> · Published <날짜>" — Updated 가 먼저(검색 스니펫이 첫 날짜를 집는다).
+//  · NO_PUBLISHED 의 글(매일 갱신하는 일정표)은 최초 게시일을 JSON-LD·메타·바이라인 어디에도 내지 않는다 — 2026-12-14.
+//    Updated 를 앞에 둬도(10-14) Bing 은 두 달 뒤에도 발매일 글을 "Jul 16, 2026"(datePublished)로 찍었다. 같은 날 본 화면:
+//    datePublished 가 없는 box-prices·sets/index·홈은 "3 days ago"·"7 hours ago", 있는 글·발매 전 세트 페이지는 게시일 그대로.
+//    발매일 글은 Bing 클릭의 88%(4주 4,844회 노출·154클릭·평균 4.7위)인데 "op 19 release date" 결과에서 다섯 달 묵은 글로 보였다.
 //  · eyebrow 의 "Updated <날짜>" 라벨도 dateModified.
 // Run: node tools/sync-article-dates.js [--check]   (--check: 쓰지 않고 어긋난 파일만 알린다, 어긋나면 exit 1)
 "use strict";
@@ -27,6 +31,7 @@ const DIR = path.join(ROOT, "articles");
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const longDate = (iso) => { const [y, m, d] = iso.split("-").map(Number); return `${MONTHS[m - 1]} ${d}, ${y}`; };
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
+const NO_PUBLISHED = new Set(["articles/one-piece-set-list-release-dates.html"]);
 
 // Article 계열 JSON-LD 블록(문자열 그대로) — 서식(공백 유무)을 보존하려고 파싱 결과가 아니라 원문을 고친다.
 function articleLd(html) {
@@ -61,8 +66,10 @@ function latestAsOf(html) {
 function wantedDates(rel, html, today) {
   const ld = articleLd(html);
   if (!ld) return null;
-  const pub = ld.json.datePublished, cur = ld.json.dateModified || pub;
-  if (!ISO.test(pub || "") || !ISO.test(cur || "")) throw new Error(`${rel}: Article JSON-LD datePublished/dateModified 가 YYYY-MM-DD 가 아니다`);
+  const noPub = NO_PUBLISHED.has(rel);
+  if (noPub && ld.json.datePublished) throw new Error(`${rel}: 최초 게시일을 내지 않는 글인데 JSON-LD 에 datePublished 가 있다`);
+  const pub = noPub ? null : ld.json.datePublished, cur = ld.json.dateModified || pub;
+  if ((!noPub && !ISO.test(pub || "")) || !ISO.test(cur || "")) throw new Error(`${rel}: Article JSON-LD datePublished/dateModified 가 YYYY-MM-DD 가 아니다`);
   const head = headVersion(rel);
   const headLd = head && articleLd(head);
   const headMod = headLd && ISO.test(headLd.json.dateModified || "") ? headLd.json.dateModified : null;
@@ -71,7 +78,7 @@ function wantedDates(rel, html, today) {
     if (bodyKey(head) === bodyKey(html)) { mod = headMod; reason = "body-same"; }
     else { mod = cur > headMod ? cur : (today > headMod ? today : headMod); reason = "body-changed"; }
   }
-  if (mod < pub) mod = pub;
+  if (pub && mod < pub) mod = pub;
   // 본문의 "as of <날짜>" 가 수정일보다 늦으면 그 날짜로 — 가드 U1 과 같은 정의(2026-10-16). 날짜 라벨만 바뀐 날은 body-same 이라
   // 수정일이 멈추는데, as-of 만 앞선 채 수정일이 뒤처지면 크롤러에는 묵은 값으로 읽히고 무인 빌드가 U1 로 멈춘다(10-16 08:57 실제).
   const asOf = latestAsOf(html); if (asOf && asOf > mod) { mod = asOf; reason += "+asof"; }
@@ -91,7 +98,7 @@ function applyDates(html, pub, mod) {
   if (!anchor) throw new Error("og:url/og:type/canonical 이 없어 article 메타를 넣을 자리가 없다");
   const ind = anchor[1];
   const eol = html.includes("\r\n") ? "\r\n" : "\n";
-  html = html.replace(anchor[0], () => `${anchor[0]}${eol}${ind}<meta property="article:published_time" content="${pub}" />${eol}${ind}<meta property="article:modified_time" content="${mod}" />`);
+  html = html.replace(anchor[0], () => `${anchor[0]}${pub ? `${eol}${ind}<meta property="article:published_time" content="${pub}" />` : ""}${eol}${ind}<meta property="article:modified_time" content="${mod}" />`);
   // 3) 바이라인: Updated 먼저, 그다음 Published
   html = html.replace(/(<p class="articleMeta">)([\s\S]*?)(<\/p>)/, (_m, open, inner, close) => {
     let s = inner
@@ -99,7 +106,7 @@ function applyDates(html, pub, mod) {
       .replace(/\s*·\s*Published\s*<time\b[^>]*>[^<]*<\/time>/g, "")
       .replace(/^\s*Updated\s*<time\b[^>]*>[^<]*<\/time>\s*·\s*/, "")
       .replace(/^\s*Published\s*<time\b[^>]*>[^<]*<\/time>\s*·\s*/, "");
-    const stamp = `Updated <time datetime="${mod}">${longDate(mod)}</time> · Published <time datetime="${pub}">${longDate(pub)}</time>`;
+    const stamp = `Updated <time datetime="${mod}">${longDate(mod)}</time>${pub ? ` · Published <time datetime="${pub}">${longDate(pub)}</time>` : ""}`;
     const brand = s.match(/^([\s\S]*?OP Box Index<\/a>)/);
     s = brand ? `${brand[1]} · ${stamp}${s.slice(brand[1].length)}` : `${stamp} · ${s}`;
     return open + s + close;
@@ -113,7 +120,7 @@ function listArticles() {
   return fs.readdirSync(DIR).filter((f) => f.endsWith(".html")).map((f) => `articles/${f}`);
 }
 
-module.exports = { bodyKey, articleLd, wantedDates, applyDates, longDate, listArticles, headVersion };
+module.exports = { bodyKey, articleLd, wantedDates, applyDates, longDate, listArticles, headVersion, NO_PUBLISHED };
 
 if (require.main === module) {
   const check = process.argv.includes("--check");

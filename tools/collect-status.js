@@ -157,7 +157,7 @@ const SOURCES = [
     warn: 1, late: 2, get: pick.archiveDir("data/tcg-archive"),
     files: ["tcg-archive", "tcg-snapshot.json", "tcg-series.json", "tcg-watch.json"] },
   { key: "active", name: "진행 중 매물 관측", mode: "auto", every: "매일 03:00 KST", wf: "update-active-listings",
-    warn: 2, late: 3, get: pick.field("data/active-listing-audit.json", "updated"),
+    warn: 2, late: 3, get: pick.field("data/supply-series.json", "updated"),   // 이 워크플로만 쓰는 도장 — 감사 파일 updated 는 주간 워크플로도 찍는다(2026-12-14)
     files: ["active-listing-audit.json", "supply-series.json", "listing-ids.json", "price-quality-audit.json",
             "set-auction-stats.json", "psa10-mismatch-audit.json"] },
   { key: "psa10-active", name: "PSA10 진행매물 시세", mode: "auto", every: "매일 03:00 KST", wf: "update-active-listings",

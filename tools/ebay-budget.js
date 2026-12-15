@@ -155,11 +155,12 @@ function auctionNeed(resetMs, root = ROOT) {
   return need;
 }
 
-/** 이 쿼터 창(리셋 24시간 전 이후)에 진행 매물 갱신이 이미 돌았는가 — data/active-listing-audit.json 의 updated 로 판단. */
+/** 이 쿼터 창(리셋 24시간 전 이후)에 진행 매물 갱신이 이미 돌았는가 — 그 워크플로만 쓰는 도장(data/supply-series.json 의 updatedAt)으로 판단.
+ *  감사 파일(active-listing-audit.json)의 updated 는 주간 워크플로·수동 복구도 찍는다(2026-12-14: 그 도장 탓에 매일 갱신이 하루 빠졌다). */
 function activeListingsFresh(resetMs, root = ROOT) {
   try {
-    const audit = JSON.parse(fs.readFileSync(path.join(root, "data", "active-listing-audit.json"), "utf8"));
-    const t = Date.parse(audit.updated);
+    const supply = JSON.parse(fs.readFileSync(path.join(root, "data", "supply-series.json"), "utf8"));
+    const t = Date.parse(supply.updatedAt);
     return Number.isFinite(t) && t >= resetMs - 24 * HOUR;
   } catch { return false; }
 }

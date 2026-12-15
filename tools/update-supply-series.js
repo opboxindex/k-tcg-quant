@@ -121,6 +121,8 @@ for (const [code, set] of Object.entries(data.sets || {})) {
 }
 
 series.updated = today;
+// 실행 시각 — 매일 갱신(update-active-listings)이 이 쿼터 창에 돌았는지를 ebay-budget activeListingsFresh 가 이 값으로 본다(2026-12-15).
+series.updatedAt = new Date().toISOString();
 series.note = "Daily eBay active-listing supply and demand-proxy signals per set (median listing age, relist rate, best-offer rate, seller country mix). None of these are sales figures: eBay does not expose sold data at this access tier. with the median price of listings that appeared or disappeared. 'gone' means the listing left the active list (sold OR delisted OR expired) — the eBay Browse API cannot distinguish these, so it is never reported as a sale. null = no prior-day snapshot to compare against.";
 
 fs.writeFileSync(idsPath, JSON.stringify(nextIds) + "\n", "utf8");

@@ -74,13 +74,24 @@ console.log("eBay budget schedule tests passed");
 {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "opbox-active-"));
   fs.mkdirSync(path.join(root, "data"));
-  const write = (updated) => fs.writeFileSync(path.join(root, "data", "active-listing-audit.json"), JSON.stringify({ updated }));
+  const write = (updatedAt) => fs.writeFileSync(path.join(root, "data", "supply-series.json"), JSON.stringify({ updated: updatedAt.slice(0, 10), updatedAt }));
   const reset = at("2026-09-09T07:00:00Z");
   write("2026-09-08T20:22:08.133Z");
   assert.equal(activeListingsFresh(reset, root), true, "이 창(리셋 24시간 전 이후)에 갱신됐으면 예약을 풀어 준다");
   write("2026-09-07T20:22:08.133Z");
   assert.equal(activeListingsFresh(reset, root), false, "지난 창의 갱신은 이 창의 예약을 풀지 못한다");
-  assert.equal(activeListingsFresh(reset, path.join(root, "missing")), false, "감사 파일이 없으면 예약을 유지한다");
+  assert.equal(activeListingsFresh(reset, path.join(root, "missing")), false, "도장 파일이 없으면 예약을 유지한다");
+  // 도장은 매일 갱신만 쓰는 공급 시계열이다 — 2026-12-15. 감사 파일(주간 워크플로·수동 복구도 찍는다)만 새것이면 "돌았다"가 아니다.
+  fs.writeFileSync(path.join(root, "data", "supply-series.json"), JSON.stringify({ updated: "2026-09-07" }));
+  fs.writeFileSync(path.join(root, "data", "active-listing-audit.json"), JSON.stringify({ updated: "2026-09-08T20:22:08.133Z" }));
+  assert.equal(activeListingsFresh(reset, root), false, "감사 파일만 새것이면 예약을 유지한다");
+  { const repo = path.join(__dirname, "..");
+    const gate = fs.readFileSync(path.join(repo, ".github", "workflows", "update-active-listings.yml"), "utf8").split("needs: gate")[0];
+    assert.match(gate, /origin\/main:data\/supply-series\.json/, "예약 실행 게이트는 공급 시계열 도장을 본다");
+    assert.doesNotMatch(gate, /require\('\/tmp\/active-listing-audit\.json'\)/, "게이트가 감사 파일 도장을 보지 않는다");
+    assert.match(fs.readFileSync(path.join(__dirname, "self-heal-daily.js"), "utf8"), /activeListingsFresh: String\(readJson\("data\/supply-series\.json"\)/, "자가치유도 같은 도장");
+    assert.match(fs.readFileSync(path.join(__dirname, "update-supply-series.js"), "utf8"), /series\.updatedAt = new Date\(\)\.toISOString\(\)/, "공급 시계열이 실행 시각을 적는다");
+    for (const wf of ["update-market-data.yml", "collect-tcg.yml", "settle-auctions.yml", "collect-auction-market.yml"]) assert.doesNotMatch(fs.readFileSync(path.join(repo, ".github", "workflows", wf), "utf8"), /update-supply-series/, wf + " 는 이 도장을 찍지 않는다"); }
   assert.ok(PER_RUN.active >= 650, "카드 207장 PSA10 링크(≈500) + 박스 호가·매물 수·특가(≈150)를 덮어야 한다");
   // 예약은 22 UTC(창 시작 + 15h)까지만 — 그 뒤엔 실패한 갱신 때문에 정산이 굶지 않게 푼다(2026-09-08 밤 실제).
   const { reserveFor } = require("./ebay-budget");

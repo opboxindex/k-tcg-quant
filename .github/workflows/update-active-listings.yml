@@ -32,8 +32,11 @@ jobs:
           today=$(date -u +%F)
           # 예약 실행의 checkout 은 트리거 시점 커밋이라, 직전에 끝난 수동 실행의 결과를 못 본다
           # (2026-09-09 실제: 20:01 수동 실행 성공 → 20:06 예약 실행이 또 돌다 푸시 충돌로 실패). 최신 main 의 파일로 판단한다.
-          git fetch -q --depth=1 origin main && git show origin/main:data/active-listing-audit.json > /tmp/active-listing-audit.json 2>/dev/null || cp data/active-listing-audit.json /tmp/active-listing-audit.json
-          updated=$(node -e "try{console.log(String(require('/tmp/active-listing-audit.json').updated||'').slice(0,10))}catch(e){console.log('')}")
+          # 도장은 이 워크플로만 쓰는 공급 시계열(update-supply-series.js)의 updated(UTC 날짜)다 — 2026-12-15. 종전 active-listing-audit.json 의
+          # updated 는 주간 워크플로(update-market-data)와 수동 복구도 찍어서, 12-14 에 그 도장만 보고 예약 실행도 자가치유도 건너뛰어
+          # 그날 공급 시계열·예약판매 호가·영문판 진행매물 점이 통째로 빠졌다(소급 불가).
+          git fetch -q --depth=1 origin main && git show origin/main:data/supply-series.json > /tmp/supply-series.json 2>/dev/null || cp data/supply-series.json /tmp/supply-series.json
+          updated=$(node -e "try{console.log(String(require('/tmp/supply-series.json').updated||'').slice(0,10))}catch(e){console.log('')}")
           if [ "${{ github.event_name }}" = "schedule" ] && [ "$updated" = "$today" ]; then
             echo "skip=true" >> "$GITHUB_OUTPUT"; echo "already updated today ($updated) — scheduled run skipped"
           else

@@ -129,7 +129,8 @@ function inspectArtifacts(now = new Date()) {
     window,
     auction: { staleMinutes: newest ? Math.round((nowMs - newest) / 60000) : 9999, ...auctionBacklog },
     tcg: { snapshotToday: snapshotOnDay(tcgSnapshot?.points, today), snapshotQuotaSkip: snapshotQuotaSkip(tcgWatch?.snapshotSkip, today, nowMs), ...tcgBacklog },
-    activeListingsFresh: String(readJson("data/active-listing-audit.json")?.updated || "").slice(0, 10) === today,
+    // 매일 갱신만 쓰는 도장(공급 시계열 updated)으로 본다 — 감사 파일 updated 는 주간 워크플로·수동 복구도 찍는다(2026-12-14 하루 누락).
+    activeListingsFresh: String(readJson("data/supply-series.json")?.updated || "").slice(0, 10) === today,
     // fx.json 의 date 는 ECB 고시일(영업일 14:15 UTC 발표, 주말·공휴일 없음)이라 "오늘"과 같을 수 없는 날이 대부분이다.
     // 종전 기준(date === today)은 매 회차 update-fx 를 다시 쏘게 했다(30분 하트비트면 하루 48번). 4일 안이면 신선하다.
     fxFresh: Date.parse(String(readJson("data/fx.json")?.date || "")) >= nowMs - 4 * DAY,

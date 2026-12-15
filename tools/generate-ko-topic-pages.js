@@ -369,7 +369,7 @@ function auctionPage() {
   // ── HTML 조각
   const live = (url) => (url ? `<a class="live" href="${esc(url)}" target="_blank" rel="noopener noreferrer sponsored">진행 경매 →</a>` : "");
   const thumb = (v, i) => (v.img
-    ? `<img class="thumb" src="${esc(up(v.img))}" alt="" width="36" height="50"${i >= 3 ? ' loading="lazy"' : ""} />`
+    ? `<img class="thumb" src="${esc(up(v.img))}" alt="${esc(`${v.nameKo || v.name} ${v.id} 원피스 카드`)}" width="36" height="50"${i >= 3 ? ' loading="lazy"' : ""} />`
     : `<span class="thumb ph" aria-hidden="true">${v.set.split("-").map((p) => `<span>${esc(p)}</span>`).join("")}</span>`);
   function boardRow(v, i) {
     const ed = v.ed === "jp" ? "JP" : "EN";

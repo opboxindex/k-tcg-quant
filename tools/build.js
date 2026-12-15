@@ -70,6 +70,7 @@ const STEPS = [
   "inject-jp-en-6mo",
   "inject-jp-vs-en-buy",
   "inject-op05-op06",
+  "inject-psa-population",      // PSA 인구 글의 세트별 표·범위 문장 — site-facts(세트 페이지와 같은 원천)
   "inject-sea-prices",
   // ── 5. 마무리 — 모든 HTML 이 확정된 뒤.
   "sync-article-dates",         // 글 날짜는 여기 한 곳에서(주입기가 쓴 dateModified 를 본문이 바뀐 날로 되돌림) — 글 주입기 전부 뒤

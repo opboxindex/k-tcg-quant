@@ -71,7 +71,7 @@ const stack = (r, e) => {
 };
 const { variant } = require("./image-variants");
 const boxThumb = (b) => (variant(b, "thumb") || { src: b }).src;   // 36~44px 칸에 670px 원본(50KB)을 쓰던 것 → 220px 썸네일(2026-10-08)
-const setName = (r) => `<span class="tName">${r.box ? `<img src="${esc(boxThumb(r.box))}" alt="" width="36" height="36" loading="lazy" decoding="async" />` : ""}<span><b>${esc(r.code)}</b> <small>${esc(r.name)}</small></span></span>`;
+const setName = (r) => `<span class="tName">${r.box ? `<img src="${esc(boxThumb(r.box))}" alt="${esc(`${r.code} ${r.name} booster box`)}" width="36" height="36" loading="lazy" decoding="async" />` : ""}<span><b>${esc(r.code)}</b> <small>${esc(r.name)}</small></span></span>`;
 const stackRows = rows.slice(0, 12).map((r) => `<div class="sRow">${setName(r)}<span class="sBars">${stack(r, "jp")}${stack(r, "en")}</span></div>`).join("\n");
 
 // ── 표: 세트 × (PSA·CGC·TAG) × (JP·EN). 모바일은 EN 열을 숨기고 JP 셀 밑에 EN 값을 작게 둔다.
@@ -81,7 +81,7 @@ const cellG = (r, k) => {
   return `<td class="num ${k}">${j ? n(j.total) : "—"}${j && j.add != null ? `<small>${sn(j.add)}</small>` : ""}${gemLine(j)}<small class="mOnly">EN ${e ? n(e.total) : "—"}</small></td>` +
     `<td class="num ${k} hideM en">${e ? n(e.total) : "—"}${e && e.add != null ? `<small>${sn(e.add)}</small>` : ""}${gemLine(e)}</td>`;
 };
-const setCell = (r, size) => `<td class="l setCell"><a href="sets/${r.code.toLowerCase()}.html">${r.box ? `<img src="${esc(boxThumb(r.box))}" alt="" width="${size}" height="${size}" loading="lazy" decoding="async" />` : `<span class="noImg" aria-hidden="true"></span>`}<span><b>${esc(r.code)}</b><small>${esc(r.name)}</small></span></a></td>`;
+const setCell = (r, size) => `<td class="l setCell"><a href="sets/${r.code.toLowerCase()}.html">${r.box ? `<img src="${esc(boxThumb(r.box))}" alt="${esc(`${r.code} ${r.name} booster box`)}" width="${size}" height="${size}" loading="lazy" decoding="async" />` : `<span class="noImg" aria-hidden="true"></span>`}<span><b>${esc(r.code)}</b><small>${esc(r.name)}</small></span></a></td>`;
 // 박스 최저 실매물 링크(buyLink) — 2026-11-30. 이 페이지는 11월 착지 46세션(참여 30초)인데 이베이 링크가 0개였다(GA4 착지 4위, ebay_click 1).
 // 다른 표 페이지(hub-·bp-·sl-)와 같은 값(사실 파일 ask.jp, 배송비 포함)을 전체 세트 표의 세트 칸에 한 줄로 단다. 값이 없으면 안 낸다.
 const pgBuy = (r) => { const a = F.sets[r.code] && F.sets[r.code].ask && F.sets[r.code].ask.jp; return a ? buyLink({ url: a.url, price: a.total, spot: `pg-${r.code.toLowerCase()}`, label: "Box from" }) : ""; };

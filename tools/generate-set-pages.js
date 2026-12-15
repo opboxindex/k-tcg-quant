@@ -937,7 +937,7 @@ function rankingPage() {
   const maxMult = topMult.length ? topMult[0].mult : 1;
 
   const cardCell = (r) => {
-    const inner = `${r.img ? `<img src="${esc((variant(r.img, "thumb") || { src: r.img }).src)}" alt="" width="40" height="56" loading="lazy" decoding="async" />` : `<span class="noImg" aria-hidden="true"></span>`}<span><b>${esc(r.name)}</b><small>${esc(r.code)}${r.number ? ` · ${esc(r.number)}` : ""}${r.rarity ? ` · ${esc(r.rarity)}` : ""}</small></span>`;
+    const inner = `${r.img ? `<img src="${esc((variant(r.img, "thumb") || { src: r.img }).src)}" alt="${esc(`${r.name} ${r.number || r.code} One Piece card`)}" width="40" height="56" loading="lazy" decoding="async" />` : `<span class="noImg" aria-hidden="true"></span>`}<span><b>${esc(r.name)}</b><small>${esc(r.code)}${r.number ? ` · ${esc(r.number)}` : ""}${r.rarity ? ` · ${esc(r.rarity)}` : ""}</small></span>`;
     return `<td class="l cardCell">${r.slug ? `<a href="cards/${esc(r.slug)}">${inner}</a>` : `<span class="cardLink">${inner}</span>`}</td>`;
   };
   const rangeCell = (r) => (r.low != null && r.high != null ? `${usd(r.low)}–${usd(r.high)}` : "—");

@@ -495,6 +495,22 @@ function articles() {
     if (!n) cmp("D17", f, "표 행", null, "행을 읽어야 한다");
     if (f.endsWith("data-2026.html")) cmp("D17", f, "caption as of", first(h, /as of ([A-Z][a-z]+ \d{1,2}, \d{4})<\/caption>/), longDate(F.series.asOf));
   }
+  // PSA 인구 글 — 세트별 표·범위 문장이 세트 페이지와 같은 원천(grading.psa.jp)인지. 2026-12-15: 표가 7월 값(OP-16 729장)에서 다섯 달 멈춰 있었다.
+  const PP = "articles/psa-population-and-prices.html";
+  if (exists(PP)) {
+    const h = read(PP), pm = require("../inject-psa-population").model(F), tb = first(h, /<!-- PSA-POP-TABLE:START -->([\s\S]*?)<!-- PSA-POP-TABLE:END -->/) || "";
+    const got = Object.fromEntries(rows(first(tb, /<tbody>([\s\S]*?)<\/tbody>/) || "").map((tr) => { const cs = cells(tr).map(strip); return [first(cs[0] || "", /^((?:OP|EB|PRB|PEB)-\d{2})/), cs]; }));
+    cmp("PP1", PP, "표 행 수", String(Object.keys(got).length), String(pm ? pm.rows.length : 0));
+    if (pm) {
+      for (const r of pm.rows) { const cs = got[r.code], w = `${PP} ${r.code}`; cmp("PP1", w, "Total graded", cs && cs[1], r.total); cmp("PP1", w, "Gem rate", cs && cs[2], r.gemRate); }
+      cmp("PP1", PP, "caption as of", first(tb, /as of (\d{4}-\d{2}-\d{2})\)<\/caption>/), pm.asOf);
+      const sp = first(h, /<!-- PSA-POP-SPREAD:START -->([\s\S]*?)<!-- PSA-POP-SPREAD:END -->/) || "";
+      const sm = sp.match(/range across sets is <strong>([\d.]+)% \(([A-Z]+-\d+)\) to ([\d.]+)% \(([A-Z]+-\d+)\)<\/strong>/), bm = sp.match(/context\. ([A-Z]+-\d+) has <strong>([\d,]+)<\/strong> recorded grades, (?:over|about) [\d.]+&times; ([A-Z]+-\d+)'s ([\d,]+)\./);
+      cmp("PP1", PP, "최저 세트", sm && sm[2], pm.lo.code); cmp("PP1", PP, "최저 비율", sm && sm[1], pm.lo.gemRate); cmp("PP1", PP, "최고 세트", sm && sm[4], pm.hi.code); cmp("PP1", PP, "최고 비율", sm && sm[3], pm.hi.gemRate);
+      cmp("PP1", PP, "최대 세트", bm && bm[1], pm.big.code); cmp("PP1", PP, "최대 총량", bm && bm[2], pm.big.total); cmp("PP1", PP, "최소 세트", bm && bm[3], pm.small.code); cmp("PP1", PP, "최소 총량", bm && bm[4], pm.small.total);
+      cmp("PP1", PP, "최근 세트", first(h, /<!-- PSA-POP-NEWEST:START -->([^<]*)<!-- PSA-POP-NEWEST:END -->/), pm.newest.join(", "));
+    }
+  }
 }
 function upcoming() {
   for (const [code, u] of Object.entries(F.upcoming)) {

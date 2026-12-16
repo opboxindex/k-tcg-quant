@@ -37,6 +37,13 @@ const pages = process.argv.slice(2).length ? process.argv.slice(2).map((a) => "/
 
 let puppeteer = null;
 try { puppeteer = require(path.join(ROOT, "node_modules", "puppeteer-core")); } catch {}
+// 2026-12-16: GitHub 러너에서는 재지 않는다. 12-14 에 puppeteer-core 가 dependencies 로 올라가(홈 선렌더용) 러너에서도 이 감사가 돌기 시작했는데,
+// 러너(우분투)에는 사이트가 쓰는 시스템 글꼴이 없어 글자 폭이 달라진다 — 이 PC 에서 0건인 표 10개가 6~37px 넘친다고 나와
+// 매일 갱신(update-active-listings)이 12-15 두 번 다 Check 에서 멈췄다(수집은 됐고 커밋만 못 함). 폭 실측은 로컬 검증(ship.js 앞 check.js)에서 한다.
+if (process.env.GITHUB_ACTIONS) {
+  console.log(JSON.stringify({ audit: "MOBILE_TABLES", status: "skip", reason: "GitHub runner fonts differ — measured locally" }));
+  process.exit(0);
+}
 if (!CHROME || !puppeteer) {
   console.log(JSON.stringify({ audit: "MOBILE_TABLES", status: "skip", reason: !CHROME ? "Chrome not found" : "puppeteer-core not installed" }));
   process.exit(0);

@@ -17,6 +17,9 @@ _draft-*.html
 _chart-demo.html
 _auction-demo.html
 
+# 2026-12-16: playwright-cli 가 실행 폴더에 남기는 화면 스냅샷(로그인한 관리 화면 내용이 들어간다) — daily.ps1 의 git add -A 로 올라가면 안 된다.
+.playwright-cli/
+
 # 2026-10-15: 사이트 사실 캐시(tools/build-site-facts.js). 입력 해시가 다르면 load() 가 그 자리에서 다시 굽는다 —
 # 커밋하면 하루 1.5MB 씩 이력이 붓고, daily.ps1 의 git add -A 가 매일 실어 나른다. 워크플로 커밋 범위에도 없다.
 data/derived/

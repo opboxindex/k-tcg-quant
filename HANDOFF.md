@@ -38,6 +38,20 @@
 - **12-16 밤 실행이 볼 것은 그대로다**: 모바일 표 감사 건너뛰기의 첫 러너 검증(자가치유 20시 UTC 이후). 도장 `supply-series.updated` 가 12-15 라 게이트·자가치유 둘 다 12-16 을 "안 돌았다"로 본다.
   예약 점검 `opbox-daily-check-1217`(12-17 09:00 KST)이 그 결과와 TCG 정산을 본다.
 
+### 같은 날 — 도메인 네임서버를 Cloudflare 무료 DNS 로 이전(소유자 "지금 이어서")
+
+- **한 것(화면·조회로 본 것)**: 호스팅케이알 DNS 레코드 관리 화면의 레코드는 7개뿐이었다(A 4 · `www` CNAME · TXT 2, TTL 180, 파킹·포워딩 꺼짐, 호스트 등록 0) — 공개 조회와 같다.
+  Cloudflare(Free 플랜 0달러)에 `opboxindex.com` 을 추가하니 자동 스캔이 같은 7개를 가져왔고, A 4개와 `www` CNAME 이 기본 '프록시됨'이라 전부 **DNS only** 로 바꿨다(TXT 는 원래 DNS only).
+  할당 네임서버 `anita.ns.cloudflare.com` · `kayden.ns.cloudflare.com` 에 직접 물어 A 4 · CNAME · TXT 2 · AAAA/MX 없음 · 없는 이름 NXDOMAIN 이 옛 네임서버와 같은 것을 본 뒤,
+  호스팅케이알 > 도메인 상세 > 네임서버/DNS > 네임서버 변경에서 옛 4개를 지우고 이 두 개로 저장했다(02:47Z 무렵. 확인창 2개 — "OK" 입력, "DNS 레코드 설정 부가서비스 해지").
+- **확인**: 등록소(Verisign RDAP) 네임서버 = ANITA · KAYDEN.NS.CLOUDFLARE.COM. 02:49Z 공용 리졸버 8곳(8.8.8.8 · 1.1.1.1 · 1.0.0.1 · 9.9.9.9 · KT · LG · SK · OpenDNS) 모두 새 네임서버와 A 4개(185.199.108~111.153).
+  `https://opboxindex.com/` 200(GitHub.com), `www` · http 는 301 → https, 인증서 검증 통과. Cloudflare 개요는 활성("Your domain is now protected"), DNSSEC 는 양쪽 다 꺼짐.
+  서치콘솔 소유권은 HTML 파일 방식 "인증된 소유자"(DNS 와 무관, TXT 2개도 그대로 옮김). 옛 네임서버는 02:49Z 에도 같은 값을 답하고 있어 끊긴 구간은 보이지 않았다.
+- **앞으로**: 레코드를 고칠 일은 이제 Cloudflare(dash.cloudflare.com > opboxindex.com > DNS > 레코드)에서 한다. **프록시(주황 구름)는 켜지 않는다** — GitHub Pages 인증서 갱신이 막힐 수 있다.
+  Cloudflare 추가 때 봇 정책은 기본(전부 허용)으로 두고 "봇 환경설정 동기화(robots.txt 덧붙임)" · "사이트 분석 정보 공유"는 껐다(프록시를 안 쓰니 사이트 응답에는 어차피 닿지 않는다).
+  남은 것: Cloudflare 계정 이메일 미인증 배너(메일함의 인증 링크 — 소유자 몫). 백업·대조 기록은 저장소 밖 `C:\Users\kimtt\opbox-heartbeat\dns-migration\`
+  (before-2026-12-16.txt · cf-compare-raw.txt · ttl-before.txt · propagation.log).
+
 ## 2026-12-15(화) — 12/14 매일 갱신이 통째로 빠짐(도장 겹침) → 그 워크플로 전용 도장으로 바꿈 + 수집 점검
 
 - **본 것**: `update-active-listings` 는 12-14(UTC)에 한 번도 수집하지 않았다(실행 기록은 07:33Z 예약 1회, 25초 만에 게이트가 건너뜀. 그 뒤 실행 없음).
@@ -88,10 +102,8 @@
 - **구글 색인(서치콘솔, 소유자 크롬 /u/1/)**: 색인 277 / 미색인 32. 확인 6장(card-lists·op-17-card-list·psa-population·market-2026·op-19·peb-01) 전부 색인됨.
   PSA 인구 글만 오늘 표가 바뀌어 재요청("색인 생성 요청됨"). 9346 크롬은 구글 로그인이 풀려 있어 `gsc-request.js` 가 "입력창 없음"만 찍었다 →
   로그인 풀림을 주소로 가려 바로 멈추게 고쳤다(저장소 밖 파일).
-- **⚠️ 도메인 DNS 기한 2027-01-04**: opboxindex.com 은 호스팅케이알 무료 네임서버(ns1~4.hosting.co.kr)를 쓰는데, 그 A·CNAME·TXT 레코드 기능이 1/4 23:59 에 끝난다
-  (공지 help.hosting.kr 64870315065497 — 그 뒤 기존 레코드 "삭제될 수 있다"). 소유자 결정(12-15): **Cloudflare 무료 DNS 로 이전**.
-  옮길 레코드(공개 조회): 루트 A 4개(185.199.108~111.153), www CNAME → opboxindex.github.io, TXT 2개(google-site-verification). 프록시는 끈다(DNS only).
-  진행 상태는 메모리 `opbox-dns-hostingkr-free-ns-ends-2027-01-04` 에 적는다 — 이 줄을 읽는 세션은 `nslookup -type=NS opboxindex.com 8.8.8.8` 로 끝났는지부터 본다.
+- **도메인 DNS 기한 2027-01-04 — 12-16 에 끝냄**: opboxindex.com 은 호스팅케이알 무료 네임서버(ns1~4.hosting.co.kr)를 썼고 그 A·CNAME·TXT 레코드 기능이 1/4 23:59 에 끝날 예정이었다
+  (공지 help.hosting.kr 64870315065497). 소유자 결정(12-15) 대로 12-16 에 **Cloudflare 무료 DNS 로 이전**했다 — 위 12-16 절 "도메인 네임서버를 Cloudflare 무료 DNS 로 이전".
 
 ## 2026-12-14(월) — 매일 워크플로 3일 정지(12/11~12/13): 가드 DL1 ↔ 건너뛴 홈 선렌더
 

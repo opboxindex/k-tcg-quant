@@ -823,7 +823,7 @@
     const jpNow = nowOf("jp"), enNow = nowOf("en");
     let compare = "";
     if (jpNow && enNow) {
-      const times = (Math.max(jpNow, enNow) / Math.min(jpNow, enNow)).toFixed(1).replace(/\.0$/, "");
+      const times = String(Math.round((Math.max(jpNow, enNow) / Math.min(jpNow, enNow)) * 10) / 10);   // 사실 파일 metrics.en.multiple 과 같은 반올림 — 2026-12-17: toFixed 는 284÷80=3.55 를 3.5 로 내 같은 페이지 문장(3.6x)과 갈렸다
       const dearer = enNow >= jpNow ? (lang === "ko" ? "영문판" : "English") : (lang === "ko" ? "일본판" : "Japanese");
       compare = '<div class="opbcCompare">' +
         '<span class="opbcCmp"><i style="background:' + JP_COLOR + '"></i>' +

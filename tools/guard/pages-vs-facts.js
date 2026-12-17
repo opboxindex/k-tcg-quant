@@ -124,6 +124,7 @@ function setPage(code, ed, f, lang) {
     if (ga && ed === "en") { const gm = ga.match(/PSA reports ([\d,]+) graded .* as of (\d{4}-\d{2}-\d{2}), and ([\d.]+)%/); cmp("D17", f, "PSA 문답 총량", gm && gm[1], s.grading.psa.en ? s.grading.psa.en.total : null); if (gm && s.grading.psa.en) { cmp("D17", f, "PSA 문답 날짜", gm[2], s.grading.psa.en.updated); cmp("D17", f, "PSA 문답 젬률", gm[3], s.grading.psa.en.gemRate); } }
     // 영문판 박스 문장(일본판 페이지) · 가장 비싼 카드 문장(PC1)
     if (ed === "jp") { const em = h.match(/The English \S+(?: reprint \(White\))? box runs about <strong>(\$[\d,]+)<\/strong> — ([\d.]+)x the Japanese box/); cmp("SF1", f, "영문판 박스 문장", em ? em[1] : null, both ? s.current.en.median : null); if (em && both) cmp("SF1", f, "영문판 배수 문장", em[2], mult); }
+    { const cx = h.match(/class="opbcCmpX">English ([\d.]+)x</); if (cx) cmp("SF1", f, "그래프 머리줄 배수", cx[1], mult); }   // box-chart.js 가 그리는 줄 — 문장·표와 같은 한 값(2026-12-17)
     priciestSentences(f, h, s);
   }
   // Top 10(일본판 페이지 chaseTable — NM2·RY1·PK1·C4)
@@ -489,7 +490,7 @@ function articles() {
       const cs = cells(tr), code = first(strip(cs[0] || ""), /((?:OP|EB|PRB)-\d{2})/), s = S[code]; if (!s || cs.length < 3) continue;
       n++; const [jp, en, x] = pick(cs), cj = s.current.jp, ce = s.current.en, w = `${f} ${code}`;
       cmp("D17", w, "JP now", dollars(jp), cj ? cj.median : null); cmp("D17", w, "EN now", dollars(en), ce ? ce.median : null);
-      if (x != null) cmp("D17", w, "EN/JP", x, cj && ce ? ce.median / cj.median : null);
+      if (x != null) cmp("D17", w, "EN/JP", x, s.metrics.en.multiple);   // 세트 페이지와 같은 한 값(2026-12-17 — 종전엔 반올림 전 값과 견줘 3.5x·3.6x 가 둘 다 통과했다)
       if (f.endsWith("japan-vs-english.html") && cj && ce) cmp("D17", w, "EN vs JP %", cs[3], (ce.median / cj.median - 1) * 100);
     }
     if (!n) cmp("D17", f, "표 행", null, "행을 읽어야 한다");

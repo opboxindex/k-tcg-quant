@@ -68,7 +68,7 @@ const thin = [];
 let enNmin = Infinity, enNmax = 0;
 for (const code of order) {
   const j = fresh(code, "jp"), e = fresh(code, "en");
-  const r = j && e ? e.median / j.median : null;
+  const r = j && e ? S[code].metrics.en.multiple : null;   // 배수는 사실 파일 한 곳(세트 페이지와 같은 반올림) — 2026-12-17
   if (r) ratios.push({ code, r });
   if (j) { jpVals.push(j.median); if (j.n && j.n < THIN_N) thin.push(`${code} (${j.n})`); }
   if (e && e.n) { enNmin = Math.min(enNmin, e.n); enNmax = Math.max(enNmax, e.n); }

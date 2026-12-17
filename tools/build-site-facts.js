@@ -891,7 +891,7 @@ function build(inputs) {
     const change = N.boxChange28(jp, eds.current && eds.current.jp);
     return {
       code, name: s.nameFull || "", jp: now.median, jpN: now.n, en: enNow ? enNow.median : null, enN: enNow ? enNow.n : null,
-      chg: change ? change.pct : null, ratio: enNow && now.median ? enNow.median / now.median : null,
+      chg: change ? change.pct : null, ratio: s.metrics.en.multiple,   // 세트 페이지와 같은 값(둘 다 current 일 때만, 소수 한 자리) — 2026-12-17: 여기만 반올림 전 값이라 비교표가 3.5x, 영문판 페이지가 3.6x 였다
       topNames: top ? top.ties.map((c) => c.name) : null, topUsd: top ? top.usd : null, topDate: top ? top.date : null,
       gem: s.grading.psa.jp ? s.grading.psa.jp.gemRate ?? null : null,
     };

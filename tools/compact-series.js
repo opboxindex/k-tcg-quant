@@ -17,6 +17,9 @@
 //  - 값을 바꾸지 않는다. 고르기만 한다. 평균·보간 금지 — 없는 거래를 만들어내는 것과 같다.
 //  - 첫 점(추적 시작)과 마지막 점(최신)은 무조건 남긴다. 시작일이 밀리면 "언제부터 추적"이 틀어진다.
 //  - 이미 성긴 시계열은 건드리지 않는다(멱등). 매일 돌아도 결과가 같아야 한다.
+//  - psaWeekly 는 건드리지 않는다(2026-12-17). 값이 시세(수준)가 아니라 "그 주에 새로 등급 받은 장수"(흐름)라 점을 빼면 합계가 틀어지고,
+//    가드 D3 가 원장(data/gemrate-psa-history.json)과 점 단위로 대조한다. 첫 점이 1년을 넘긴 2026-12-17 에 월 1점 규칙이 2025-12-10 주를 지워
+//    무인 박스 수집 배포가 가드에서 멈췄다. 주 1점이라 1년에 세트당 52점 — 크기 걱정이 없다.
 //
 // Run: node tools/compact-series.js   (야간 파이프라인에서 시세 갱신 뒤에 실행)
 const fs = require("fs");
@@ -78,7 +81,7 @@ function walk(node, stats, now, depth = 0) {
     }
     return node.map((v) => walk(v, stats, now, depth + 1));
   }
-  for (const k of Object.keys(node)) node[k] = walk(node[k], stats, now, depth + 1);
+  for (const k of Object.keys(node)) if (k !== "psaWeekly") node[k] = walk(node[k], stats, now, depth + 1);
   return node;
 }
 

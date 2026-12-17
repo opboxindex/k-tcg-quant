@@ -270,7 +270,7 @@ function faqItems(code, nameEn) {
   if (jpU != null && enU != null && jpU > 0) {
     items.push({
       q: `How does the English ${code} ${nameEn} box compare with the Japanese box?`,
-      a: `English ${nameEn}${enTag} ${usd(enU)} (as of ${en.d}) versus Japanese ${nameEn} ${usd(jpU)} (as of ${jp.d}): the English box trades at about ${(enU / jpU).toFixed(1)}x the Japanese box.`,
+      a: `English ${nameEn}${enTag} ${usd(enU)} (as of ${en.d}) versus Japanese ${nameEn} ${usd(jpU)} (as of ${jp.d}): the English box trades at about ${fs0.metrics.en.multiple.toFixed(1)}x the Japanese box.`,   // 배수는 사실 파일 한 곳(metrics.en.multiple) — 2026-12-17: 여기서 다시 나눠 toFixed 로 쓰다 284÷80=3.55 가 이 페이지만 3.5x(영문판 페이지 3.6x)로 갈렸다
     });
   }
   // 일본판 판매 중앙값 문답이 없을 때(28일 안 중앙값 없음 — EB-01·OP-02·OP-04)는 최저 실매물 문답 하나 — 2026-10-15.
@@ -689,7 +689,7 @@ function setPage(code, prev, next) {
     const live = s.liveAsk.jp;
     if (live && live.n >= 5) facts.push(`Current eBay asking prices run around <strong>${usd(live.mid)}</strong> (${live.n} active listings).`);
     const enLastP = curE ? curE.median : null;
-    if (enLastP != null && jpVal != null) facts.push(`The English ${code}${s.reprint.enIsReprint ? " reprint (White)" : ""} box runs about <strong>${usd(enLastP)}</strong> — ${(enLastP / jpVal).toFixed(1)}x the Japanese box${englishHref ? ` (<a href="${englishHref}">English box guide</a>)` : ""}.`);
+    if (enLastP != null && jpVal != null) facts.push(`The English ${code}${s.reprint.enIsReprint ? " reprint (White)" : ""} box runs about <strong>${usd(enLastP)}</strong> — ${s.metrics.en.multiple.toFixed(1)}x the Japanese box${englishHref ? ` (<a href="${englishHref}">English box guide</a>)` : ""}.`);
     // 가장 비싼 카드 = pc(사실 파일 top10.priciest) — 추적 문단·한국어 문단·비교표와 같은 카드·같은 값(2026-10-15, 3차). 모르면(null) 문장 없음.
     if (pc) {
       const tf = cardPrices(s.cards[pc.i]);

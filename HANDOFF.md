@@ -1,5 +1,16 @@
 # 인수인계 — OP Box Index (opboxindex.com)
 
+## 2026-12-17(목) — 무인 박스 수집이 가드에서 멈춤: 시계열 압축이 PSA 주간 점을 지움 + 영문판÷일본판 배수 반올림이 두 갈래
+
+- **증상**: 08:30 `opbox-box-sold`(daily.ps1)가 수집·적재(판매 66건)까지 하고 09:53 `stop: guard FAIL`(종료 7) — 커밋·푸시 없음. 작업 폴더에 원장과 생성물 342개가 미커밋으로 남아 있었다. 소유자 "수집은 문제 없니?" 때 발견.
+- **원인 1 (가드 D3 36건, 18세트)**: `tools/compact-series.js` 는 packs.json 안의 "`{d}` 배열"을 전부 성기게 만든다(1년 넘으면 월 1점). psaWeekly 첫 점(2025-12-03)이 1년을 넘겨, 12-17 부터 2025-12 달에 점이 셋(12-03·12-10·12-17)이 되자 12-10 주를 지웠다 → "weekly PSA graph differs from the verified source"·"retained PSA week 2025-12-10 was deleted". 원격(origin/main)은 멀쩡했다 — 가드가 푸시를 막았다.
+  - 고침: psaWeekly 는 압축에서 뺀다. 값이 시세(수준)가 아니라 그 주 신규 등급 장수(흐름)라 점을 빼면 안 되고, D3 가 원장(`data/gemrate-psa-history.json`)과 점 단위로 대조한다. 그대로 뒀으면 그날 밤 매일 워크플로(build.js 를 돈다)도 같은 자리에서 멈췄다.
+- **원인 2 (가드 SF1 2건)**: OP-07 영문판 $284 ÷ 일본판 $80 = 3.55. 사실 파일(`metrics.en.multiple`)은 Math.round 로 3.6, 일본판 세트 페이지 문장 2곳·그래프 머리줄(`box-chart.js`)·비교표(compare·best 글)·글 표 2개는 `toFixed(1)` 로 3.5 를 냈다. 영문판 세트 페이지만 3.6x, 나머지는 3.5x 였다(가드는 세트 페이지 문장만 잡았다 — 표는 반올림 전 값과 견줘 3.5·3.6 이 둘 다 통과).
+  - 고침: 전부 사실 파일 한 값을 읽는다 — `generate-set-pages.js` 2곳, `inject-jp-en-6mo.js`, `inject-box-price-guide.js`, 비교표 행 `ratio`(`build-site-facts.js`). `box-chart.js` 는 같은 반올림식. 가드도 조였다: 글 표 EN/JP 를 `metrics.en.multiple` 과 대조, 세트 페이지 "그래프 머리줄 배수" 검사 추가.
+- **확인(다시 굽고 읽은 것)**: guard OK(오류 0). psaWeekly 22세트 전부 원장과 일치(OP-01 51점). OP-07 배수는 세트 페이지(일·영)·compare·글 3개에서 전부 3.6x.
+- 캐시 버전(DATA_VERSION)은 올리지 않았다 — 세트 페이지의 그래프 머리줄은 정적 선렌더라 바로 반영되고, 홈 상세(클라이언트 렌더)는 Pages 캐시 10분 뒤 새 스크립트를 받는다(내 판단).
+- **앞으로**: compact-series 는 경로를 가리지 않고 `{d}` 배열을 전부 훑는다. 흐름 값(합쳐야 뜻이 있는 값) 시계열을 packs.json 에 새로 넣을 때는 압축 예외에 같이 넣는다. 배수·비율을 페이지에서 다시 나누지 않는다 — 사실 파일 값을 읽는다.
+
 ## 2026-12-16(수) — 소유자 "오늘 수집할 거 다 했나": 유유테이 NM·PSA 추이 재확인, 러너 몫으로 남은 것
 
 - **한 것**: 박스 판매(수요일) 무인 수집은 08:34 에 끝나 있었다(`a73e31c39`, 50쪽 · EMPTIES 0 · OVERFLOW 0).

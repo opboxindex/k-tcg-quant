@@ -83,7 +83,7 @@ const rows = [];
 let jpN = 0, enN = 0, pairs = 0;
 for (const code of order) {
   const j = fresh(code, "jp"), e = fresh(code, "en");
-  const r = j && e ? e.median / j.median : null;
+  const r = j && e ? S[code].metrics.en.multiple : null;   // 배수는 사실 파일 한 곳(세트 페이지와 같은 반올림) — 2026-12-17
   if (j) jpN++;
   if (e) enN++;
   if (r) pairs++;

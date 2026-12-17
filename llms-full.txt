@@ -1,4 +1,4 @@
-# OP Box Index — full facts file (data as of 2026-12-16)
+# OP Box Index — full facts file (data as of 2026-12-17)
 
 Source: https://opboxindex.com/ · Licence CC BY 4.0 · Attribution "OP Box Index (opboxindex.com)" · Machine-readable twin: https://opboxindex.com/opbox-ai-data.json
 All prices USD unless marked. "sold" = median of verified completed eBay sales (n = sample size, date = sample collection). "ask" = median active asking price. Japanese (JP) and English (EN) printings are separate products. null/n/a = not verified, never zero.
@@ -117,9 +117,8 @@ EB-05 | n/a | 774 (2026-12-14) | n/a | n/a | 65 (2026-12-14) | n/a
 EB-04 | n/a | 2,891 (2026-12-14) | n/a | n/a | n/a | n/a
 
 ## One Piece eBay auctions (settled after close) — https://opboxindex.com/auction.html
-Last 7 complete days (2026-12-09 to 2026-12-15): 9,439 auctions ended, 2,883 sold, sell-through 30.5%.
+Last 7 complete days (2026-12-10 to 2026-12-16): 9,306 auctions ended, 2,795 sold, sell-through 30%.
 Format: date | ended | sold | sell-through | winning-bid total | partial-day flag
-2026-12-03 | 1,112 | 299 | 26.89% | $46,512 | complete
 2026-12-04 | 1,126 | 289 | 25.67% | $48,199 | complete
 2026-12-05 | 1,302 | 327 | 25.12% | $29,674 | complete
 2026-12-06 | 1,554 | 462 | 29.73% | $73,760 | complete
@@ -132,7 +131,8 @@ Format: date | ended | sold | sell-through | winning-bid total | partial-day fla
 2026-12-13 | 1,652 | 462 | 27.97% | $57,364 | complete
 2026-12-14 | 1,742 | 662 | 38% | $108,257 | complete
 2026-12-15 | 1,133 | 336 | 29.66% | $51,531 | complete
-2026-12-16 | 499 | 193 | n/a | $21,050 | partial (reading gap)
+2026-12-16 | 1,074 | 324 | 30.17% | $34,883 | complete
+2026-12-17 | 252 | 90 | n/a | $12,665 | partial (reading gap)
 
 Per set, last 30 days (2026-11-16 to 2026-12-16; sets with 30+ ended auctions, released sets only): SET | ended | sold | sell-through | median winning bid | box sell-through
 OP-07 | 1,704 | 387 | 22.7% | $23 | 100%
@@ -194,61 +194,61 @@ ST-07 | 48 | 21 | 43.8% | $0 | n/a
 ST-24 | 37 | 13 | 35.1% | $79 | n/a
 
 ## Trading card game auctions (13 games) — https://opboxindex.com/tcg-auction.html
-Last 7 days (2026-12-10 to 2026-12-16), per game: GAME | ended (sample) | sold | sell-through | median winning bid | live auctions on eBay (latest snapshot)
-Pokemon (Japanese) | 657 | 251 | 38.2% | $8 | 48,972
-Pokemon | 661 | 158 | 23.9% | $7 | 342,788
-Magic: The Gathering | 661 | 139 | 21% | $9 | 29,713
-Yu-Gi-Oh! | 659 | 189 | 28.7% | $10 | 23,305
-One Piece | 661 | 209 | 31.6% | $19 | 14,486
-Disney Lorcana | 598 | 307 | 51.3% | $60 | 3,788
-Weiss Schwarz | 568 | 224 | 39.4% | $26 | 3,511
-Digimon | 533 | 90 | 16.9% | $4 | 1,504
-Riftbound (LoL) | 538 | 282 | 52.4% | $86 | 1,408
-Union Arena | 543 | 194 | 35.7% | $35 | 883
-Gundam Card Game | 399 | 133 | 33.3% | $16 | 838
-Dragon Ball Fusion World | 548 | 285 | 52% | $44 | 1,125
-Palworld TCG | 84 | 21 | 25% | $21 | 276
+Last 7 days (2026-12-11 to 2026-12-17), per game: GAME | ended (sample) | sold | sell-through | median winning bid | live auctions on eBay (latest snapshot)
+Pokemon (Japanese) | 608 | 216 | 35.5% | $8 | 50,156
+Pokemon | 618 | 152 | 24.6% | $5 | 343,699
+Magic: The Gathering | 615 | 132 | 21.5% | $8 | 30,419
+Yu-Gi-Oh! | 612 | 178 | 29.1% | $13 | 23,013
+One Piece | 613 | 199 | 32.5% | $17 | 14,566
+Disney Lorcana | 552 | 270 | 48.9% | $68 | 3,800
+Weiss Schwarz | 529 | 188 | 35.5% | $40 | 3,674
+Digimon | 484 | 95 | 19.6% | $6 | 1,521
+Riftbound (LoL) | 518 | 286 | 55.2% | $72 | 1,339
+Union Arena | 516 | 162 | 31.4% | $71 | 885
+Gundam Card Game | 415 | 138 | 33.3% | $16 | 1,160
+Dragon Ball Fusion World | 536 | 313 | 58.4% | $40 | 1,156
+Palworld TCG | 77 | 16 | 20.8% | n/a | 270
 
 ## Card prices (121 tracked card variants) — https://opboxindex.com/cards/
 Format: CARD# | name | set | raw NM (JPY, USD equiv., date) | PSA 10 sold median (n, date) | PSA population total / PSA 10 (date) | page
-OP05-119 | Monkey D. Luffy 119 SP Gold | OP-11 | ¥1,280,000 ≈ $7,910 (2026-12-16) | n/a | 2,246 / 1,335 (2026-12-14) | https://opboxindex.com/cards/op05-119-monkey-d-luffy-119-sp-gold.html
-OP13-118 | Monkey D. Luffy 118 Red Manga Alternate Art | OP-13 | ¥1,280,000 ≈ $7,910 (2026-12-16) | $20,059 (n=3, 2026-12-04) | 836 / 708 (2026-12-14) | https://opboxindex.com/cards/op13-118-monkey-d-luffy-118-red-manga-alternate-art.html
-EB04-061 | Monkey D. Luffy (Super Alternate Art) | OP-17 | ¥998,000 ≈ $6,167 (2026-12-16) | n/a | n/a | https://opboxindex.com/cards/eb04-061-monkey-d-luffy-super-alternate-art.html
-OP05-119 | Monkey D. Luffy | OP-05 | ¥598,000 ≈ $3,695 (2026-12-16) | n/a | 4,674 / 4,224 (2026-12-14) | https://opboxindex.com/cards/op05-119-monkey-d-luffy.html
-ST01-012 | Monkey D. Luffy 012 Alternate Art Gold Stamped Signature | OP-05 | ¥598,000 ≈ $3,695 (2026-12-16) | n/a | 4,261 / 3,813 (2026-12-14) | https://opboxindex.com/cards/st01-012-monkey-d-luffy-012-alternate-art-gold-stamped-signature.html
-OP09-118 | Gol D. Roger | OP-09 | ¥498,000 ≈ $3,077 (2026-12-16) | n/a | 1,010 / 918 (2026-12-14) | https://opboxindex.com/cards/op09-118-gol-d-roger.html
-OP05-119 | Monkey D. Luffy 119 SP Silver | OP-11 | ¥498,000 ≈ $3,077 (2026-12-16) | n/a | 2,171 / 1,224 (2026-12-14) | https://opboxindex.com/cards/op05-119-monkey-d-luffy-119-sp-silver.html
-OP13-119 | Portgas D. Ace 119 Red Manga Alternate Art | OP-13 | ¥498,000 ≈ $3,077 (2026-12-16) | n/a | 749 / 653 (2026-12-14) | https://opboxindex.com/cards/op13-119-portgas-d-ace-119-red-manga-alternate-art.html
-EB02-061 | Monkey D. Luffy 061 Manga | EB-02 | ¥398,000 ≈ $2,459 (2026-12-16) | $4,309 (n=7, 2026-12-04) | 3,038 / 2,680 (2026-12-14) | https://opboxindex.com/cards/eb02-061-monkey-d-luffy-061-manga.html
-OP17-118 | Rocks D. Xebec (Super Alternate Art) | OP-17 | ¥398,000 ≈ $2,459 (2026-12-16) | n/a | n/a | https://opboxindex.com/cards/op17-118-rocks-d-xebec-super-alternate-art.html
-OP13-120 | Sabo 120 Red Manga Alternate Art | OP-13 | ¥298,000 ≈ $1,841 (2026-12-16) | n/a | 754 / 662 (2026-12-14) | https://opboxindex.com/cards/op13-120-sabo-120-red-manga-alternate-art.html
-EB05-055 | Nami Alternate Art (Foil) | EB-05 | ¥298,000 ≈ $1,841 (2026-12-16) | n/a | n/a | https://opboxindex.com/cards/eb05-055-nami-alternate-art-foil.html
-OP09-119 | Monkey D. Luffy 119 Manga | OP-09 | ¥248,000 ≈ $1,532 (2026-12-16) | $2,481 (n=7, 2026-12-04) | 3,151 / 2,664 (2026-12-14) | https://opboxindex.com/cards/op09-119-monkey-d-luffy-119-manga.html
-OP18-065 | Saint Gunko Holy Knights Super Alternate Art | OP-18 | ¥248,000 ≈ $1,532 (2026-12-16) | n/a | n/a | https://opboxindex.com/cards/op18-065-saint-gunko-holy-knights-super-alternate-art.html
-OP06-118 | Roronoa Zoro Alternate Art Manga | OP-06 | ¥198,000 ≈ $1,224 (2026-12-16) | $2,371 (n=4, 2026-12-04) | 4,951 / 4,587 (2026-12-14) | https://opboxindex.com/cards/op06-118-roronoa-zoro-alternate-art-manga.html
-EB01-006 | Tony TonyChopper Alternate Art Manga | EB-01 | ¥198,000 ≈ $1,224 (2026-12-16) | $2,508 (n=5, 2026-12-04) | 2,988 / 2,623 (2026-12-14) | https://opboxindex.com/cards/eb01-006-tony-tonychopper-alternate-art-manga.html
-OP01-120 | Shanks Manga | PRB-01 | ¥198,000 ≈ $1,224 (2026-12-16) | n/a | 87 / 74 (2026-12-14) | https://opboxindex.com/cards/op01-120-shanks-manga.html
-OP02-013 | Portgas D. Ace Manga | PRB-01 | ¥198,000 ≈ $1,224 (2026-12-16) | n/a | 88 / 74 (2026-12-14) | https://opboxindex.com/cards/op02-013-portgas-d-ace-manga.html
-OP05-060 | Monkey D. Luffy OP05-060 SP | EB-02 | ¥198,000 ≈ $1,224 (2026-12-16) | n/a | 774 / 656 (2026-12-14) | https://opboxindex.com/cards/op05-060-monkey-d-luffy-op05-060-sp.html
-OP13-118 | Monkey D. Luffy 118 Super Alternate Art | OP-13 | ¥198,000 ≈ $1,224 (2026-12-16) | n/a | 3,017 / 2,435 (2026-12-14) | https://opboxindex.com/cards/op13-118-monkey-d-luffy-118-super-alternate-art.html
-OP09-051 | Buggy OP09 051 SP Gold | OP-14 | ¥198,000 ≈ $1,224 (2026-12-16) | n/a | 949 / 471 (2026-12-14) | https://opboxindex.com/cards/op09-051-buggy-op09-051-sp-gold.html
-OP02-013 | Portgas D. Ace Parallel Manga Alternate Art | OP-02 | ¥148,000 ≈ $915 (2026-12-16) | n/a | 4,672 / 3,974 (2026-12-14) | https://opboxindex.com/cards/op02-013-portgas-d-ace-parallel-manga-alternate-art.html
-OP07-051 | Boa Hancock 051 Parallel Manga | OP-07 | ¥148,000 ≈ $915 (2026-12-16) | $1,706 (n=7, 2026-12-04) | 5,735 / 4,940 (2026-12-14) | https://opboxindex.com/cards/op07-051-boa-hancock-051-parallel-manga.html
-OP09-004 | Shanks 004 Manga | OP-09 | ¥148,000 ≈ $915 (2026-12-16) | $1,642 (n=6, 2026-12-04) | 2,860 / 2,168 (2026-12-14) | https://opboxindex.com/cards/op09-004-shanks-004-manga.html
-OP11-118 | Monkey D. Luffy 118 Manga | OP-11 | ¥148,000 ≈ $915 (2026-12-16) | $1,140 (n=12, 2026-12-04) | 4,818 / 4,161 (2026-12-14) | https://opboxindex.com/cards/op11-118-monkey-d-luffy-118-manga.html
-OP06-119 | Sanji OP06 119 Manga | PRB-02 | ¥148,000 ≈ $915 (2026-12-16) | $1,405 (n=5, 2026-12-04) | 3,510 / 2,838 (2026-12-14) | https://opboxindex.com/cards/op06-119-sanji-op06-119-manga.html
-OP09-093 | Marshall D. Teach SP Gold | OP-12 | ¥148,000 ≈ $915 (2026-12-16) | n/a | 1,247 / 1,105 (2026-12-14) | https://opboxindex.com/cards/op09-093-marshall-d-teach-sp-gold.html
-OP16-063 | Kuzan (Manga) | OP-16 | ¥148,000 ≈ $915 (2026-12-16) | n/a | 1,028 / 913 (2026-12-14) | https://opboxindex.com/cards/op16-063-kuzan-manga.html
-OP16-065 | Sakazuki (Manga) | OP-16 | ¥148,000 ≈ $915 (2026-12-16) | n/a | 1,109 / 1,004 (2026-12-14) | https://opboxindex.com/cards/op16-065-sakazuki-manga.html
-OP16-073 | Borsalino (Manga) | OP-16 | ¥148,000 ≈ $915 (2026-12-16) | n/a | 1,047 / 886 (2026-12-14) | https://opboxindex.com/cards/op16-073-borsalino-manga.html
-OP05-069 | Trafalgar Law 069 Alternate Art Manga | OP-05 | ¥128,000 ≈ $791 (2026-12-16) | $1,736 (n=14, 2026-12-04) | 3,122 / 2,196 (2026-12-14) | https://opboxindex.com/cards/op05-069-trafalgar-law-069-alternate-art-manga.html
-EB03-026 | Boa Hancock SP | EB-03 | ¥128,000 ≈ $791 (2026-12-16) | $1,505 (n=10, 2026-12-04) | 2,960 / 2,523 (2026-12-14) | https://opboxindex.com/cards/eb03-026-boa-hancock-sp.html
-OP09-093 | Marshall D. Teach 093 Manga | OP-09 | ¥128,000 ≈ $791 (2026-12-16) | n/a | 2,697 / 2,277 (2026-12-14) | https://opboxindex.com/cards/op09-093-marshall-d-teach-093-manga.html
-OP01-078 | Boa Hancock SP | OP-04 | ¥99,800 ≈ $617 (2026-12-16) | $1,158 (n=12, 2026-12-04) | 6,031 / 5,391 (2026-12-14) | https://opboxindex.com/cards/op01-078-boa-hancock-sp.html
-OP04-083 | Sabo Alternate Art Manga | OP-04 | ¥99,800 ≈ $617 (2026-12-16) | $943 (n=9, 2026-12-04) | 4,099 / 3,457 (2026-12-14) | https://opboxindex.com/cards/op04-083-sabo-alternate-art-manga.html
-OP09-051 | Buggy 051 Manga | OP-09 | ¥99,800 ≈ $617 (2026-12-16) | $913 (n=9, 2026-12-04) | 2,588 / 2,209 (2026-12-14) | https://opboxindex.com/cards/op09-051-buggy-051-manga.html
-OP01-120 | Shanks Parallel Manga Alternate Art | OP-01 | ¥99,800 ≈ $617 (2026-12-16) | n/a | 5,216 / 4,494 (2026-12-14) | https://opboxindex.com/cards/op01-120-shanks-parallel-manga-alternate-art.html
-OP09-093 | Marshall D. Teach SP Silver | OP-12 | ¥99,800 ≈ $617 (2026-12-16) | n/a | 1,078 / 973 (2026-12-14) | https://opboxindex.com/cards/op09-093-marshall-d-teach-sp-silver.html
+OP05-119 | Monkey D. Luffy 119 SP Gold | OP-11 | ¥1,280,000 ≈ $7,900 (2026-12-16) | n/a | 2,246 / 1,335 (2026-12-14) | https://opboxindex.com/cards/op05-119-monkey-d-luffy-119-sp-gold.html
+OP13-118 | Monkey D. Luffy 118 Red Manga Alternate Art | OP-13 | ¥1,280,000 ≈ $7,900 (2026-12-16) | $20,059 (n=3, 2026-12-04) | 836 / 708 (2026-12-14) | https://opboxindex.com/cards/op13-118-monkey-d-luffy-118-red-manga-alternate-art.html
+EB04-061 | Monkey D. Luffy (Super Alternate Art) | OP-17 | ¥998,000 ≈ $6,160 (2026-12-16) | n/a | n/a | https://opboxindex.com/cards/eb04-061-monkey-d-luffy-super-alternate-art.html
+OP05-119 | Monkey D. Luffy | OP-05 | ¥598,000 ≈ $3,691 (2026-12-16) | n/a | 4,674 / 4,224 (2026-12-14) | https://opboxindex.com/cards/op05-119-monkey-d-luffy.html
+ST01-012 | Monkey D. Luffy 012 Alternate Art Gold Stamped Signature | OP-05 | ¥598,000 ≈ $3,691 (2026-12-16) | n/a | 4,261 / 3,813 (2026-12-14) | https://opboxindex.com/cards/st01-012-monkey-d-luffy-012-alternate-art-gold-stamped-signature.html
+OP09-118 | Gol D. Roger | OP-09 | ¥498,000 ≈ $3,074 (2026-12-16) | n/a | 1,010 / 918 (2026-12-14) | https://opboxindex.com/cards/op09-118-gol-d-roger.html
+OP05-119 | Monkey D. Luffy 119 SP Silver | OP-11 | ¥498,000 ≈ $3,074 (2026-12-16) | n/a | 2,171 / 1,224 (2026-12-14) | https://opboxindex.com/cards/op05-119-monkey-d-luffy-119-sp-silver.html
+OP13-119 | Portgas D. Ace 119 Red Manga Alternate Art | OP-13 | ¥498,000 ≈ $3,074 (2026-12-16) | n/a | 749 / 653 (2026-12-14) | https://opboxindex.com/cards/op13-119-portgas-d-ace-119-red-manga-alternate-art.html
+EB02-061 | Monkey D. Luffy 061 Manga | EB-02 | ¥398,000 ≈ $2,456 (2026-12-16) | $4,309 (n=7, 2026-12-04) | 3,038 / 2,680 (2026-12-14) | https://opboxindex.com/cards/eb02-061-monkey-d-luffy-061-manga.html
+OP17-118 | Rocks D. Xebec (Super Alternate Art) | OP-17 | ¥398,000 ≈ $2,456 (2026-12-16) | n/a | n/a | https://opboxindex.com/cards/op17-118-rocks-d-xebec-super-alternate-art.html
+OP13-120 | Sabo 120 Red Manga Alternate Art | OP-13 | ¥298,000 ≈ $1,839 (2026-12-16) | n/a | 754 / 662 (2026-12-14) | https://opboxindex.com/cards/op13-120-sabo-120-red-manga-alternate-art.html
+EB05-055 | Nami Alternate Art (Foil) | EB-05 | ¥298,000 ≈ $1,839 (2026-12-16) | n/a | n/a | https://opboxindex.com/cards/eb05-055-nami-alternate-art-foil.html
+OP09-119 | Monkey D. Luffy 119 Manga | OP-09 | ¥248,000 ≈ $1,531 (2026-12-16) | $2,481 (n=7, 2026-12-04) | 3,151 / 2,664 (2026-12-14) | https://opboxindex.com/cards/op09-119-monkey-d-luffy-119-manga.html
+OP18-065 | Saint Gunko Holy Knights Super Alternate Art | OP-18 | ¥248,000 ≈ $1,531 (2026-12-16) | n/a | n/a | https://opboxindex.com/cards/op18-065-saint-gunko-holy-knights-super-alternate-art.html
+OP06-118 | Roronoa Zoro Alternate Art Manga | OP-06 | ¥198,000 ≈ $1,222 (2026-12-16) | $2,371 (n=4, 2026-12-04) | 4,951 / 4,587 (2026-12-14) | https://opboxindex.com/cards/op06-118-roronoa-zoro-alternate-art-manga.html
+EB01-006 | Tony TonyChopper Alternate Art Manga | EB-01 | ¥198,000 ≈ $1,222 (2026-12-16) | $2,508 (n=5, 2026-12-04) | 2,988 / 2,623 (2026-12-14) | https://opboxindex.com/cards/eb01-006-tony-tonychopper-alternate-art-manga.html
+OP01-120 | Shanks Manga | PRB-01 | ¥198,000 ≈ $1,222 (2026-12-16) | n/a | 87 / 74 (2026-12-14) | https://opboxindex.com/cards/op01-120-shanks-manga.html
+OP02-013 | Portgas D. Ace Manga | PRB-01 | ¥198,000 ≈ $1,222 (2026-12-16) | n/a | 88 / 74 (2026-12-14) | https://opboxindex.com/cards/op02-013-portgas-d-ace-manga.html
+OP05-060 | Monkey D. Luffy OP05-060 SP | EB-02 | ¥198,000 ≈ $1,222 (2026-12-16) | n/a | 774 / 656 (2026-12-14) | https://opboxindex.com/cards/op05-060-monkey-d-luffy-op05-060-sp.html
+OP13-118 | Monkey D. Luffy 118 Super Alternate Art | OP-13 | ¥198,000 ≈ $1,222 (2026-12-16) | n/a | 3,017 / 2,435 (2026-12-14) | https://opboxindex.com/cards/op13-118-monkey-d-luffy-118-super-alternate-art.html
+OP09-051 | Buggy OP09 051 SP Gold | OP-14 | ¥198,000 ≈ $1,222 (2026-12-16) | n/a | 949 / 471 (2026-12-14) | https://opboxindex.com/cards/op09-051-buggy-op09-051-sp-gold.html
+OP02-013 | Portgas D. Ace Parallel Manga Alternate Art | OP-02 | ¥148,000 ≈ $913 (2026-12-16) | n/a | 4,672 / 3,974 (2026-12-14) | https://opboxindex.com/cards/op02-013-portgas-d-ace-parallel-manga-alternate-art.html
+OP07-051 | Boa Hancock 051 Parallel Manga | OP-07 | ¥148,000 ≈ $913 (2026-12-16) | $1,706 (n=7, 2026-12-04) | 5,735 / 4,940 (2026-12-14) | https://opboxindex.com/cards/op07-051-boa-hancock-051-parallel-manga.html
+OP09-004 | Shanks 004 Manga | OP-09 | ¥148,000 ≈ $913 (2026-12-16) | $1,642 (n=6, 2026-12-04) | 2,860 / 2,168 (2026-12-14) | https://opboxindex.com/cards/op09-004-shanks-004-manga.html
+OP11-118 | Monkey D. Luffy 118 Manga | OP-11 | ¥148,000 ≈ $913 (2026-12-16) | $1,140 (n=12, 2026-12-04) | 4,818 / 4,161 (2026-12-14) | https://opboxindex.com/cards/op11-118-monkey-d-luffy-118-manga.html
+OP06-119 | Sanji OP06 119 Manga | PRB-02 | ¥148,000 ≈ $913 (2026-12-16) | $1,405 (n=5, 2026-12-04) | 3,510 / 2,838 (2026-12-14) | https://opboxindex.com/cards/op06-119-sanji-op06-119-manga.html
+OP09-093 | Marshall D. Teach SP Gold | OP-12 | ¥148,000 ≈ $913 (2026-12-16) | n/a | 1,247 / 1,105 (2026-12-14) | https://opboxindex.com/cards/op09-093-marshall-d-teach-sp-gold.html
+OP16-063 | Kuzan (Manga) | OP-16 | ¥148,000 ≈ $913 (2026-12-16) | n/a | 1,028 / 913 (2026-12-14) | https://opboxindex.com/cards/op16-063-kuzan-manga.html
+OP16-065 | Sakazuki (Manga) | OP-16 | ¥148,000 ≈ $913 (2026-12-16) | n/a | 1,109 / 1,004 (2026-12-14) | https://opboxindex.com/cards/op16-065-sakazuki-manga.html
+OP16-073 | Borsalino (Manga) | OP-16 | ¥148,000 ≈ $913 (2026-12-16) | n/a | 1,047 / 886 (2026-12-14) | https://opboxindex.com/cards/op16-073-borsalino-manga.html
+OP05-069 | Trafalgar Law 069 Alternate Art Manga | OP-05 | ¥128,000 ≈ $790 (2026-12-16) | $1,736 (n=14, 2026-12-04) | 3,122 / 2,196 (2026-12-14) | https://opboxindex.com/cards/op05-069-trafalgar-law-069-alternate-art-manga.html
+EB03-026 | Boa Hancock SP | EB-03 | ¥128,000 ≈ $790 (2026-12-16) | $1,505 (n=10, 2026-12-04) | 2,960 / 2,523 (2026-12-14) | https://opboxindex.com/cards/eb03-026-boa-hancock-sp.html
+OP09-093 | Marshall D. Teach 093 Manga | OP-09 | ¥128,000 ≈ $790 (2026-12-16) | n/a | 2,697 / 2,277 (2026-12-14) | https://opboxindex.com/cards/op09-093-marshall-d-teach-093-manga.html
+OP01-078 | Boa Hancock SP | OP-04 | ¥99,800 ≈ $616 (2026-12-16) | $1,158 (n=12, 2026-12-04) | 6,031 / 5,391 (2026-12-14) | https://opboxindex.com/cards/op01-078-boa-hancock-sp.html
+OP04-083 | Sabo Alternate Art Manga | OP-04 | ¥99,800 ≈ $616 (2026-12-16) | $943 (n=9, 2026-12-04) | 4,099 / 3,457 (2026-12-14) | https://opboxindex.com/cards/op04-083-sabo-alternate-art-manga.html
+OP09-051 | Buggy 051 Manga | OP-09 | ¥99,800 ≈ $616 (2026-12-16) | $913 (n=9, 2026-12-04) | 2,588 / 2,209 (2026-12-14) | https://opboxindex.com/cards/op09-051-buggy-051-manga.html
+OP01-120 | Shanks Parallel Manga Alternate Art | OP-01 | ¥99,800 ≈ $616 (2026-12-16) | n/a | 5,216 / 4,494 (2026-12-14) | https://opboxindex.com/cards/op01-120-shanks-parallel-manga-alternate-art.html
+OP09-093 | Marshall D. Teach SP Silver | OP-12 | ¥99,800 ≈ $616 (2026-12-16) | n/a | 1,078 / 973 (2026-12-14) | https://opboxindex.com/cards/op09-093-marshall-d-teach-sp-silver.html
 OP03-122 | Sogeking Alternate Art Manga | OP-03 | ¥79,800 ≈ $493 (2026-12-16) | $744 (n=10, 2026-06-29) | 3,598 / 3,097 (2026-12-14) | https://opboxindex.com/cards/op03-122-sogeking-alternate-art-manga.html
 OP10-119 | Trafalgar Law 119 Manga | OP-10 | ¥79,800 ≈ $493 (2026-12-16) | $713 (n=12, 2026-12-04) | 4,148 / 3,474 (2026-12-14) | https://opboxindex.com/cards/op10-119-trafalgar-law-119-manga.html
 OP12-118 | Jewelry Bonney 118 Manga | OP-12 | ¥79,800 ≈ $493 (2026-12-16) | $853 (n=21, 2026-12-04) | 3,070 / 2,254 (2026-12-14) | https://opboxindex.com/cards/op12-118-jewelry-bonney-118-manga.html
@@ -316,8 +316,8 @@ OP02-001 | EdwardNewgate 001 Alternate Art | OP-02 | ¥3,980 ≈ $25 (2026-12-16
 OP03-099 | Charlotte Katakuri 099 Alternate Art | OP-03 | ¥3,980 ≈ $25 (2026-12-16) | $100 (n=3, 2026-12-06) | 999 / 835 (2026-12-14) | https://opboxindex.com/cards/op03-099-charlotte-katakuri-099-alternate-art.html
 ST03-004 | Gecko Moria SP | OP-08 | ¥3,980 ≈ $25 (2026-12-16) | $73 (n=14, 2026-12-06) | 763 / 692 (2026-12-14) | https://opboxindex.com/cards/st03-004-gecko-moria-sp.html
 OP08-058 | Charlotte Pudding 058 Parallel | OP-08 | ¥3,980 ≈ $25 (2026-12-16) | $120 (n=6, 2026-12-06) | 1,529 / 1,438 (2026-12-14) | https://opboxindex.com/cards/op08-058-charlotte-pudding-058-parallel.html
-OP06-021 | Perona 021 Alternate Art | OP-06 | ¥3,480 ≈ $22 (2026-12-16) | $62 (n=4, 2026-12-06) | 1,367 / 1,332 (2026-12-14) | https://opboxindex.com/cards/op06-021-perona-021-alternate-art.html
-OP08-001 | Tony TonyChopper 001 Parallel | OP-08 | ¥3,480 ≈ $22 (2026-12-16) | $97 (n=8, 2026-12-06) | 1,058 / 987 (2026-12-14) | https://opboxindex.com/cards/op08-001-tony-tonychopper-001-parallel.html
+OP06-021 | Perona 021 Alternate Art | OP-06 | ¥3,480 ≈ $21 (2026-12-16) | $62 (n=4, 2026-12-06) | 1,367 / 1,332 (2026-12-14) | https://opboxindex.com/cards/op06-021-perona-021-alternate-art.html
+OP08-001 | Tony TonyChopper 001 Parallel | OP-08 | ¥3,480 ≈ $21 (2026-12-16) | $97 (n=8, 2026-12-06) | 1,058 / 987 (2026-12-14) | https://opboxindex.com/cards/op08-001-tony-tonychopper-001-parallel.html
 OP02-002 | Monkey D. Garp 002 Alternate Art | OP-02 | ¥2,980 ≈ $18 (2026-12-16) | $230 (n=6, 2026-12-04) | 608 / 532 (2026-12-14) | https://opboxindex.com/cards/op02-002-monkey-d-garp-002-alternate-art.html
 OP02-093 | Smoker 093 Alternate Art | OP-02 | ¥2,980 ≈ $18 (2026-12-16) | $108 (n=4, 2026-09-14) | 560 / 492 (2026-12-14) | https://opboxindex.com/cards/op02-093-smoker-093-alternate-art.html
 OP02-062 | Monkey D. Luffy 062 Alternate Art | OP-02 | ¥2,980 ≈ $18 (2026-12-16) | $130 (n=5, 2026-12-06) | 1,136 / 1,029 (2026-12-14) | https://opboxindex.com/cards/op02-062-monkey-d-luffy-062-alternate-art.html

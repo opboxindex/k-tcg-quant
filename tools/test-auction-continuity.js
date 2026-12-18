@@ -140,6 +140,20 @@ try {
   out = runAudit("3");
   assert.equal(out.result.status, 0, out.result.stdout);
   assert.ok(out.report.notes.some((n) => /TCG 정산 일별 — 지난 날 2026-09-01 .*known-gaps/.test(n)), out.result.stdout);
+
+  // watchEnding(2026-12-18) — 이베이 total(endingToday)이 감시에 든 그날 종료분보다 크면 감시 쪽이 기준이다.
+  // 팰월드 12-16 실제: 24시간 종료 31(종전 최소 15) · 감시에 든 종료분 7건 전부 정산 → 미달이 아니다.
+  const thinGame = (watchEnding, ended) => previousDayAssessment({
+    auctionSeries: { daily: [{ d: "2026-09-02", partial: false, hourGapHours: 0, ended: 950 }] },
+    tcgSnapshot: { points: [{ d: "2026-09-02", games: activeGames.map((k) => ({ k, live: 100, endingToday: k === "palworld" ? 31 : 20, ...(k === "palworld" && watchEnding != null ? { watchEnding } : {}) })) }] },
+    tcgSeries: { daily: [{ d: "2026-09-02", games: Object.fromEntries(activeGames.map((k) => [k, { ended: k === "palworld" ? ended : 100 }])) }] },
+    day: "2026-09-02",
+  }).problems;
+  assert.deepEqual(thinGame(7, 7), [], "감시에 든 종료분을 다 읽은 날은 미달이 아니다");
+  assert.ok(thinGame(null, 7).some((p) => /palworld 7\/15/.test(p)), "watchEnding 이 없는 옛 점은 종전 기준(이베이 total 의 절반) 그대로");
+  assert.ok(thinGame(8, 3).some((p) => /palworld 3\/4/.test(p)), "감시에 든 종료분의 절반도 못 읽으면 여전히 미달");
+  assert.ok(thinGame(200, 7).some((p) => /palworld 7\/15/.test(p)), "watchEnding 이 total 보다 커도 기준은 올라가지 않는다");
+  assert.deepEqual(thinGame(0, 0), [], "감시에 든 종료분이 0이면 기대도 0");
   console.log("auction continuity tests passed");
 } finally {
   fs.rmSync(root, { recursive: true, force: true });

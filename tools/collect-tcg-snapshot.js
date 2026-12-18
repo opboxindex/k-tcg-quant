@@ -207,6 +207,12 @@ const { quota, nextReset, settleBudget, RESERVE_KEYS } = require("./ebay-budget"
     // 낙찰률·거래액은 끝난 뒤에야 알 수 있다. 표본 앞쪽(가장 먼저 끝나는 것들)을 감시 목록에 넣어
     // settle-tcg.js 가 종료 후 다시 읽게 한다. 표본을 "종료 임박 순" 앞에서 자르는 이유는,
     // 다음 실행 전에 끝나야 놓치지 않기 때문이다.
+    // watchEnding = 감시에 넣은 표본 중 24시간 안에 끝나는 수(위 endAt 과 같은 시한) — 2026-12-18. 정산 연속성 점검
+    // (collection-continuity settlementShortfall)의 기준이다. 이베이 total(endingToday)은 검색이 실제로 돌려주는 매물보다 크다
+    // (팰월드 12-16: 진행 276 중 받은 표본 58, 24시간 종료 31 인데 감시에 든 그날 종료분은 7건·전부 정산). total 만 기준으로 삼으면
+    // 작은 게임은 다 읽고도 매일 "처리량 부족"이 떠서 손으로 known-gaps 에 등록해야 했다. 우리가 읽기로 한 수를 같이 남긴다.
+    const dueBy = Date.parse(endAt);
+    let watchEnding = 0;
     let taken = 0;
     for (const it of items) {
       if (taken >= WATCH_PER_GAME) break;
@@ -216,11 +222,13 @@ const { quota, nextReset, settleBudget, RESERVE_KEYS } = require("./ebay-budget"
       claimed.add(it.itemId);
       watchAdd.push({ g: g.k, id: it.itemId, end: it.itemEndDate, seen: day });
       taken += 1;
+      if (Date.parse(it.itemEndDate) <= dueBy) watchEnding += 1;
     }
     games.push({
       k: g.k,
       live: head.total,                                   // eBay 가 알려준 진행 중 경매 수(재고)
       endingToday: ending.total ?? null,                  // 24시간 안에 끝나는 실제 수 — 표본이 아니다
+      watchEnding,                                        // 감시에 넣은 표본 중 24시간 안에 끝나는 수(위 주석)
       liveFixed: fixed.total,                             // 진행 중 즉시구매 수 (건수만 — 낙찰 개념이 없다)
       sampled: items.length,
       withBids,                                           // 표본 중 입찰이 하나라도 붙은 건수
@@ -273,7 +281,7 @@ const { quota, nextReset, settleBudget, RESERVE_KEYS } = require("./ebay-budget"
 
   fs.writeFileSync(OUT, `${JSON.stringify({
     basis: "Live eBay auction listings by trading card game, sampled once a day",
-    note: "live is how many auction listings, and liveFixed how many fixed-price listings, eBay reports for that game's search term right now -- a snapshot, not a period total. The rest comes from a sample of up to 1,000 listings ending soonest (every game is sampled the same way): withBids counts how many already have a bid, medBid is the median current bid, and bidSum adds those bids up. Current bids are not winning bids -- auctions move in their final minutes -- so bidSum is a floor for turnover, never the turnover itself. Search terms can overlap -- a Japanese Pokemon card matches both Pokemon queries -- so each listing is claimed by the first game in order and never counted twice in the settled sample. The live and liveFixed counts come straight from eBay and cannot be split that way, so Pokemon (Japanese) is contained inside Pokemon there: never add those two together. at is when that day's point was taken (UTC); the settled sample is the auctions ending soonest at that moment, so it depends on the hour. watched is how many of that sample went on the settlement watch list as that day's sample -- newly added, plus listings already being read as leftover-quota extras, which are switched to the sample (listings already in an earlier day's sample stay with that day). Games are comparable to each other because every game is measured the same way, but none of these numbers is the size of that game's market: eBay auctions are only one channel, and fixed-price sales are excluded. Terms of use: https://opboxindex.com/free-data.html#terms",
+    note: "live is how many auction listings, and liveFixed how many fixed-price listings, eBay reports for that game's search term right now -- a snapshot, not a period total. The rest comes from a sample of up to 1,000 listings ending soonest (every game is sampled the same way): withBids counts how many already have a bid, medBid is the median current bid, and bidSum adds those bids up. Current bids are not winning bids -- auctions move in their final minutes -- so bidSum is a floor for turnover, never the turnover itself. Search terms can overlap -- a Japanese Pokemon card matches both Pokemon queries -- so each listing is claimed by the first game in order and never counted twice in the settled sample. The live and liveFixed counts come straight from eBay and cannot be split that way, so Pokemon (Japanese) is contained inside Pokemon there: never add those two together. at is when that day's point was taken (UTC); the settled sample is the auctions ending soonest at that moment, so it depends on the hour. watched is how many of that sample went on the settlement watch list as that day's sample -- newly added, plus listings already being read as leftover-quota extras, which are switched to the sample (listings already in an earlier day's sample stay with that day). watchEnding (points from 2026-12-19) is how many of the listings put on the watch at that moment end within 24 hours; eBay's totals can exceed what its search actually returns (Palworld: about 270 reported live, about 60 returned), so for a small game watchEnding is the count that can actually be read. Games are comparable to each other because every game is measured the same way, but none of these numbers is the size of that game's market: eBay auctions are only one channel, and fixed-price sales are excluded. Terms of use: https://opboxindex.com/free-data.html#terms",
     marketplace: marketplaceId,
     sampleSize: SAMPLE,
     terms: Object.fromEntries(TCGS.map((g, i) => [g.k, { name: g.nm, query: g.q, order: i }])),

@@ -17,7 +17,7 @@
 //    UNTRACKED 가 뜨면 **반드시 SOURCES 에 등록하거나 IGNORE 에 이유를 적어라.** 무시하지 말 것.
 //
 // 이 파일은 읽기만 한다 — 아무것도 수집하지 않고 아무 파일도 쓰지 않는다.
-// Run: node tools/collect-status.js [--json]
+// Run: node tools/collect-status.js [--json] [--now <ISO 시각>]   (--now 는 회귀검사용 — test-collect-status-stamp.js)
 const fs = require("node:fs");
 const path = require("node:path");
 
@@ -26,8 +26,15 @@ const R = (p) => path.join(ROOT, p);
 const readJSON = (p) => JSON.parse(fs.readFileSync(R(p), "utf8"));
 const { nmUsable } = require("./market-data-normalizers");   // 화면이 NM 을 싣는 술어 한 곳(nm 행이 같은 카드를 본다)
 const { isoWeek } = require("./psa-snapshot-select");
-const today = new Date().toISOString().slice(0, 10);
-const daysAgo = (d) => (d ? Math.round((Date.parse(`${today}T00:00:00Z`) - Date.parse(`${d}T00:00:00Z`)) / 86400000) : null);
+// --now <ISO> — 회귀검사가 시각을 정해 돌린다(audit-series-gaps 의 --today 와 같은 쓰임).
+const NOW = process.argv.includes("--now") ? Date.parse(process.argv[process.argv.indexOf("--now") + 1]) : Date.now();
+if (!Number.isFinite(NOW)) throw new Error("--now 는 ISO 시각이어야 한다");
+const today = new Date(NOW).toISOString().slice(0, 10);
+const daysAgo = (d, ref = today) => (d ? Math.round((Date.parse(`${ref}T00:00:00Z`) - Date.parse(`${d}T00:00:00Z`)) / 86400000) : null);
+// stampBy(UTC 시) — 하루에 여러 번 도는 자동 수집원용(2026-12-18). 도장은 UTC 날짜인데 새 날짜의 첫 도장은 그날 첫 실행이 돌아야
+// 찍힌다. 그 전까지는 어제 도장이 제때다. 종전엔 UTC 자정(09:00 KST)이 지나자마자 나이 1 = "지연"으로 떠서, 몇 시간 전에 제때 돈
+// 수집이 아침마다 지연으로 보였다(12-17·12-18: 시장 스캔·TCG). 그래서 그 수집원의 '오늘'을 stampBy 시간만큼 늦춰 잰다.
+const stampDay = (hours) => new Date(NOW - hours * 3600000).toISOString().slice(0, 10);
 // 영업일 기준 경과일 — (d, today] 구간의 평일(월~금) 수. 환율(ECB)은 주말·공휴일에 새 값이 없어서
 // 달력일로 세면 월요일 아침마다 "3일째 멈춤"으로 오경보가 났다(2026-09-14 실측). 주말은 세지 않는다.
 const businessDaysAgo = (d) => {
@@ -148,13 +155,15 @@ const pick = {
 const SOURCES = [
   // ── 자동 (GitHub Actions) ──
   { key: "op-auction", name: "원피스 경매 정산", mode: "auto", every: "90분마다", wf: "settle-auctions",
-    warn: 1, late: 2, get: pick.archiveDir("data/auction-archive"),
+    warn: 1, late: 2, stampBy: 3, get: pick.archiveDir("data/auction-archive"),   // 새 날짜 파일은 자정(UTC) 뒤 첫 정산(90분 주기)이 만든다
     files: ["auction-archive", "auction-sold.json", "auction-card-stats.json", "auction-series.json", "auction-stats.json"] },
   { key: "op-market", name: "원피스 경매 시장 스캔", mode: "auto", every: "3시간마다", wf: "collect-auction-market",
-    warn: 1, late: 2, get: pick.field("data/auction-market.json", "updated"),
+    // updated 는 그날 전수 스캔(07:20 UTC 크론)이 찍는다 — 그 전 새벽 보충 회차는 감시목록만 채운다(collect-auction-market).
+    // 그날 첫 기록 실측: 12-16 08:19Z · 12-17 10:59Z.
+    warn: 1, late: 2, stampBy: 12, get: pick.field("data/auction-market.json", "updated"),
     files: ["auction-market.json", "auction-watch.json", "auction-deals.json", "auction-findings.json"] },
   { key: "tcg", name: "TCG 경매(게임별)", mode: "auto", every: "6시간(스냅샷 1일 1회)", wf: "collect-tcg",
-    warn: 1, late: 2, get: pick.archiveDir("data/tcg-archive"),
+    warn: 1, late: 2, stampBy: 4, get: pick.archiveDir("data/tcg-archive"),   // 새 날짜 원장 파일은 자정(UTC) 뒤 첫 정산 회차(01:30 UTC 크론)가 만든다
     files: ["tcg-archive", "tcg-snapshot.json", "tcg-series.json", "tcg-watch.json"] },
   { key: "active", name: "진행 중 매물 관측", mode: "auto", every: "매일 03:00 KST", wf: "update-active-listings",
     warn: 2, late: 3, get: pick.field("data/supply-series.json", "updated"),   // 이 워크플로만 쓰는 도장 — 감사 파일 updated 는 주간 워크플로도 찍는다(2026-12-14)
@@ -286,7 +295,8 @@ const IGNORE = {
 const rows = SOURCES.map((s) => {
   let last = null, err = null;
   try { last = s.get(); } catch (e) { err = String(e.message || e).slice(0, 70); }
-  const age = s.businessDays ? businessDaysAgo(last) : daysAgo(last);
+  // stampBy 가 있으면 그 수집원의 '오늘'(stampDay)로 잰다. 새 날짜 도장을 이미 찍었으면 늦춘 '오늘'보다 앞서므로 0 으로 맞춘다.
+  const age = s.businessDays ? businessDaysAgo(last) : s.stampBy && last ? Math.max(0, daysAgo(last, stampDay(s.stampBy))) : daysAgo(last);
   // isoWeekly — 감사(audit-series-gaps)가 ISO 주마다 관측 하나를 요구하는 수집원. 이번 주 관측이 아직 없으면 월요일부터 할 일로 올린다.
   //   나이(warn 8일)만 보면 금요일에 받은 다음 주가 통째로 빈다: TAG 12/04(금) 수집 뒤 12/07·12/11 알림에 안 떠 2026-W50 관측이 없다(2026-12-14).
   const weekBehind = !!(s.isoWeekly && last && isoWeek(String(last).slice(0, 10)) < isoWeek(today));

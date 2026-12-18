@@ -62,12 +62,18 @@ function settlementShortfall(seriesDay, snapshotDay, requiredKeys = TCG_KEYS) {
   const snapshots = new Map((snapshotDay?.games || []).map((game) => [game?.k, game]));
   const thin = [];
   for (const key of requiredKeys) {
-    const endingToday = snapshotDay ? snapshots.get(key)?.endingToday : TCG_WATCH_PER_GAME_MIN;
+    const game = snapshots.get(key);
+    const endingToday = snapshotDay ? game?.endingToday : TCG_WATCH_PER_GAME_MIN;
     if (!Number.isFinite(endingToday)) continue;
+    // watchEnding(스냅샷 2026-12-19 점부터): 그날 감시에 넣은 표본 중 24시간 안에 끝나는 수. 이베이 total 보다 작으면 그쪽이 기준이다 —
+    // total 은 검색이 돌려주지 않는 매물까지 세서(팰월드 12-16: 24시간 종료 31, 감시에 든 그날 종료분 7건·전부 정산) 작은 게임이 다 읽고도
+    // 매일 미달로 떴다(10-18~12-16 팰월드·건담 "구조 미달"을 날마다 손으로 known-gaps 에 등록). 필드가 없는 옛 점은 종전 기준 그대로라
+    // 이미 등록한 날의 판정은 바뀌지 않는다. 감시에 든 종료분이 0이면 기대도 0이다. 읽기로 한 것을 못 읽은 손실은 표본 회수(98%) 검사가 본다.
+    const due = Number.isFinite(game?.watchEnding) ? Math.min(endingToday, game.watchEnding) : endingToday;
     // 기준은 표본 **하한**(125)의 절반이다. 상한(250)을 쓰면 하한 표본인 날 1건만 못 읽어도 실패로 잡힌다
     // (2026-09-07 실제: 12개 게임이 123~124/125 로 빨간불 → 복구 불가능한 1건 때문에 실패 메일).
     // 이 검사의 목적은 "성공했는데 비어 있는 정산"을 잡는 것이지 몇 건 유실을 잡는 게 아니다.
-    const minimum = Math.max(1, Math.floor(Math.min(endingToday, TCG_WATCH_PER_GAME_MIN) * 0.5));
+    const minimum = due === 0 ? 0 : Math.max(1, Math.floor(Math.min(due, TCG_WATCH_PER_GAME_MIN) * 0.5));
     const settled = Number(seriesDay?.games?.[key]?.ended) || 0;
     if (settled < minimum) thin.push({ key, settled, minimum });
   }

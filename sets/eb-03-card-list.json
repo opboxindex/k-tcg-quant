@@ -27,9 +27,9 @@
   "leaders": 1
  },
  "box": {
-  "japaneseSoldMedianUsd": null,
-  "japaneseObservedOn": null,
-  "japaneseN": null,
+  "japaneseSoldMedianUsd": 120,
+  "japaneseObservedOn": "2026-12-13",
+  "japaneseN": 8,
   "englishSoldMedianUsd": 244,
   "englishObservedOn": "2026-12-19",
   "englishN": 17
@@ -81,7 +81,13 @@
    "features": "Alabasta",
    "trigger": false,
    "nm": null,
-   "auction": null,
+   "auction": {
+    "print": "Japanese",
+    "medianUsd": 2.5,
+    "sold": 4,
+    "windowDays": 45,
+    "through": "2026-12-20"
+   },
    "auctionEnglishPrint": null,
    "psa10": null,
    "cardPage": null

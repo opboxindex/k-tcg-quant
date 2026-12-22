@@ -203,7 +203,7 @@ const DATA_URLS = [
   "https://opboxindex.com/data/onepiece-packs.json",
 ];
 const SITE_BASE = "https://opboxindex.com";
-const DATA_VERSION = "20261222d";
+const DATA_VERSION = "20261222e";
 
 // 경매 중계기(Cloudflare Worker) 주소. 정적 호스팅이라 실시간 경매는 이 중계기를 통해서만 온다.
 // 비어 있으면 경매 섹션은 통째로 숨는다 — 빈 상자를 띄워 레이아웃만 밀어내지 않기 위함.
@@ -863,7 +863,7 @@ function renderBoxTwoNumber(set) {
     boxTwoRow(bm.jp, { name: t("일본판", "Japanese"), tag: "JP", tagCls: "" }) +
     boxTwoRow(bm.en, { name: t("영문판", "English"), tag: "EN", tagCls: "langTagEn" });
   if (!rows) return "";
-  return `<div class="boxMarket enBoxMarket enTwo"><div class="bmHead"><span class="bmLabel">${t("박스 시세 vs 매물", "Box market vs listing")}</span></div>${rows}<p class="emNote">${t('실거래 = 팔린 값 · 매물 = 지금 최저 호가(중국·홍콩 판매자 제외) · 미개봉 박스 · <a href="/methodology.html#exclusions">기준</a>', 'Sold = completed sales · Listing = lowest ask now (excl. China/HK sellers) · sealed boxes · <a href="/methodology.html#exclusions">Rules</a>')}</p></div>`;
+  return `<div class="boxMarket enBoxMarket enTwo"><div class="bmHead"><span class="bmLabel">${t("박스 시세 vs 매물", "Box market vs listing")}</span></div>${rows}<p class="emNote">${t('실거래 = 팔린 값 · 매물 = 지금 최저 호가 · 둘 다 중국·홍콩 판매자 제외 · 미개봉 박스 · <a href="/methodology.html#exclusions">기준</a>', 'Sold = completed sales · Listing = lowest ask now · both excl. China/HK sellers · sealed boxes · <a href="/methodology.html#exclusions">Rules</a>')}</p></div>`;
 }
 
 function renderSourceLegend(set) {

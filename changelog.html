@@ -26,8 +26,8 @@
     <meta property="og:title" content="Data Corrections &amp; Change History | OP Box Index" />
     <meta property="og:description" content="Every correction to OP Box Index price data, grading data or methodology, dated and described." />
     <meta property="og:url" content="https://opboxindex.com/changelog.html" />
-    <link rel="stylesheet" href="styles.css?v=20261222d" />
-    <script defer src="lang-toggle.js?v=20261222d"></script>
+    <link rel="stylesheet" href="styles.css?v=20261222e" />
+    <script defer src="lang-toggle.js?v=20261222e"></script>
     <meta name="theme-color" content="#201f1e" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
@@ -55,6 +55,7 @@
       <p>When a number on this site turns out to be wrong, it gets fixed and recorded here — date, what was wrong, and what changed. Automated collection also breaks sometimes; outages that affected published data are listed too. Entries below are drawn from the project's actual commit history. Found something wrong that isn't listed? Email <a href="mailto:kimtt1107@gmail.com">kimtt1107@gmail.com</a>.</p>
 
       <ul class="clog">
+        <li><time datetime="2026-12-22">2026-12-22</time><p><span class="tag tFix">Correction</span>Japanese box sold prices included sales from sellers we already blocked on the listing side (China, Hong Kong and verified China-based accounts shipping from US warehouses). Those accounts sell in bulk at identical low prices — OP-05 Japanese showed $129 while sales from other sellers ran $134–$461. Sold medians now leave those sales out; OP-05, OP-07, OP-11, EB-02 and EB-03 Japanese show no current price until enough other sales exist. Also removed from sold figures: 7 multi-box lots recorded as one box and 53 damaged boxes; 22 PRB-02 sales where "Vol 2" had been read as two boxes now carry their full per-box price.</p></li>
         <li><time datetime="2026-11-05">2026-11-05</time><p><span class="tag tFix">Correction</span>PSA 10 lowest-listing links: one eBay listing could be attached to printings in two sets. PRB-01 Shanks Manga showed a 2022 Romance Dawn (OP-01) slab ($1,756 ask); PRB-01 Ace Manga showed a 2023 listing whose eBay set field reads Paramount War, OP-02&rsquo;s set name ($850); EB-05 Nami OP01-016 SP showed a 2023 OP05 listing ($295). A listing now has to match the card&rsquo;s own printing (set code, set name or year), and a listing two cards share is shown on neither unless its title settles which one. 16 cards&rsquo; listing links are hidden until a matching listing is found.</p></li>
         <li><time datetime="2026-11-05">2026-11-05</time><p><span class="tag tFix">Correction</span>Japanese NM collection skipped the first product on every retail list page (the page menu was read as a card), so OP06-118 Zoro AA, OP10-118 Luffy parallel, EB01-061 Bonkurei AA and PRB-02&rsquo;s OP06-119 Sanji manga showed no NM price. Fixed; all 23 sets were re-read on 2026-11-05.</p></li>
         <li><time datetime="2026-11-05">2026-11-05</time><p><span class="tag tFix">Correction</span>Hand-written counts that had gone stale are now generated from the data on every build. The home page said 22 sets and 14 articles (23 and 16); the Southeast Asia article named OP-17 (released August 22) as the next set and said the comparison table ranks 21 boxes (23 sets); the Japanese-vs-English article linked &ldquo;all 20 pairs&rdquo; (19); the packs article&rsquo;s &ldquo;18 sets with a sold median&rdquo; counted only sets with a vs-MSRP multiple (19 have a median), and now says what it counts. The AI summary&rsquo;s 7-day One Piece auction total included a partially collected day; it now uses complete days only, like the auction page.</p></li>

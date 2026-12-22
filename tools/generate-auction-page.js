@@ -156,7 +156,7 @@ function main() {
     <link rel="alternate" hreflang="ko" href="${SITE}/ko/auction.html" />
     <link rel="alternate" hreflang="x-default" href="${SITE}/auction.html" />
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
-    <meta name="theme-color" content="#0a0c10" />
+    <meta name="theme-color" content="#201f1e" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
     <title>${esc(title)}</title>

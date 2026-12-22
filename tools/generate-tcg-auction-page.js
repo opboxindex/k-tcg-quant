@@ -377,7 +377,7 @@ const html = `<!doctype html>
     <script type="application/ld+json">${ld}</script>
     <link rel="stylesheet" href="styles.css?v=${CACHE}" />
     <script defer src="lang-toggle.js?v=${CACHE}"></script>
-    <meta name="theme-color" content="#0a0c10" />
+    <meta name="theme-color" content="#201f1e" />
     <style>
       /* 토큰만 쓴다(styles.css :root). 모션 없음(hover 색만). 숫자는 tabular-nums. */
       .wrap { max-width: 1040px; margin: 0 auto; padding: 22px 16px 60px; }

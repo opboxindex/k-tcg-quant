@@ -9,15 +9,14 @@
       content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; img-src 'self' data: https://www.onepiece-cardgame.com https://i.ebayimg.com https://tcgplayer-cdn.tcgplayer.com https://card.yuyu-tei.jp https://product-images.tcgplayer.com https://www.googletagmanager.com; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self' https://opbox-deals.gsa-834.workers.dev https://www.google-analytics.com https://region1.google-analytics.com https://www.google.com; frame-src https://www.google.com"
     />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
-    <link rel="preload" href="fonts/bricolage-grotesque-latin-750.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="styles.css?v=20261222ui" />
-    <script defer src="lang-toggle.js?v=20261222ui"></script>
+    <link rel="stylesheet" href="styles.css?v=20261222c" />
+    <script defer src="lang-toggle.js?v=20261222c"></script>
     <script>
       // 2026-10-08: 첫 화면은 정적 선렌더(prerender-home.js)라 JSON 이 첫 그리기에 필요 없다. 1MB 를 첫 그리기 전에 받아 파싱하면
       // 느린 폰에서 그만큼 그리기가 늦어진다(라이트하우스 실측). load 뒤에 받고, 받으면 packs.js 가 같은 화면을 다시 그린다.
       window.__opPackData = new Promise(function (resolve) {
         var go = function () {
-          resolve(fetch("data/onepiece-packs.json?v=20261222ui", { cache: "default", priority: "low" })
+          resolve(fetch("data/onepiece-packs.json?v=20261222c", { cache: "default", priority: "low" })
             .then(function (r) { return r.ok ? r.json() : null; })
             .catch(function () { return null; }));
         };
@@ -88,12 +87,12 @@
     <link rel="preconnect" href="https://card.yuyu-tei.jp" crossorigin />
     <style>
       :root {
-        --terminal-bg: #0a0c10;
-        --terminal-panel: #14171c;
-        --terminal-panel-2: #1a1c20;
+        --terminal-bg: #201f1e;
+        --terminal-panel: #282726;
+        --terminal-panel-2: #2c2b29;
         --terminal-line: rgba(255,255,255,.08);
-        --terminal-teal: #50dad9;
-        --terminal-gold: #ffdb3c;
+        --terminal-teal: #d6ae66;
+        --terminal-gold: #d9a441;
       }
       body {
         background: var(--terminal-bg);
@@ -121,15 +120,15 @@
       .packHero .lead { font-size: 15px; }
       .introPanel {
         margin: 16px clamp(16px,4vw,52px) 0; padding: 14px 16px; border: 1px solid var(--terminal-line); border-radius: 6px;
-        background: rgba(20,23,28,.78); color: #b8c1d4; font-size: 13px; line-height: 1.65;
+        background: rgba(40,39,38,.78); color: #c9c7c3; font-size: 13px; line-height: 1.65;
       }
-      .introPanel strong { color: #eef2ff; }
+      .introPanel strong { color: #e6e5e3; }
       .introPanel p { margin: 8px 0 0; }
-      .introPanel .introHead { margin: 13px 0 5px; color: #eef2ff; font-weight: 800; font-size: 12px; letter-spacing: .3px; }
+      .introPanel .introHead { margin: 13px 0 5px; color: #e6e5e3; font-weight: 800; font-size: 12px; letter-spacing: .3px; }
       .introPanel ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
-      .introPanel li b { color: #eef2ff; }
-      .introPanel .introMeta { margin-top: 13px; padding-top: 11px; border-top: 1px solid #20242e; color: #8d95a7; font-size: 12px; }
-      .introPanel code { padding: 1px 5px; border-radius: 5px; background: #1a1e28; color: #aeb7c9; font-size: 11px; }
+      .introPanel li b { color: #e6e5e3; }
+      .introPanel .introMeta { margin-top: 13px; padding-top: 11px; border-top: 1px solid #333230; color: #a09c94; font-size: 12px; }
+      .introPanel code { padding: 1px 5px; border-radius: 5px; background: #2f2e2c; color: #c0bdb7; font-size: 11px; }
       .introMore { margin-top: 10px; }
       .introMore summary {
         display: inline-flex; align-items: center; gap: 6px; cursor: pointer;
@@ -160,7 +159,7 @@
         color: var(--ink); font: inherit; font-weight: 800; cursor: pointer;
       }
       .langTab small { color: var(--muted); font-weight: 700; font-size: 12px; }
-      .langTab.active { background: rgba(16,215,160,.12); border-color: rgba(16,215,160,.45); color: var(--accent); }
+      .langTab.active { background: rgba(134,194,148,.12); border-color: rgba(134,194,148,.45); color: var(--accent); }
       .langTab.active small { color: var(--accent); }
 
       .packSection { padding: 22px clamp(16px,4vw,52px) 0; }
@@ -175,12 +174,12 @@
         border: 1px solid var(--terminal-line); border-radius: 6px; background: var(--terminal-panel);
         color: var(--ink); font: inherit; cursor: pointer;
       }
-      .packChip:hover:not(.pending) { border-color: rgba(16,215,160,.4); }
-      .packChip.active { background: rgba(80,218,217,.1); border-color: var(--terminal-teal); }
+      .packChip:hover:not(.pending) { border-color: rgba(134,194,148,.4); }
+      .packChip.active { background: rgba(214,174,102,.1); border-color: var(--terminal-teal); }
       .packChip.pending { opacity: .55; cursor: not-allowed; }
       .packBox {
         width: 60px; height: 80px; flex: none; object-fit: cover;
-        border-radius: 6px; background: #1a1e28; border: 1px solid #2b3040;
+        border-radius: 6px; background: #2f2e2c; border: 1px solid #3e3d3a;
       }
       .packMeta { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
       .packCode { color: var(--accent); font-weight: 900; font-size: 12px; letter-spacing: .5px; }
@@ -188,9 +187,9 @@
       .packEn { color: var(--muted); font-size: 11px; overflow-wrap: anywhere; }
       .packTag {
         margin-top: 2px; align-self: flex-start; padding: 1px 8px; border-radius: 999px;
-        background: #1a1e28; color: var(--muted); font-size: 10px; font-weight: 800;
+        background: #2f2e2c; color: var(--muted); font-size: 10px; font-weight: 800;
       }
-      .packTag.ready { background: rgba(16,215,160,.14); color: var(--accent); }
+      .packTag.ready { background: rgba(134,194,148,.14); color: var(--accent); }
       /* 칩 추세선 — index.html 과 같은 크기 규칙(2026-10-14: 이 페이지엔 규칙이 없어 선이 칩 폭 전체로 늘어났다). 그리기 모션은 홈에만 둔다. */
       .packTrend { display: flex; flex-wrap: wrap; align-items: center; gap: 1px 6px; min-height: 18px; margin-top: 3px; font-variant-numeric: tabular-nums; }
       .packSpark { flex: 0 0 100%; width: 100%; max-width: 72px; height: 16px; }
@@ -205,11 +204,11 @@
       .detailHead {
         display: flex; gap: 16px; align-items: flex-start; flex-wrap: wrap;
         border: 1px solid var(--terminal-line); border-radius: 6px;
-        background: rgba(20,23,28,.58); padding: 14px;
+        background: rgba(40,39,38,.58); padding: 14px;
       }
       .detailBox {
         width: 110px; height: 150px; flex: none; object-fit: cover;
-        border-radius: 6px; border: 1px solid #2b3040; background: #1a1e28;
+        border-radius: 6px; border: 1px solid #3e3d3a; background: #2f2e2c;
         box-shadow: none;
       }
       .detailInfo { min-width: 0; flex: 1; }
@@ -223,79 +222,79 @@
       .hitCard { margin: 0; cursor: zoom-in; }
       .hitThumb {
         position: relative; border-radius: 6px; overflow: hidden;
-        background: #1a1e28; border: 1px solid #2b3040; aspect-ratio: 5 / 7;
+        background: #2f2e2c; border: 1px solid #3e3d3a; aspect-ratio: 5 / 7;
       }
       .hitThumb img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .15s; }
       .hitCard:hover .hitThumb img { transform: scale(1.04); }
       .hitRank {
         position: absolute; top: 6px; left: 6px; z-index: 2;
         min-width: 22px; height: 22px; padding: 0 6px; display: inline-flex; align-items: center; justify-content: center;
-        border-radius: 7px; background: rgba(8,10,15,.82); color: #fff; font-weight: 900; font-size: 12px;
+        border-radius: 7px; background: rgba(31,30,29,.82); color: #fff; font-weight: 900; font-size: 12px;
       }
       .hitRar {
         position: absolute; top: 6px; right: 6px; z-index: 2;
         padding: 1px 7px; border-radius: 7px; font-size: 10px; font-weight: 900;
-        color: #fff; background: #10141c; border: 1px solid color-mix(in srgb, var(--c) 65%, #fff);
+        color: #fff; background: #272624; border: 1px solid color-mix(in srgb, var(--c) 65%, #fff);
       }
       .hitCard figcaption { padding: 7px 2px 0; }
       .hitName { display: block; font-weight: 800; font-size: 13px; line-height: 1.25; overflow-wrap: anywhere; word-break: keep-all; }
-      .hitNo { display: block; margin-top: 2px; color: #9aa4b6; font-size: 11px; letter-spacing: .3px; }
+      .hitNo { display: block; margin-top: 2px; color: #adaaa3; font-size: 11px; letter-spacing: .3px; }
       .hitPrice { display: block; margin-top: 3px; color: var(--accent); font-weight: 900; font-size: 14px; }
       .priceLines { margin-top: 6px; display: grid; gap: 3px; }
-      .pl { font-size: 12px; color: #c7cdda; line-height: 1.25; }
-      .pl i { display: inline-block; width: 44px; font-style: normal; font-weight: 800; font-size: 10px; color: #a5aec0; }
-      .pl b { font-weight: 900; color: #eef2ff; }
-      .pl.base b { color: #f3c74f; }
-      .pl.nm b { color: #eef2ff; }
+      .pl { font-size: 12px; color: #d3d1ce; line-height: 1.25; }
+      .pl i { display: inline-block; width: 44px; font-style: normal; font-weight: 800; font-size: 10px; color: #b7b4ae; }
+      .pl b { font-weight: 900; color: #e6e5e3; }
+      .pl.base b { color: #d9a441; }
+      .pl.nm b { color: #e6e5e3; }
       .pl.psa b { color: var(--accent); }
       .pl.psaEbay {
-        margin-top: 4px; padding-top: 5px; border-top: 1px solid #252b38;
+        margin-top: 4px; padding-top: 5px; border-top: 1px solid #393836;
       }
       .pl.psaEbay > i {
         display: block; width: auto; margin-bottom: 4px; color: var(--accent);
       }
-      .pl small { color: #9aa4b6; }
-      .pl.psaNone { margin-top: 4px; padding-top: 5px; border-top: 1px solid #252b38; }
+      .pl small { color: #adaaa3; }
+      .pl.psaNone { margin-top: 4px; padding-top: 5px; border-top: 1px solid #393836; }
       .buyLinks { margin-top: 7px; display: grid; gap: 3px; }
-      .buyLinks small { color: #9aa4b6; font-size: 10px; line-height: 1.25; }
+      .buyLinks small { color: #adaaa3; font-size: 10px; line-height: 1.25; }
       .buyLink {
         display: flex; align-items: center; justify-content: center;
         flex-wrap: wrap; gap: 1px 5px;
         width: 100%; max-width: 100%; box-sizing: border-box;
         min-height: 30px; padding: 4px 9px; border-radius: 7px;
-        border: 1px solid #2b3040; background: #111620; color: #b6bdce;
+        border: 1px solid #3e3d3a; background: #282826; color: #c6c3be;
         font-size: 11px; font-weight: 900; text-decoration: none;
         text-align: center; line-height: 1.2; word-break: keep-all;
       }
       .buyLink.verified {
         border-color: transparent;
-        background: linear-gradient(135deg, #10d7a0 0%, #0fb4d8 100%);
-        color: #041209;
-        box-shadow: 0 2px 10px rgba(16,215,160,.25);
+        background: linear-gradient(135deg, #86c294 0%, #d6ae66 100%);
+        color: #1e1e1d;
+        box-shadow: 0 2px 10px rgba(134,194,148,.25);
         transition: transform .15s ease, box-shadow .15s ease, filter .15s ease;
       }
       .buyLink.verified b { font-size: 12.5px; margin-left: 3px; }
       .buyLink.verified:hover {
         transform: translateY(-1px);
-        box-shadow: 0 4px 16px rgba(16,215,160,.4);
+        box-shadow: 0 4px 16px rgba(134,194,148,.4);
         filter: brightness(1.06);
       }
       .buyLink .dealChip { margin-left: 0; padding: 1px 6px; font-size: 9px; }
-      .buyLink:not(.verified):hover { border-color: rgba(16,215,160,.4); color: var(--accent); }
-      .pl.psaNone > i { display: block; width: auto; margin-bottom: 2px; color: #a5aec0; }
-      .pl.psaNone small { color: #9aa4b6; font-style: italic; }
+      .buyLink:not(.verified):hover { border-color: rgba(134,194,148,.4); color: var(--accent); }
+      .pl.psaNone > i { display: block; width: auto; margin-bottom: 2px; color: #b7b4ae; }
+      .pl.psaNone small { color: #adaaa3; font-style: italic; }
       .pl small em {
         display: inline-flex; margin-left: 4px; padding: 1px 5px; border-radius: 999px;
-        background: #202635; color: #aeb7c9; font-style: normal; font-size: 9px; font-weight: 900;
+        background: #363533; color: #c0bdb7; font-style: normal; font-size: 9px; font-weight: 900;
       }
       .bandRows { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
       .bandRow {
         display: grid; gap: 1px; padding: 6px; border-radius: 4px;
-        border: 1px solid #252b38; background: #111620;
+        border: 1px solid #393836; background: #282826;
       }
-      .bandRow i { width: auto; color: #a5aec0; font-style: normal; font-size: 9px; font-weight: 900; }
-      .bandRow b { color: #eef2ff; font-size: 11px; font-weight: 900; overflow-wrap: anywhere; }
-      .bandRow small { color: #9aa4b6; font-size: 9px; overflow-wrap: anywhere; }
+      .bandRow i { width: auto; color: #b7b4ae; font-style: normal; font-size: 9px; font-weight: 900; }
+      .bandRow b { color: #e6e5e3; font-size: 11px; font-weight: 900; overflow-wrap: anywhere; }
+      .bandRow small { color: #adaaa3; font-size: 9px; overflow-wrap: anywhere; }
 
       /* 移대뱶 ??PSA10 eBay 諛대뱶: 醫곸? 移대뱶??뿉??3?댁? 以꾨컮轅덉쑝濡?源⑥쭚 ???몃줈 1?대줈 */
       .pl.psaEbay .bandRows { grid-template-columns: 1fr; gap: 3px; }
@@ -319,7 +318,7 @@
       #lightbox {
         position: fixed; inset: 0; z-index: 50; display: none;
         align-items: center; justify-content: center; padding: 20px;
-        background: rgba(4,6,10,.85); backdrop-filter: blur(4px);
+        background: rgba(28,27,26,.85); backdrop-filter: blur(4px);
       }
       #lightbox[open] { display: flex; }
       .lbInner { position: relative; max-width: 92vw; max-height: 92vh; text-align: center; }
@@ -336,32 +335,32 @@
         display: block; width: 100%; max-width: 100%; height: auto;
         max-height: 78vh; object-fit: contain;
         border-radius: 14px;
-        border: 1px solid #2b3040; box-shadow: var(--shadow); background: #1a1e28;
+        border: 1px solid #3e3d3a; box-shadow: var(--shadow); background: #2f2e2c;
       }
-      #lbCap { margin: 0 0 10px; color: #dde3f1; font-weight: 800; text-align: left; }
+      #lbCap { margin: 0 0 10px; color: #e0dfdc; font-weight: 800; text-align: left; }
       /* 확대창 오른쪽 칸 — 시세줄·NM·등급표가 세로로 쌓이면 길어져서 화면을 넘길 수 있다.
          그 칸만 스크롤시킨다(창 전체가 잘리면 닫기 버튼까지 사라진다). */
       .lbGrid > div:last-child { max-height: 82vh; overflow-y: auto; text-align: left; }
       .cardLbPrices { margin-bottom: 12px; }
       .cardGradePanel {
         margin-top: 12px; padding: 14px;
-        border: 1px solid #252b38; border-radius: 12px; background: #10131a; text-align: left;
+        border: 1px solid #393836; border-radius: 12px; background: #262524; text-align: left;
       }
-      .cardGradePanel h3 { margin: 0 0 8px; font-size: 13px; color: #dde3f1; }
+      .cardGradePanel h3 { margin: 0 0 8px; font-size: 13px; color: #e0dfdc; }
       .cardGradePanel .grTable { width: 100%; }
       .cardChartEmpty {
         padding: 14px;
-        border: 1px dashed #313746;
+        border: 1px dashed #42413f;
         border-radius: 10px;
-        background: #10131a;
-        color: #8d95a7;
+        background: #262524;
+        color: #a09c94;
         font-size: 12px;
         line-height: 1.55;
         text-align: left;
       }
       #lbClose {
         position: absolute; top: -14px; right: -10px; width: 40px; height: 40px;
-        border-radius: 999px; border: 1px solid #2b3040; background: #11141c; color: #fff;
+        border-radius: 999px; border: 1px solid #3e3d3a; background: #272625; color: #fff;
         font-size: 18px; font-weight: 900; cursor: pointer;
       }
 
@@ -448,27 +447,27 @@
         min-height: 36px; padding: 0 14px; border: 1px solid var(--line); border-radius: 9px;
         background: var(--paper); color: var(--muted); font: inherit; font-weight: 800; font-size: 13px; cursor: pointer;
       }
-      .viewTab.active { background: #fbe7a6; border-color: #e7cd72; color: #3b330a; }
+      .viewTab.active { background: #d9a441; border-color: #d9a441; color: #302f2d; }
       .viewTab[disabled] { opacity: .4; cursor: not-allowed; }
-      .srcNote { margin: 10px 0 0; color: #7a8194; font-size: 12px; }
+      .srcNote { margin: 10px 0 0; color: #8e8980; font-size: 12px; }
       /* 카드 이미지를 눌러야 등급 인구가 나오는데 그걸 알 방법이 없었다 — 그리드 바로 위 한 줄 안내. */
-      .srcNote.zoomHint { margin-top: 6px; color: #93a2c4; }
+      .srcNote.zoomHint { margin-top: 6px; color: #b1ada6; }
       .srcNote.zoomHint::before { content: "👆 "; }
       .sourceLegend {
         margin: 12px 0 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(132px, 1fr)); gap: 8px;
       }
       .sourceLegend span {
         display: grid; gap: 2px; min-width: 0; padding: 8px 10px; border-radius: 6px;
-        border: 1px solid #252b38; background: #111620;
+        border: 1px solid #393836; background: #282826;
       }
       .sourceLegend span.muted { opacity: .62; }
-      .sourceLegend b { color: #eef2ff; font-size: 11px; font-weight: 900; }
-      .sourceLegend small { color: #7a8194; font-size: 11px; line-height: 1.35; overflow-wrap: anywhere; }
+      .sourceLegend b { color: #e6e5e3; font-size: 11px; font-weight: 900; }
+      .sourceLegend small { color: #8e8980; font-size: 11px; line-height: 1.35; overflow-wrap: anywhere; }
       .dataNotice {
-        margin: 12px 0 0; padding: 10px 12px; border: 1px solid #2a3344; border-radius: 6px;
-        background: rgba(251,231,166,.06); color: #aeb7c9; font-size: 12px; line-height: 1.55;
+        margin: 12px 0 0; padding: 10px 12px; border: 1px solid #3f3e3b; border-radius: 6px;
+        background: rgba(217,164,65,.06); color: #c0bdb7; font-size: 12px; line-height: 1.55;
       }
-      .dataNotice b { color: #f3c74f; }
+      .dataNotice b { color: #d9a441; }
       @media (max-width: 560px) {
         .sourceLegend { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       }
@@ -476,14 +475,14 @@
       .marketLinks a {
         display: inline-flex; align-items: center; justify-content: center;
         min-height: 34px; padding: 0 12px; border-radius: 9px;
-        border: 1px solid #2b3040; background: #1a1e28; color: #b6bdce;
+        border: 1px solid #3e3d3a; background: #2f2e2c; color: #c6c3be;
         font-size: 12px; font-weight: 900; text-decoration: none;
       }
       .marketLinks a.featured {
-        background: linear-gradient(90deg, rgba(16,215,160,.20), rgba(20,23,28,.92));
-        border-color: rgba(16,215,160,.5);
-        color: #c7f6e7;
-        box-shadow: 0 3px 14px rgba(16,215,160,.16);
+        background: linear-gradient(90deg, rgba(134,194,148,.20), rgba(40,39,38,.92));
+        border-color: rgba(134,194,148,.5);
+        color: #dddcd9;
+        box-shadow: 0 3px 14px rgba(134,194,148,.16);
         transition: transform .15s ease, box-shadow .15s ease, filter .15s ease;
         flex-wrap: wrap; row-gap: 2px; padding: 6px 12px;
         word-break: keep-all; text-align: left; justify-content: flex-start;
@@ -491,12 +490,12 @@
       @media (max-width: 640px) {
         .marketLinks a.featured { width: 100%; }
       }
-      .marketLinks a.featured b { font-size: 14px; margin-left: 4px; color: #23e6ac; }
-      .marketLinks a.featured .ctaArrow { color: #23e6ac; }
-      .marketLinks a.featured .langTag:not(.langTagEn) { background: rgba(16,215,160,.9); color: #04140d; }
+      .marketLinks a.featured b { font-size: 14px; margin-left: 4px; color: #86c294; }
+      .marketLinks a.featured .ctaArrow { color: #86c294; }
+      .marketLinks a.featured .langTag:not(.langTagEn) { background: rgba(134,194,148,.9); color: #1f1f1d; }
       .marketLinks a.featured:hover {
         transform: translateY(-1px);
-        box-shadow: 0 6px 22px rgba(16,215,160,.32);
+        box-shadow: 0 6px 22px rgba(134,194,148,.32);
         filter: brightness(1.08);
       }
       .ctaArrow { margin-left: 5px; font-weight: 900; transition: transform .15s ease; }
@@ -504,98 +503,98 @@
       .dealChip {
         display: inline-flex; align-items: center;
         margin-left: 8px; padding: 2px 8px; border-radius: 999px;
-        background: rgba(4,18,9,.32); color: #ffdb3c;
+        background: rgba(30,30,29,.32); color: #d9a441;
         font-style: normal; font-size: 10px; font-weight: 900; letter-spacing: .2px;
         white-space: nowrap;
       }
       .featured .asOf { font-style: normal; font-size: 9px; font-weight: 600; opacity: .75; margin-left: 8px; white-space: nowrap; }
       /* 오늘의 박스 딜 스트립 — marketStatus와 좌우 정렬 통일 */
       .todayDeals { min-height: 170px; margin: 12px clamp(16px,4vw,52px) 0; }
-      .todayDeals .dealsLoading { margin: 0; padding: 18px; border: 1px solid var(--terminal-line); border-radius: 10px; color: #9aa4b6; font-size: 12px; }
+      .todayDeals .dealsLoading { margin: 0; padding: 18px; border: 1px solid var(--terminal-line); border-radius: 10px; color: #adaaa3; font-size: 12px; }
       @media (max-width: 640px) { .todayDeals { min-height: 280px; margin: 12px 12px 0; } }
       .todayDeals .dealsHead { display: flex; align-items: baseline; gap: 10px; margin: 0 0 8px; }
       .todayDeals .dealsHead span { color: var(--terminal-gold); font-family: "JetBrains Mono", monospace; font-size: 12px; font-weight: 800; letter-spacing: .6px; text-transform: uppercase; }
-      .todayDeals .dealsHead small { color: #8d95a7; font-size: 11px; }
+      .todayDeals .dealsHead small { color: #a09c94; font-size: 11px; }
       .todayDeals .dealsRow { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; }
       .todayDeals .dealCard {
         display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 6px 12px;
-        padding: 12px 14px; border: 1px solid rgba(255,219,60,.25); border-radius: 12px;
-        background: linear-gradient(135deg, rgba(255,219,60,.07), rgba(20,23,28,.9));
-        color: #eef2ff; text-decoration: none;
+        padding: 12px 14px; border: 1px solid rgba(217,164,65,.25); border-radius: 12px;
+        background: linear-gradient(135deg, rgba(217,164,65,.07), rgba(40,39,38,.9));
+        color: #e6e5e3; text-decoration: none;
       }
       .todayDeals .dealCard:hover { border-color: var(--terminal-gold); }
       .todayDeals .dealPct { grid-row: span 2; display: flex; flex-direction: column; font-family: "JetBrains Mono", monospace; font-size: 24px; font-weight: 800; color: var(--terminal-gold); line-height: 1.02; }
-      .todayDeals .dealPct small { font-size: 10.5px; font-weight: 700; color: #8d95a7; letter-spacing: .3px; text-transform: uppercase; margin-top: 3px; }
-      .todayDeals .dealMeta { font-size: 12px; color: #aeb7c9; } .todayDeals .dealMeta b { color: var(--terminal-teal); margin-right: 4px; }
-      .todayDeals .dealPrice { grid-column: 2; font-size: 15px; font-weight: 800; } .todayDeals .dealPrice small { display: block; font-weight: 500; font-size: 10px; color: #8d95a7; }
+      .todayDeals .dealPct small { font-size: 10.5px; font-weight: 700; color: #a09c94; letter-spacing: .3px; text-transform: uppercase; margin-top: 3px; }
+      .todayDeals .dealMeta { font-size: 12px; color: #c0bdb7; } .todayDeals .dealMeta b { color: var(--terminal-teal); margin-right: 4px; }
+      .todayDeals .dealPrice { grid-column: 2; font-size: 15px; font-weight: 800; } .todayDeals .dealPrice small { display: block; font-weight: 500; font-size: 10px; color: #a09c94; }
       .todayDeals .ctaArrow { grid-row: span 2; color: var(--terminal-gold); font-size: 24px; }
-      .todayDeals .bestTag { padding: 4px 9px; border-radius: 6px; background: rgba(16,215,160,.16); color: var(--terminal-teal); font-family: "JetBrains Mono", monospace; font-size: 11px; font-weight: 900; letter-spacing: .5px; }
+      .todayDeals .bestTag { padding: 4px 9px; border-radius: 6px; background: rgba(134,194,148,.16); color: var(--terminal-teal); font-family: "JetBrains Mono", monospace; font-size: 11px; font-weight: 900; letter-spacing: .5px; }
       .todayDeals .suppliesRow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 12px 0 0; }
       .todayDeals .suppliesLabel { color: var(--terminal-teal); font-family: "JetBrains Mono", monospace; font-size: 11px; font-weight: 800; letter-spacing: .5px; text-transform: uppercase; margin-right: 2px; }
-      .todayDeals .supplyCard { display: inline-flex; align-items: center; gap: 7px; padding: 10px 14px; border: 1px solid var(--terminal-line); border-radius: 8px; background: rgba(255,219,60,.05); }
+      .todayDeals .supplyCard { display: inline-flex; align-items: center; gap: 7px; padding: 10px 14px; border: 1px solid var(--terminal-line); border-radius: 8px; background: rgba(217,164,65,.05); }
       .todayDeals .supplyCard:hover { border-color: var(--terminal-gold); }
-      .todayDeals .supplyName { color: #eef2ff; font-weight: 800; font-size: 14px; }
-      .todayDeals .supplySub { color: #8d95a7; font-size: 11px; }
+      .todayDeals .supplyName { color: #e6e5e3; font-weight: 800; font-size: 14px; }
+      .todayDeals .supplySub { color: #a09c94; font-size: 11px; }
       /* eBay 한시 쿠폰 줄. 기간이 지나면 packs.js 가 아예 렌더하지 않으므로 여기 스타일도 같이 사라진다. */
       .todayDeals .couponRow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 12px 0 0; }
       .todayDeals .couponChip { display: inline-flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 8px;
-        border: 1px solid var(--terminal-gold); background: rgba(255,219,60,.12); }
-      .todayDeals .couponChip:hover { background: rgba(255,219,60,.2); }
+        border: 1px solid var(--terminal-gold); background: rgba(217,164,65,.12); }
+      .todayDeals .couponChip:hover { background: rgba(217,164,65,.2); }
       .todayDeals .couponPct { font-family: "JetBrains Mono", monospace; font-size: 20px; font-weight: 800; color: var(--terminal-gold); line-height: 1; }
       .todayDeals .couponMeta { display: flex; flex-direction: column; gap: 2px; }
-      .todayDeals .couponMeta b { color: #eef2ff; font-size: 14px; }
-      .todayDeals .couponMeta small { color: #8d95a7; font-size: 11px; }
+      .todayDeals .couponMeta b { color: #e6e5e3; font-size: 14px; }
+      .todayDeals .couponMeta small { color: #a09c94; font-size: 11px; }
       .todayDeals .couponCode { font-family: "JetBrains Mono", monospace; font-size: 13px; font-weight: 800; letter-spacing: .6px;
-        color: #0b0d12; background: var(--terminal-gold); border-radius: 6px; padding: 4px 8px; }
-      .todayDeals .couponNote { flex-basis: 100%; color: #6f7688; font-size: 11px; }
+        color: #21201f; background: var(--terminal-gold); border-radius: 6px; padding: 4px 8px; }
+      .todayDeals .couponNote { flex-basis: 100%; color: #837e74; font-size: 11px; }
       .liveAuctions { margin: 12px clamp(16px,4vw,52px) 0; }
       .liveAuctions[hidden] { display: none; }
       .liveAuctions .aucHead { display: flex; align-items: baseline; flex-wrap: wrap; gap: 10px; margin: 0 0 8px; }
       .liveAuctions .aucHead span { color: var(--terminal-teal); font-family: "JetBrains Mono", monospace; font-size: 12px; font-weight: 800; letter-spacing: .6px; text-transform: uppercase; }
-      .liveAuctions .aucHead small { color: #8d95a7; font-size: 11px; }
+      .liveAuctions .aucHead small { color: #a09c94; font-size: 11px; }
       .liveAuctions .aucList { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
       .liveAuctions .aucRow { min-width: 0; }
       .liveAuctions .aucRow a { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; box-sizing: border-box; padding: 10px 12px; border: 1px solid var(--terminal-line); border-radius: 8px; }
       .liveAuctions .aucRow a:hover { border-color: var(--terminal-teal); }
       .liveAuctions .aucLeft { display: flex; align-items: center; gap: 8px; flex: 1 1 auto; min-width: 0; }
-      .liveAuctions .aucThumb { flex: none; width: 36px; height: 36px; object-fit: cover; border-radius: 6px; border: 1px solid var(--terminal-line); background: #0d1117; }
-      .liveAuctions .aucKind { flex: none; padding: 3px 7px; border-radius: 5px; background: rgba(80,218,217,.14); color: var(--terminal-teal); font-family: "JetBrains Mono", monospace; font-size: 10px; font-weight: 900; letter-spacing: .4px; text-transform: uppercase; }
-      .liveAuctions .aucTitle { flex: 1 1 auto; min-width: 0; color: #cfd6e6; font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .liveAuctions .aucThumb { flex: none; width: 36px; height: 36px; object-fit: cover; border-radius: 6px; border: 1px solid var(--terminal-line); background: #242322; }
+      .liveAuctions .aucKind { flex: none; padding: 3px 7px; border-radius: 5px; background: rgba(214,174,102,.14); color: var(--terminal-teal); font-family: "JetBrains Mono", monospace; font-size: 10px; font-weight: 900; letter-spacing: .4px; text-transform: uppercase; }
+      .liveAuctions .aucTitle { flex: 1 1 auto; min-width: 0; color: #dcdad7; font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
       .liveAuctions .aucRight { flex: none; text-align: right; }
-      .liveAuctions .aucBid { display: block; font-family: "JetBrains Mono", monospace; font-size: 15px; font-weight: 800; color: #eef2ff; }
-      .liveAuctions .aucSub { display: block; font-size: 10.5px; color: #8d95a7; }
+      .liveAuctions .aucBid { display: block; font-family: "JetBrains Mono", monospace; font-size: 15px; font-weight: 800; color: #e6e5e3; }
+      .liveAuctions .aucSub { display: block; font-size: 10.5px; color: #a09c94; }
       .liveAuctions .aucTime { font-variant-numeric: tabular-nums; }
-      .liveAuctions .aucTime.aucUrgent { color: #ff5c5c; font-weight: 800; }
-      .liveAuctions .aucNote { margin: 8px 0 0; color: #7d8698; font-size: 10.5px; line-height: 1.5; }
+      .liveAuctions .aucTime.aucUrgent { color: #e38a84; font-weight: 800; }
+      .liveAuctions .aucNote { margin: 8px 0 0; color: #918d84; font-size: 10.5px; line-height: 1.5; }
       @media (max-width: 640px) { .liveAuctions { margin: 12px 12px 0; } .liveAuctions .aucTitle { font-size: 12px; } }
       .bmEnHead { margin-top: 10px; padding-top: 10px; border-top: 1px dashed rgba(255,255,255,.12); }
       .bmRatio { font-style: normal; color: var(--terminal-gold); font-weight: 800; }
-      .enBoxMarket { margin-top: 12px; border-color: rgba(80,218,217,.25); }
+      .enBoxMarket { margin-top: 12px; border-color: rgba(214,174,102,.25); }
       .enTwo .emCards { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
       @media (max-width: 520px) { .enTwo .emCards { grid-template-columns: 1fr; } }
       .emCard { padding: 10px 12px; border: 1px solid var(--line, rgba(255,255,255,.08)); border-radius: 10px; background: rgba(255,255,255,.02); }
-      .emCard.emMarket { border-color: rgba(16,215,160,.45); background: rgba(16,215,160,.06); }
-      .emCard .emLabel { display: block; font-size: 12px; color: var(--muted, #aeb7c9); font-weight: 700; }
-      .emCard .emKind { color: #aeb7c9; font-style: normal; font-size: 9px; text-transform: uppercase; letter-spacing: .3px; opacity: 1; margin-left: 3px; padding: 1px 5px; border-radius: 5px; background: rgba(255,255,255,.08); }
-      .emCard.emMarket .emVal { color: var(--accent, #10d7a0); }
-      .emCard .emVal { display: block; font-size: 24px; font-weight: 900; color: #eef2ff; margin: 2px 0 3px; font-variant-numeric: tabular-nums; }
-      .emCard small { color: var(--muted, #8d95a7); font-size: 11px; }
-      .emCard .emUp { font-style: normal; color: #ff9b6a; font-weight: 800; }
-      .emCard .emDn { font-style: normal; color: var(--accent, #10d7a0); font-weight: 800; }
+      .emCard.emMarket { border-color: rgba(134,194,148,.45); background: rgba(134,194,148,.06); }
+      .emCard .emLabel { display: block; font-size: 12px; color: var(--muted, #c0bdb7); font-weight: 700; }
+      .emCard .emKind { color: #c0bdb7; font-style: normal; font-size: 9px; text-transform: uppercase; letter-spacing: .3px; opacity: 1; margin-left: 3px; padding: 1px 5px; border-radius: 5px; background: rgba(255,255,255,.08); }
+      .emCard.emMarket .emVal { color: var(--accent, #86c294); }
+      .emCard .emVal { display: block; font-size: 24px; font-weight: 900; color: #e6e5e3; margin: 2px 0 3px; font-variant-numeric: tabular-nums; }
+      .emCard small { color: var(--muted, #a09c94); font-size: 11px; }
+      .emCard .emUp { font-style: normal; color: #d98a5f; font-weight: 800; }
+      .emCard .emDn { font-style: normal; color: var(--accent, #86c294); font-weight: 800; }
       .enTwo .emEdition { margin-top: 10px; }
       .enTwo .emEdHead { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; margin-bottom: 4px; }
-      .enTwo .emEdHead b { color: #eef2ff; font-size: 13px; }
-      .enTwo .emEdHead small { color: var(--muted, #8d95a7); font-size: 11px; }
-      .enTwo .emRange { margin: 8px 0 0; color: var(--muted, #8d95a7); font-size: 12px; }
-      .enTwo .emNote { margin: 6px 0 0; color: var(--muted, #8d95a7); font-size: 11px; line-height: 1.55; }
+      .enTwo .emEdHead b { color: #e6e5e3; font-size: 13px; }
+      .enTwo .emEdHead small { color: var(--muted, #a09c94); font-size: 11px; }
+      .enTwo .emRange { margin: 8px 0 0; color: var(--muted, #a09c94); font-size: 12px; }
+      .enTwo .emNote { margin: 6px 0 0; color: var(--muted, #a09c94); font-size: 11px; line-height: 1.55; }
       /* PSA10 프리미엄 라인 */
       .pl.premium b { color: var(--terminal-gold); }
       .paidLinkTag {
         display: inline-flex; align-items: center; justify-content: center;
         min-height: 34px; padding: 0 9px; border-radius: 9px;
-        border: 1px solid rgba(243,199,79,.28);
-        background: rgba(243,199,79,.08);
-        color: #f3c74f;
+        border: 1px solid rgba(217,164,65,.28);
+        background: rgba(217,164,65,.08);
+        color: #d9a441;
         font-size: 11px; font-weight: 900;
       }
       .quantPanel {
@@ -604,20 +603,20 @@
         grid-template-columns: repeat(6, minmax(0, 1fr));
         gap: 8px;
         padding: 10px;
-        border: 1px solid #263040;
+        border: 1px solid #3c3b39;
         border-radius: 10px;
-        background: rgba(14,18,26,.72);
+        background: rgba(37,36,35,.72);
       }
       .quantMetric {
         min-width: 0;
         padding: 10px;
-        border: 1px solid #242b38;
+        border: 1px solid #383735;
         border-radius: 8px;
-        background: #101620;
+        background: #282726;
       }
       .quantMetric span {
         display: block;
-        color: #8b94a7;
+        color: #9f9b93;
         font-size: 11px;
         font-weight: 900;
       }
@@ -626,7 +625,7 @@
         align-items: baseline;
         gap: 5px;
         margin-top: 4px;
-        color: #eef2ff;
+        color: #e6e5e3;
         font-size: 20px;
         line-height: 1.05;
         font-weight: 950;
@@ -639,37 +638,37 @@
       .quantMetric > small {
         display: block;
         margin-top: 5px;
-        color: #7a8194;
+        color: #8e8980;
         font-size: 10px;
         line-height: 1.3;
         overflow-wrap: anywhere;
       }
       .quantMetric.good strong { color: var(--accent); }
-      .quantMetric.watch strong { color: #f3c74f; }
-      .quantMetric.risk strong { color: #ff6683; }
+      .quantMetric.watch strong { color: #d9a441; }
+      .quantMetric.risk strong { color: #e38a84; }
       .valuationBanner {
         grid-column: 1 / -1;
         display: grid;
         gap: 6px;
         padding: 13px 14px;
         border-radius: 10px;
-        border: 1px solid #2b3445;
-        background: #101620;
+        border: 1px solid #403f3c;
+        background: #282726;
       }
       .valuationBanner.good {
-        border-color: rgba(16,215,160,.42);
-        background: rgba(16,215,160,.08);
+        border-color: rgba(134,194,148,.42);
+        background: rgba(134,194,148,.08);
       }
       .valuationBanner.watch {
-        border-color: rgba(243,199,79,.42);
-        background: rgba(243,199,79,.08);
+        border-color: rgba(217,164,65,.42);
+        background: rgba(217,164,65,.08);
       }
       .valuationBanner.risk {
-        border-color: rgba(255,102,131,.42);
-        background: rgba(255,102,131,.08);
+        border-color: rgba(227,138,132,.42);
+        background: rgba(227,138,132,.08);
       }
       .valuationBanner span {
-        color: #8b94a7;
+        color: #9f9b93;
         font-size: 11px;
         font-weight: 950;
       }
@@ -677,26 +676,26 @@
         display: flex;
         align-items: baseline;
         gap: 8px;
-        color: #eef2ff;
+        color: #e6e5e3;
         font-size: 24px;
         line-height: 1.05;
         font-weight: 950;
       }
       .valuationBanner.good strong { color: var(--accent); }
-      .valuationBanner.watch strong { color: #f3c74f; }
-      .valuationBanner.risk strong { color: #ff6683; }
+      .valuationBanner.watch strong { color: #d9a441; }
+      .valuationBanner.risk strong { color: #e38a84; }
       .valuationBanner strong small {
         color: inherit;
         font-size: 12px;
       }
       .valuationBanner p {
         margin: 0;
-        color: #c3cbda;
+        color: #d1cfcc;
         font-size: 13px;
         line-height: 1.45;
       }
       .valuationBanner > small {
-        color: #8d96a8;
+        color: #a19d94;
         font-size: 11px;
       }
       .analysisSummary {
@@ -704,19 +703,19 @@
         display: grid;
         gap: 7px;
         padding: 12px;
-        border: 1px solid #283142;
+        border: 1px solid #3e3c3a;
         border-radius: 9px;
-        background: rgba(16,215,160,.06);
+        background: rgba(134,194,148,.06);
       }
       .analysisSummary h3 {
         margin: 0;
-        color: #eef2ff;
+        color: #e6e5e3;
         font-size: 14px;
         line-height: 1.25;
       }
       .analysisSummary p {
         margin: 0;
-        color: #b7c0d1;
+        color: #c8c5c0;
         font-size: 12px;
         line-height: 1.55;
       }
@@ -732,16 +731,16 @@
         min-width: 0;
         padding: 9px 10px;
         border-radius: 8px;
-        border: 1px solid #242b38;
-        background: #101620;
+        border: 1px solid #383735;
+        background: #282726;
       }
       .analysisBreakdown b {
-        color: #eef2ff;
+        color: #e6e5e3;
         font-size: 11px;
         font-weight: 950;
       }
       .analysisBreakdown small {
-        color: #8d96a8;
+        color: #a19d94;
         font-size: 11px;
         line-height: 1.35;
         overflow-wrap: anywhere;
@@ -749,11 +748,11 @@
       .riskNote {
         grid-column: 1 / -1;
         margin-top: 4px;
-        color: #9aa3b6;
+        color: #adaaa3;
         font-size: 12px;
         line-height: 1.5;
       }
-      .riskNote b { color: #f3c74f; font-weight: 800; }
+      .riskNote b { color: #d9a441; font-weight: 800; }
       .riskTags {
         grid-column: 1 / -1;
         display: flex;
@@ -764,16 +763,16 @@
       .riskTags span {
         padding: 5px 8px;
         border-radius: 999px;
-        border: 1px solid #2d3444;
-        background: #121822;
-        color: #b5bdcf;
+        border: 1px solid #403f3c;
+        background: #2a2927;
+        color: #c6c3be;
         font-size: 11px;
         font-weight: 800;
       }
       .quantNote {
         grid-column: 1 / -1;
         margin: 0;
-        color: #737b8e;
+        color: #888379;
         font-size: 11px;
         line-height: 1.45;
       }
@@ -784,29 +783,29 @@
         .analysisBreakdown { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       }
       .boxMarket {
-        margin-top: 12px; padding: 12px; border: 1px solid #263040; border-radius: 6px;
-        background: rgba(14,18,26,.72);
+        margin-top: 12px; padding: 12px; border: 1px solid #3c3b39; border-radius: 6px;
+        background: rgba(37,36,35,.72);
       }
       .boxMarket.empty { opacity: .82; }
       .bmHead { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 9px; }
       .bmLabel { color: var(--accent); font-size: 12px; font-weight: 900; text-transform: uppercase; letter-spacing: .35px; }
-      .bmHead small, .boxMarket > small { color: #737b8e; font-size: 11px; }
-      .boxMarket > strong { display: block; margin-top: 4px; color: #eef2ff; font-size: 15px; }
+      .bmHead small, .boxMarket > small { color: #888379; font-size: 11px; }
+      .boxMarket > strong { display: block; margin-top: 4px; color: #e6e5e3; font-size: 15px; }
       .bmRows { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
       .bmRows .bandRow { padding: 8px; border-radius: 9px; }
       .bmRows .bandRow i { font-size: 10px; }
       .bmRows .bandRow b { font-size: 14px; }
       .bmRows .bandRow small { font-size: 10px; }
-      .boxMarket p { margin: 9px 0 0; color: #737b8e; font-size: 11px; line-height: 1.45; }
+      .boxMarket p { margin: 9px 0 0; color: #888379; font-size: 11px; line-height: 1.45; }
 
       .psaWrap { margin-top: 14px; overflow-x: auto; }
       .psaTable { width: 100%; border-collapse: collapse; font-size: 14px; min-width: 460px; }
-      .psaTable th, .psaTable td { padding: 11px 10px; border-bottom: 1px solid #20242e; text-align: right; white-space: nowrap; }
+      .psaTable th, .psaTable td { padding: 11px 10px; border-bottom: 1px solid #333230; text-align: right; white-space: nowrap; }
       .psaTable th { color: var(--muted); font-size: 12px; font-weight: 800; }
       .psaTable th.pCard, .psaTable td.pCard { text-align: left; white-space: normal; }
       .psaTable th.pRar, .psaTable td.pRar { text-align: center; }
       .pName { font-weight: 800; }
-      .pNo { margin-left: 6px; color: #737b8e; font-size: 12px; }
+      .pNo { margin-left: 6px; color: #888379; font-size: 12px; }
       .pBadge {
         margin-left: 7px; padding: 1px 7px; border-radius: 6px; font-size: 10px; font-weight: 900;
         color: var(--c); border: 1px solid color-mix(in srgb, var(--c) 45%, transparent);
@@ -815,24 +814,24 @@
       .pNumv { font-variant-numeric: tabular-nums; font-weight: 800; color: var(--ink); }
       .pNumv.dim { color: var(--muted); font-weight: 700; }
       .gemHi { color: var(--accent); }
-      .gemMid { color: #f3c74f; }
-      .gemLo { color: #ff6683; }
+      .gemMid { color: #d9a441; }
+      .gemLo { color: #e38a84; }
 
-      .boxChart { margin-top: 16px; padding: 12px 14px; border: 1px solid #252b38; border-radius: 12px; background: #10131a; }
+      .boxChart { margin-top: 16px; padding: 12px 14px; border: 1px solid #393836; border-radius: 12px; background: #262524; }
       .bcHead { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
       .bcHead strong { color: var(--accent); font-size: 16px; }
       .bcSvg { width: 100%; aspect-ratio: 600 / 190; height: auto; display: block; margin-top: 8px; }
-      .bcArea { fill: rgba(16, 215, 160, .12); stroke: none; }
+      .bcArea { fill: rgba(134, 194, 148, .12); stroke: none; }
       .bcLine { fill: none; stroke: var(--accent); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
       .bcDot { fill: var(--accent); stroke: var(--terminal-bg); stroke-width: 1.6; cursor: help; }
       .bcDotActive { fill: var(--terminal-bg); stroke: var(--accent); stroke-width: 2.2; }
       .bcDotLast { fill: var(--terminal-gold); stroke: var(--terminal-bg); stroke-width: 2; }
       .bcGrid { stroke: rgba(255,255,255,.09); stroke-width: 1; stroke-dasharray: 3 4; }
       .bcGridV { stroke: rgba(255,255,255,.05); stroke-width: 1; }
-      .bcYLabel, .bcXLabel { fill: #737b8e; font-size: 10px; font-family: "JetBrains Mono", monospace; }
-      .bcTag rect { fill: rgba(255,219,60,.14); stroke: rgba(255,219,60,.45); stroke-width: 1; }
+      .bcYLabel, .bcXLabel { fill: #888379; font-size: 10px; font-family: "JetBrains Mono", monospace; }
+      .bcTag rect { fill: rgba(217,164,65,.14); stroke: rgba(217,164,65,.45); stroke-width: 1; }
       .bcTag text { fill: var(--terminal-gold); font-size: 11px; font-weight: 800; font-family: "JetBrains Mono", monospace; }
-      .bcAxis { display: flex; justify-content: space-between; gap: 8px; margin-top: 4px; color: #737b8e; font-size: 11px; }
+      .bcAxis { display: flex; justify-content: space-between; gap: 8px; margin-top: 4px; color: #888379; font-size: 11px; }
       .bcLegend { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
       .bcLegend i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; }
       .bcLegend .lgSold { background: var(--accent); }
@@ -840,64 +839,64 @@
       .bcLegend .lgEn { background: var(--terminal-gold); }
       .bcLineEn { fill: none; stroke: var(--terminal-gold); stroke-width: 2.4; stroke-dasharray: 1 0; stroke-linecap: round; }
       .bcDotEn { fill: var(--terminal-gold); stroke: var(--terminal-bg); stroke-width: 1.4; cursor: help; }
-      .bcYLabelEn { fill: rgba(255,219,60,.75); font-size: 10px; font-family: "JetBrains Mono", monospace; }
-      .langTag { display: inline-flex; align-items: center; padding: 1px 6px; margin-right: 6px; border-radius: 5px; font-style: normal; font-size: 10px; font-weight: 900; letter-spacing: .5px; background: rgba(80,218,217,.16); color: var(--terminal-teal); }
-      .langTagEn { background: rgba(255,219,60,.16); color: var(--terminal-gold); }
+      .bcYLabelEn { fill: rgba(217,164,65,.75); font-size: 10px; font-family: "JetBrains Mono", monospace; }
+      .langTag { display: inline-flex; align-items: center; padding: 1px 6px; margin-right: 6px; border-radius: 5px; font-style: normal; font-size: 10px; font-weight: 900; letter-spacing: .5px; background: rgba(214,174,102,.16); color: var(--terminal-teal); }
+      .langTagEn { background: rgba(217,164,65,.16); color: var(--terminal-gold); }
       .enHeadPrice { color: var(--terminal-gold); }
-      .featuredEn { background: linear-gradient(90deg, rgba(255,219,60,.18), rgba(20,23,28,.9)) !important; border-color: rgba(255,219,60,.45) !important; color: #ffe9a3 !important; box-shadow: 0 3px 14px rgba(255,219,60,.15) !important; }
-      .featuredEn b, .featuredEn .ctaArrow { color: #ffdb3c; }
-      .featuredEn .asOf { color: #d6c58a; opacity: 1; }
+      .featuredEn { background: linear-gradient(90deg, rgba(217,164,65,.18), rgba(40,39,38,.9)) !important; border-color: rgba(217,164,65,.45) !important; color: #d9a441 !important; box-shadow: 0 3px 14px rgba(217,164,65,.15) !important; }
+      .featuredEn b, .featuredEn .ctaArrow { color: #d9a441; }
+      .featuredEn .asOf { color: #d9a441; opacity: 1; }
       .boxChart .note { margin-top: 8px; }
       /* 옛 분리형 시세 패널·비교 차트 CSS(seriesPanel/spSvg/cpZone/bx*) 는 렌더러 삭제와 함께 제거(2026-09-24) */
       /* PSA 등급·개봉 패널 */
-      .psaDest .pdSrc { color: #7d8698; font-size: 11.5px; font-weight: 500; }
+      .psaDest .pdSrc { color: #918d84; font-size: 11.5px; font-weight: 500; }
       .pdStats { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 10px; margin: 10px 0 4px; }
-      .pdStat { border: 1px solid var(--terminal-line); border-radius: 10px; padding: 9px 11px; background: rgba(20,23,28,.6); }
-      .pdStat span { display: block; color: #7d8698; font-size: 12px; margin-bottom: 3px; }
-      .pdStat b { font-size: 19px; font-weight: 900; color: #eef2ff; font-family: "JetBrains Mono", monospace; }
+      .pdStat { border: 1px solid var(--terminal-line); border-radius: 10px; padding: 9px 11px; background: rgba(40,39,38,.6); }
+      .pdStat span { display: block; color: #918d84; font-size: 12px; margin-bottom: 3px; }
+      .pdStat b { font-size: 19px; font-weight: 900; color: #e6e5e3; font-family: "JetBrains Mono", monospace; }
       .pdStat b.pdGemBig { color: var(--accent); }
       .pdTableWrap { overflow-x: auto; margin: 8px 0 2px; }
       .pdTable { width: 100%; border-collapse: collapse; font-size: 13px; }
-      .pdTable th { text-align: right; color: #7d8698; font-weight: 600; font-size: 11.5px; padding: 4px 8px; border-bottom: 1px solid var(--terminal-line); }
+      .pdTable th { text-align: right; color: #918d84; font-weight: 600; font-size: 11.5px; padding: 4px 8px; border-bottom: 1px solid var(--terminal-line); }
       .pdTable th:first-child, .pdTable th:nth-child(2) { text-align: left; }
       .pdTable td { padding: 5px 8px; border-bottom: 1px solid rgba(255,255,255,.05); }
       .pdTable td.pdNum, .pdTable td.pdGem { text-align: right; font-family: "JetBrains Mono", monospace; }
-      .pdName { color: #dfe4ee; } .pdName em { color: #7d8698; font-style: normal; font-size: 11.5px; }
-      .pdMut { color: #7d8698; }
+      .pdName { color: #e0dfdc; } .pdName em { color: #918d84; font-style: normal; font-size: 11.5px; }
+      .pdMut { color: #918d84; }
       .pdGem { color: var(--accent); font-weight: 700; }
-      .pdRar { display: inline-block; padding: 1px 6px; border-radius: 5px; background: rgba(255,255,255,.06); color: #aeb7c9; font-size: 11px; font-weight: 700; letter-spacing: .3px; }
+      .pdRar { display: inline-block; padding: 1px 6px; border-radius: 5px; background: rgba(255,255,255,.06); color: #c0bdb7; font-size: 11px; font-weight: 700; letter-spacing: .3px; }
       /* 주간 PSA 등급 증가 막대(TCG Quant 스타일: 눈금선+hover 툴팁) */
       .edWrap { margin: 10px 0 2px; overflow-x: auto; }
       .edTable { width: 100%; border-collapse: collapse; font-size: 12.5px; }
-      .edTable th { text-align: right; padding: 5px 8px; color: #7d8698; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .3px; border-bottom: 1px solid var(--terminal-line); }
+      .edTable th { text-align: right; padding: 5px 8px; color: #918d84; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .3px; border-bottom: 1px solid var(--terminal-line); }
       .edTable th:first-child { text-align: left; }
       .edTable td { padding: 7px 8px; border-bottom: 1px solid rgba(255,255,255,.04); }
       .edTable tr:last-child td { border-bottom: 0; }
-      .edName { color: #cfd6e6; font-weight: 700; }
+      .edName { color: #dcdad7; font-weight: 700; }
       .edNum, .edGem { text-align: right; font-family: "JetBrains Mono", monospace; font-variant-numeric: tabular-nums; }
-      .edNum { color: #eef2ff; }
-      .edGem { color: #55d8ea; font-weight: 700; }
-      .edNone { color: #6f7889; font-weight: 400; font-family: inherit; font-size: 11.5px; }
-      .edAdd { color: #4ad9a4; }
-      .pdEd { font-style: normal; margin-left: 5px; padding: 1px 5px; border-radius: 4px; background: rgba(85,216,234,.14); color: #55d8ea; font-size: 9.5px; font-weight: 800; letter-spacing: .3px; vertical-align: middle; }
-      .edFoot { margin: 5px 0 0; color: #6f7889; font-size: 11px; }
+      .edNum { color: #e6e5e3; }
+      .edGem { color: #d6ae66; font-weight: 700; }
+      .edNone { color: #837e75; font-weight: 400; font-family: inherit; font-size: 11.5px; }
+      .edAdd { color: #86c294; }
+      .pdEd { font-style: normal; margin-left: 5px; padding: 1px 5px; border-radius: 4px; background: rgba(214,174,102,.14); color: #d6ae66; font-size: 9.5px; font-weight: 800; letter-spacing: .3px; vertical-align: middle; }
+      .edFoot { margin: 5px 0 0; color: #837e75; font-size: 11px; }
       .grWrap { margin: 10px 0 2px; overflow-x: auto; }
       .grTable { width: 100%; border-collapse: collapse; font-size: 12.5px; }
-      .grTable th { text-align: right; padding: 5px 8px; color: #7d8698; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .3px; border-bottom: 1px solid var(--terminal-line); }
+      .grTable th { text-align: right; padding: 5px 8px; color: #918d84; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .3px; border-bottom: 1px solid var(--terminal-line); }
       .grTable th:first-child { text-align: left; }
       .grTable td { padding: 7px 8px; border-bottom: 1px solid rgba(255,255,255,.04); }
       .grTable tr:last-child td { border-bottom: 0; }
-      .grName { color: #cfd6e6; font-weight: 700; font-family: "JetBrains Mono", monospace; font-size: 11.5px; }
+      .grName { color: #dcdad7; font-weight: 700; font-family: "JetBrains Mono", monospace; font-size: 11.5px; }
       /* 등급사 이름은 섹션 제목 역할이라 서로 다른 색으로 구분한다 — 표가 세 개 연달아 나와서
          회색 머리글만으로는 어디서 등급사가 바뀌는지 안 보인다. 색은 손익 색(초록/빨강)과 겹치지 않게 고름. */
       .gHead { font-size: 12px !important; font-weight: 800 !important; letter-spacing: .07em !important; }
       .gHead::before { content: ""; display: inline-block; width: 3px; height: 11px; border-radius: 2px; margin-right: 7px; vertical-align: -1px; background: currentColor; }
-      .gPsa { color: #55d8ea !important; }
-      .gCgc { color: #f0b429 !important; }
-      .gTag { color: #a98bff !important; }
-      .grNum { text-align: right; font-family: "JetBrains Mono", monospace; font-variant-numeric: tabular-nums; color: #eef2ff; }
-      .grAdd { color: #4ad9a4; font-weight: 700; }
-      .grNum small { display: block; color: #7d8698; font-size: 10.5px; font-family: system-ui, sans-serif; }
+      .gPsa { color: #d6ae66 !important; }
+      .gCgc { color: #d9a441 !important; }
+      .gTag { color: #b9a2d8 !important; }
+      .grNum { text-align: right; font-family: "JetBrains Mono", monospace; font-variant-numeric: tabular-nums; color: #e6e5e3; }
+      .grAdd { color: #86c294; font-weight: 700; }
+      .grNum small { display: block; color: #918d84; font-size: 10.5px; font-family: system-ui, sans-serif; }
       @media (max-width: 560px) {
         .pdStats { gap: 6px; } .pdStat { padding: 7px 8px; } .pdStat b { font-size: 16px; }
         .pdTable { font-size: 12px; } .bxLegend { font-size: 11.5px; gap: 8px; }
@@ -971,9 +970,9 @@
           gap: 10px;
           min-height: 132px;
           padding: 9px;
-          border: 1px solid #252b38;
+          border: 1px solid #393836;
           border-radius: 8px;
-          background: rgba(17, 22, 32, .72);
+          background: rgba(40, 40, 38, .72);
         }
         .hitThumb {
           width: 92px;
@@ -1052,7 +1051,7 @@
         }
       }
     </style>
-      <meta name="theme-color" content="#0a0c10" />
+      <meta name="theme-color" content="#201f1e" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
     <link rel="alternate" type="application/rss+xml" title="OP Box Index articles" href="https://opboxindex.com/feed.xml" />
@@ -1129,7 +1128,7 @@
       </div>
 
       <section class="packSection">
-        <div class="packGrid" id="packList"><!--PRERENDER:packList--><button class="packChip active" data-key="OP-01"><img class="packBox" width="46" height="62" src="/card-img/box/thumb/OP-01.webp" alt="OP-01 box" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='/card-img/box/OP-01.webp'"><span class="packMeta"><span class="packCode">OP-01</span><span class="packName">Romance Dawn</span><span class="packEn">로맨스 던</span><span class="packTrend" data-code="OP-01" title="JP box sold median $247 (week of 2026-12-21) · 4-week change +4.2% vs 2026-11-16 · line = last 12 points" data-done="1"><svg class="packSpark" data-static viewBox="0 0 64 18" aria-hidden="true"><line x1="40.5" y1="17" x2="51.6" y2="17" style="stroke:var(--muted,#8d95a7)" stroke-width="1" stroke-dasharray="1.5 2" opacity=".7"></line><path d="M1.5 2.5L6.2 3.1L10.9 3.1L15.6 3.9L20.3 4.9L25.0 8.1L29.7 14.5L34.3 14.5L39.0 15.5M53.1 11.9L57.8 6.7L62.5 13.5" fill="none" stroke="#00e5a0" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"></path><circle cx="62.5" cy="13.5" r="2" fill="#00e5a0"></circle></svg><span class="packNow"><i class="packEd">JP</i>$247</span><b class="packChg up">+4.2%</b></span></span></button><button class="packChip" data-key="OP-02"><img class="packBox" width="46" height="62" src="/card-img/box/thumb/OP-02.webp" alt="OP-02 box" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='/card-img/box/OP-02.webp'"><span class="packMeta"><span class="packCode">OP-02</span><span class="packName">Paramount War</span><span class="packEn">정상결전</span><span class="packTrend stale" data-code="OP-02" data-done="1"><svg class="packSpark" data-static viewBox="0 0 64 18" aria-hidden="true"><line x1="11.7" y1="17" x2="34.9" y2="17" style="stroke:var(--muted,#8d95a7)" stroke-width="1" stroke-dasharray="1.5 2" opacity=".7"></line><path d="M1.5 2.5L10.2 8.2M36.4 11.0L45.1 11.4L53.8 15.1L62.5 15.5" fill="none" stroke="#8d95a7" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"></path><circle cx="62.5" cy="15.5" r="2" fill="#8d95a7"></circle></svg><small class="packAsOf">11/09</small></span></span></button><button class="packChip" data-key="OP-03"><img class="packBox" width="46" height="62" src="/card-img/box/thumb/OP-03.webp" alt="OP-03 box" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='/card-img/box/OP-03.webp'"><span class="packMeta"><span class="packCode">OP-03</span><span class="packName">Pillars of Strength</span><span class="packEn">강대한 적</span><span class="packTrend stale" data-code="OP-03" data-done="1"><svg class="packSpark" data-static viewBox="0 0 64 18" aria-hidden="true"><line x1="18.3" y1="17" x2="25.4" y2="17" style="stroke:var(--muted,#8d95a7)" stroke-width="1" stroke-dasharray="1.5 2" opacity=".7"></line><path d="M1.5 2.5L6.6 3.7L11.7 3.7L16.8 9.8M26.9 15.5L32.0 14.3L37.1 13.5L42.2 13.5L47.3 9.0L52.3 9.0L57.4 9.0L62.5 9.0" fill="none" stroke="#8d95a7" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"></path><circle cx="62.5" cy="9.0" r="2" fill="#8d95a7"></circle></svg><small class="packAsOf">10/19</small></span></span></button><button class="packChip" data-key="OP-04"><img class="packBox" width="46" height="62" src="/card-img/box/thumb/OP-04.webp" alt="OP-04 box" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='/card-img/box/OP-04.webp'"><span class="packMeta"><span class="packCode">OP-04</span><span class="packName">Kingdoms of Intrigue</span><span class="packEn">모략의 왕국</span><span class="packTrend stale" data-code="OP-04" data-done="1"><svg class="packSpark" data-static viewBox="0 0 64 18" aria-hidden="true"><path d="M1.5 9.6L7.0 2.5L12.6 13.0L18.1 3.1L23.7 3.6L29.2 9.0L34.8 9.3L40.3 15.5L45.9 14.9L51.4 14.9L57.0 9.3L62.5 12.1" fill="none" stroke="#8d95a7" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"></path><circle cx="62.5" cy="12.1" r="2" fill="#8d95a7"></circle></svg><small class="packAsOf">09/28</small></span></span></button><button class="packChip" data-key="OP-05"><img class="packBox" width="46" height="62" src="/card-img/box/thumb/OP-05.webp" alt="OP-05 box" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='/card-img/box/OP-05.webp'"><span class="packMeta"><span class="packCode">OP-05</span><span class="packName">Awakening of the New Era</span><span class="packEn">신시대의 주역</span><span class="packTrend" data-code="OP-05" title="JP box sold median $129 (week of 2026-12-19) · 4-week change -26.3% vs 2026-11-21 · line = last 12 points" data-done="1"><svg class="packSpark" data-static viewBox="0 0 64 18" aria-hidden="true"><path d="M1.5 8.5L7.0 8.5L12.6 8.1L18.1 2.9L23.7 2.6L29.2 2.6L34.8 2.5L40.3 8.1L45.9 11.7L51.4 13.6L57.0 15.5L62.5 14.8" fill="none" stroke="#ff5f6e" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"></path><circle cx="62.5" cy="14.8" r="2" fill="#ff5f6e"></circle></svg><span class="packNow"><i class="packEd">JP</i>$129</span><b class="packChg down">-26.3%</b></span></span></button><button class="packChip" data-key="OP-06"><img class="packBox" width="46" height="62" src="/card-img/box/thumb/OP-06.webp" alt="OP-06 box" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='/card-img/box/OP-06.webp'"><span class="packMeta"><span class="packCode">OP-06</span><span class="packName">Wings of the Captain</span><span class="packEn">쌍벽의 패자</span><span class="packTrend stale" data-code="OP-06" data-done="1"><svg class="packSpark" data-static viewBox="0 0 64 18" aria-hidden="true"><path d="M1.5 15.5L7.0 15.5L12.6 15.5L18.1 15.5L23.7 12.6L29.2 12.6L34.8 12.6L40.3 2.5L45.9 7.3L51.4 7.3L57.0 12.6L62.5 12.6" fill="none" stroke="#8d95a7" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"></path><circle cx="62.5" cy="12.6" r="2" fill="#8d95a7"></circle></svg><small class="packAsOf">09/21</small></span></span></button><button class="packChip" data-key="OP-07"><img class="packBox" width="46" height="62" src="/card-img/box/thumb/OP-07.webp" alt="OP-07 box" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='/card-img/box/OP-07.webp'"><span class="packMeta"><span class="packCode">OP-07</span><span class="packName">500 Years in the Future</span><span class="packEn">500년 후의 미래</span><span class="packTrend" data-code="OP-07" title="JP box sold median $80 (week of 2026-12-14) · 4-week change 0% vs 2026-11-16 · line = last 12 points" data-done="1"><svg class="packSpark" data-static viewBox="0 0 64 18" aria-hidden="true"><line x1="3.0" y1="17" x2="10.2" y2="17" style="stroke:var(--muted,#8d95a7)" stroke-width="1" stroke-dasharray="1.5 2" opacity=".7"></line><path d="M1.5 8.0M11.7 10.0L16.8 8.0L21.8 8.0L26.9 8.0L32.0 8.0L37.1 8.0L42.2 8.0L47.3 8.0L52.3 8.0L57.4 8.0L62.5 8.0" fill="none" stroke="#8d95a7" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"></path><circle cx="62.5" cy="8.0" r="2" fill="#8d95a7"></circle></svg><span class="packNow"><i class="packEd">JP</i>$80</span><b class="packChg flat">0.0%</b></span></span></button><button class="packChip" data-key="OP-08"><img class="packBox" width="46" height="62" src="/card-img/box/thumb/OP-08.webp" alt="OP-08 box" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='/card-img/box/OP-08.webp'"><span class="packMeta"><span class="packCode">OP-08</span><span class="packName">Two Legends</span><span class="packEn">두 개의 전설</span><span class="packTrend stale" data-code="OP-08" data-done="1"><svg class="packSpark" data-static viewBox="0 0 64 18" aria-hidden="true"><path d="M1.5 2.5L7.0 4.4L12.6 2.5L18.1 6.2L23.7 13.6L29.2 13.6L34.8 13.6L40.3 13.6L45.9 13.6L51.4 15.5L57.0 15.5L62.5 15.5" fill="none" stroke="#8d95a7" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"></path><circle cx="62.5" cy="15.5" r="2" fill="#8d95a7"></circle></svg><small class="packAsOf">11/06</small></span></span></button><button class="packChip" data-key="OP-09"><img class="packBox" width="46" height="62" src="/card-img/box/thumb/OP-09.webp" alt="OP-09 box" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='/card-img/box/OP-09.webp'"><span class="packMeta"><span class="packCode">OP-09</span><span class="packName">Emperors in the New World</span><span class="packEn">새로운 황제</span><span class="packTrend" data-code="OP-09" title="JP box sold median $90 (week of 2026-12-18) · 4-week change -17.4% vs 2026-11-20 · line = last 12 points" data-done="1"><svg class="packSpark" data-static viewBox="0 0 64 18" aria-hidden="true"><line x1="3.0" y1="17" x2="10.2" y2="17" style="stroke:var(--muted,#8d95a7)" stroke-width="1" stroke-dasharray="1.5 2" opacity=".7"></line><path d="M1.5 2.5M11.7 2.8L16.8 6.3L21.8 6.3L26.9 10.8L32.0 10.8L37.1 10.8L42.2 10.8L47.3 13.0L52.3 15.5L57.4 15.5L62.5 15.5" fill="none" stroke="#ff5f6e" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"></path><circle cx="62.5" cy="15.5" r="2" fill="#ff5f6e"></circle></svg><span class="packNow"><i class="packEd">JP</i>$90</span><b class="packChg down">-17.4%</b></span></span></button><button class="packChip" data-key="OP-10"><img class="packBox" width="46" height="62" src="/card-img/box/thumb/OP-10.webp" alt="OP-10 box" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='/card-img/box/OP-10.webp'"><span class="packMeta"><span class="packCode">OP-10</span><span class="packName">Royal Blood</span><span class="packEn">왕족의 혈통</span><span class="packTrend" data-code="OP-10" title="JP box sold median $100 (week of 2026-12-01) · 4-week change +6.4% vs 2026-11-03 · line = last 12 points" data-done="1"><svg class="packSpark" data-static viewBox="0 0 64 18" aria-hidden="true"><line x1="45.2" y1="17" x2="51.6" y2="17" style="stroke:var(--muted,#8d95a7)" stroke-width="1" stroke-dasharray="1.5 2" opacity=".7"></line><line x1="54.6" y1="17" x2="61.0" y2="17" style="stroke:var(--muted,#8d95a7)" stroke-width="1" stroke-dasharray="1.5 2" opacity=".7"></line><path d="M1.5 13.8L6.2 15.5L10.9 13.8L15.6 12.9L20.3 13.8L25.0 15.5L29.7 12.9L34.3 12.0L39.0 12.0L43.7 7.7M53.1 2.5M62.5 2.5" fill="none" stroke="#00e5a0" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"></path><circle cx="62.5" cy="2.5" r="2" fill="#00e5a0"></circle></svg><span class="packNow"><i class="packEd">JP</i>$100</span><b class="packChg up">+6.4%</b></span></span></button><button class="packChip" data-key="OP-11"><img class="packBox" width="46" height="62" src="/card-img/box/thumb/OP-11.webp" alt="OP-11 box" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='/card-img/box/OP-11.webp'"><span class="packMeta"><span class="packCode">OP-11</span><span class="packName">A Fist of Divine Speed</span><span class="packEn">신속의 권</span><span class="packTrend" data-code="OP-11" title="JP box sold median $120 (week of 2026-12-06) · 4-week change 0% vs 2026-11-08 · line = last 12 points" data-done="1"><svg class="packSpark" data-static viewBox="0 0 64 18" aria-hidden="true"><path d="M1.5 2.5L7.0 15.5L12.6 15.5L18.1 15.5L23.7 10.5L29.2 15.5L34.8 15.5L40.3 15.5L45.9 15.5L51.4 15.5L57.0 15.5L62.5 15.5" fill="none" stroke="#8d95a7" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"></path><circle cx="62.5" cy="15.5" r="2" fill="#8d95a7"></circle></svg><span class="packNow"><i class="packEd">JP</i>$120</span><b class="packChg flat">0.0%</b></span></span></button><button class="packChip" data-key="OP-12"><img class="packBox" width="46" height="62" src="/card-img/box/thumb/OP-12.webp" alt="OP-12 box" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='/card-img/box/OP-12.webp'"><span class="packMeta"><span class="packCode">OP-12</span><span class="packName">Legacy of the Master</span><span class="packEn">거장의 유산</span><span class="packTrend stale" data-code="OP-12" data-done="1"><svg class="packSpark" data-static viewBox="0 0 64 18" aria-hidden="true"><path d="M1.5 11.2L7.0 11.2L12.6 11.2L18.1 15.5L23.7 11.2L29.2 6.8L34.8 6.8L40.3 2.5L45.9 2.5L51.4 6.8L57.0 6.8L62.5 2.5" fill="none" stroke="#8d95a7" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"></path><circle cx="62.5" cy="2.5" r="2" fill="#8d95a7"></circle></svg><small class="packAsOf">11/09</small></span></span></button><button class="packChip" data-key="OP-13"><img class="packBox" width="46" height="62" src="/card-img/box/thumb/OP-13.webp" alt="OP-13 box" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='/card-img/box/OP-13.webp'"><span class="packMeta"><span class="packCode">OP-13</span><span class="packName">Carrying on His Will</span><span class="packEn">계승되는 의지</span><span class="packTrend" data-code="OP-13" title="JP box sold median $100 (week of 2026-12-19) · 4-week change -20.6% vs 2026-11-21 · line = last 12 points" data-done="1"><svg class="packSpark" data-static viewBox="0 0 64 18" aria-hidden="true"><path d="M1.5 2.5L7.0 2.5L12.6 2.5L18.1 2.5L23.7 3.8L29.2 3.8L34.8 3.8L40.3 3.8L45.9 3.8L51.4 15.5L57.0 15.5L62.5 15.5" fill="none" stroke="#ff5f6e" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"></path><circle cx="62.5" cy="15.5" r="2" fill="#ff5f6e"></circle></svg><span class="packNow"><i class="packEd">JP</i>$100</span><b class="packChg down">-20.6%</b></span></span></button><button class="packChip" data-key="OP-14"><img class="packBox" width="46" height="62" src="/card-img/box/thumb/OP-14.webp" alt="OP-14 box" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='/card-img/box/OP-14.webp'"><span class="packMeta"><span class="packCode">OP-14</span><span class="packName">The Azure Sea's Seven</span><span class="packEn">푸른 바다의 칠인</span><span class="packTrend" data-code="OP-14" title="JP box sold median $80 (week of 2026-12-18) · 4-week change -7% vs 2026-11-20 · line = last 12 points" data-done="1"><svg class="packSpark" data-static viewBox="0 0 64 18" aria-hidden="true"><path d="M1.5 2.5L7.0 2.5L12.6 5.1L18.1 5.1L23.7 5.1L29.2 5.1L34.8 9.0L40.3 7.7L45.9 12.9L51.4 15.5L57.0 15.5L62.5 15.5" fill="none" stroke="#ff5f6e" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"></path><circle cx="62.5" cy="15.5" r="2" fill="#ff5f6e"></circle></svg><span class="packNow"><i class="packEd">JP</i>$80</span><b class="packChg down">-7.0%</b></span></span></button><button class="packChip" data-key="OP-15"><img class="packBox" width="46" height="62" src="/card-img/box/thumb/OP-15.webp" alt="OP-15 box" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='/card-img/box/OP-15.webp'"><span class="packMeta"><span class="packCode">OP-15</span><span class="packName">Adventure on Kami's Island</span><span class="packEn">카미의 섬의 모험</span><span class="packTrend" data-code="OP-15" title="JP box sold median $92 (week of 2026-12-14) · 4-week change -5.2% vs 2026-11-16 · line = last 12 points" data-done="1"><svg class="packSpark" data-static viewBox="0 0 64 18" aria-hidden="true"><path d="M1.5 2.5L7.0 3.8L12.6 3.8L18.1 7.7L23.7 6.4L29.2 7.7L34.8 9.0L40.3 6.4L45.9 3.8L51.4 6.4L57.0 15.5L62.5 12.9" fill="none" stroke="#ff5f6e" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"></path><circle cx="62.5" cy="12.9" r="2" fill="#ff5f6e"></circle></svg><span class="packNow"><i class="packEd">JP</i>$92</span><b class="packChg down">-5.2%</b></span></span></button><button class="packChip" data-key="OP-16"><img class="packBox" width="46" height="62" src="/card-img/box/thumb/OP-16.webp" alt="OP-16 box" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='/card-img/box/OP-16.webp'"><span class="packMeta"><span class="packCode">OP-16</span><span class="packName">The Time of Battle</span><span class="packEn">결전의 시간</span><span class="packTrend" data-code="OP-16" title="JP box sold median $81 (week of 2026-12-21) · 4-week change -16.5% vs 2026-11-23 · line = last 12 points" data-done="1"><svg class="packSpark" data-static viewBox="0 0 64 18" aria-hidden="true"><path d="M1.5 2.5L7.0 2.5L12.6 3.3L18.1 3.3L23.7 3.3L29.2 3.3L34.8 3.3L40.3 2.5L45.9 3.3L51.4 4.1L57.0 4.1L62.5 15.5" fill="none" stroke="#ff5f6e" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"></path><circle cx="62.5" cy="15.5" r="2" fill="#ff5f6e"></circle></svg><span class="packNow"><i class="packEd">JP</i>$81</span><b class="packChg down">-16.5%</b></span></span></button><button class="packChip" data-key="OP-17"><img class="packBox" width="46" height="62" src="/card-img/box/thumb/OP-17.webp" alt="OP-17 box" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='/card-img/box/OP-17.webp'"><span class="packMeta"><span class="packCode">OP-17</span><span class="packName">The World's Strongest Warriors</span><span class="packEn">세계 최강의 전사들</span><span class="packTrend" data-code="OP-17" title="JP box sold median $79 (week of 2026-12-22) · 4-week change -21% vs 2026-11-24 · line = last 12 points" data-done="1"><svg class="packSpark" data-static viewBox="0 0 64 18" aria-hidden="true"><path d="M1.5 2.5L7.0 2.5L12.6 2.8L18.1 5.0L23.7 5.3L29.2 5.0L34.8 7.0L40.3 9.6L45.9 14.7L51.4 14.9L57.0 15.5L62.5 15.5" fill="none" stroke="#ff5f6e" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"></path><circle cx="62.5" cy="15.5" r="2" fill="#ff5f6e"></circle></svg><span class="packNow"><i class="packEd">JP</i>$79</span><b class="packChg down">-21.0%</b></span></span></button><button class="packChip" data-key="OP-18"><img class="packBox" width="46" height="62" src="/card-img/box/thumb/OP-18.webp" alt="OP-18 box" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='/card-img/box/OP-18.webp'"><span class="packMeta"><span class="packCode">OP-18</span><span class="packName">The Dominance of God</span><span class="packEn">신의 지배</span><span class="packTrend" data-code="OP-18" title="JP box sold median $73 (week of 2026-12-21) · 4-week change -23.2% vs 2026-11-23 · line = last 5 points" data-done="1"><svg class="packSpark" data-static viewBox="0 0 64 18" aria-hidden="true"><path d="M1.5 2.5L16.8 9.6L32.0 11.4L47.3 12.5L62.5 15.5" fill="none" stroke="#ff5f6e" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"></path><circle cx="62.5" cy="15.5" r="2" fill="#ff5f6e"></circle></svg><span class="packNow"><i class="packEd">JP</i>$73</span><b class="packChg down">-23.2%</b></span></span></button><!--/PRERENDER:packList--></div>
+        <div class="packGrid" id="packList"><!--PRERENDER:packList--><button class="packChip active" data-key="OP-01"><img class="packBox" width="46" height="62" src="/card-img/box/thumb/OP-01.webp" alt="OP-01 box" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='/card-img/box/OP-01.webp'"><span class="packMeta"><span class="packCode">OP-01</span><span class="packName">Romance Dawn</span><span class="packEn">로맨스 던</span><span class="packTrend" data-code="OP-01" title="JP box sold median $247 (week of 2026-12-21) · 4-week change +4.2% vs 2026-11-16 · line = last 12 points" data-done="1"><svg class="packSpark" data-static viewBox="0 0 64 18" aria-hidden="true"><line x1="40.5" y1="17" x2="51.6" y2="17" style="stroke:var(--muted,#a09c94)" stroke-width="1" stroke-dasharray="1.5 2" opacity=".7"></line><path d="M1.5 2.5L6.2 3.1L10.9 3.1L15.6 3.9L20.3 4.9L25.0 8.1L29.7 14.5L34.3 14.5L39.0 15.5M53.1 11.9L57.8 6.7L62.5 13.5" fill="none" stroke="#86c294" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"></path><circle cx="62.5" cy="13.5" r="2" fill="#86c294"></circle></svg><span class="packNow"><i class="packEd">JP</i>$247</span><b class="packChg up">+4.2%</b></span></span></button><button class="packChip" data-key="OP-02"><img class="packBox" width="46" height="62" src="/card-img/box/thumb/OP-02.webp" alt="OP-02 box" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='/card-img/box/OP-02.webp'"><span class="packMeta"><span class="packCode">OP-02</span><span class="packName">Paramount War</span><span class="packEn">정상결전</span><span class="packTrend stale" data-code="OP-02" data-done="1"><svg class="packSpark" data-static viewBox="0 0 64 18" aria-hidden="true"><line x1="11.7" y1="17" x2="34.9" y2="17" style="stroke:var(--muted,#a09c94)" stroke-width="1" stroke-dasharray="1.5 2" opacity=".7"></line><path d="M1.5 2.5L10.2 8.2M36.4 11.0L45.1 11.4L53.8 15.1L62.5 15.5" fill="none" stroke="#a09c94" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"></path><circle cx="62.5" cy="15.5" r="2" fill="#a09c94"></circle></svg><small class="packAsOf">11/09</small></span></span></button><button class="packChip" data-key="OP-03"><img class="packBox" width="46" height="62" src="/card-img/box/thumb/OP-03.webp" alt="OP-03 box" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='/card-img/box/OP-03.webp'"><span class="packMeta"><span class="packCode">OP-03</span><span class="packName">Pillars of Strength</span><span class="packEn">강대한 적</span><span class="packTrend stale" data-code="OP-03" data-done="1"><svg class="packSpark" data-static viewBox="0 0 64 18" aria-hidden="true"><line x1="18.3" y1="17" x2="25.4" y2="17" style="stroke:var(--muted,#a09c94)" stroke-width="1" stroke-dasharray="1.5 2" opacity=".7"></line><path d="M1.5 2.5L6.6 3.7L11.7 3.7L16.8 9.8M26.9 15.5L32.0 14.3L37.1 13.5L42.2 13.5L47.3 9.0L52.3 9.0L57.4 9.0L62.5 9.0" fill="none" stroke="#a09c94" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"></path><circle cx="62.5" cy="9.0" r="2" fill="#a09c94"></circle></svg><small class="packAsOf">10/19</small></span></span></button><button class="packChip" data-key="OP-04"><img class="packBox" width="46" height="62" src="/card-img/box/thumb/OP-04.webp" alt="OP-04 box" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='/card-img/box/OP-04.webp'"><span class="packMeta"><span class="packCode">OP-04</span><span class="packName">Kingdoms of Intrigue</span><span class="packEn">모략의 왕국</span><span class="packTrend stale" data-code="OP-04" data-done="1"><svg class="packSpark" data-static viewBox="0 0 64 18" aria-hidden="true"><path d="M1.5 9.6L7.0 2.5L12.6 13.0L18.1 3.1L23.7 3.6L29.2 9.0L34.8 9.3L40.3 15.5L45.9 14.9L51.4 14.9L57.0 9.3L62.5 12.1" fill="none" stroke="#a09c94" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"></path><circle cx="62.5" cy="12.1" r="2" fill="#a09c94"></circle></svg><small class="packAsOf">09/28</small></span></span></button><button class="packChip" data-key="OP-05"><img class="packBox" width="46" height="62" src="/card-img/box/thumb/OP-05.webp" alt="OP-05 box" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='/card-img/box/OP-05.webp'"><span class="packMeta"><span class="packCode">OP-05</span><span class="packName">Awakening of the New Era</span><span class="packEn">신시대의 주역</span><span class="packTrend" data-code="OP-05" title="JP box sold median $129 (week of 2026-12-19) · 4-week change -26.3% vs 2026-11-21 · line = last 12 points" data-done="1"><svg class="packSpark" data-static viewBox="0 0 64 18" aria-hidden="true"><path d="M1.5 8.5L7.0 8.5L12.6 8.1L18.1 2.9L23.7 2.6L29.2 2.6L34.8 2.5L40.3 8.1L45.9 11.7L51.4 13.6L57.0 15.5L62.5 14.8" fill="none" stroke="#e38a84" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"></path><circle cx="62.5" cy="14.8" r="2" fill="#e38a84"></circle></svg><span class="packNow"><i class="packEd">JP</i>$129</span><b class="packChg down">-26.3%</b></span></span></button><button class="packChip" data-key="OP-06"><img class="packBox" width="46" height="62" src="/card-img/box/thumb/OP-06.webp" alt="OP-06 box" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='/card-img/box/OP-06.webp'"><span class="packMeta"><span class="packCode">OP-06</span><span class="packName">Wings of the Captain</span><span class="packEn">쌍벽의 패자</span><span class="packTrend stale" data-code="OP-06" data-done="1"><svg class="packSpark" data-static viewBox="0 0 64 18" aria-hidden="true"><path d="M1.5 15.5L7.0 15.5L12.6 15.5L18.1 15.5L23.7 12.6L29.2 12.6L34.8 12.6L40.3 2.5L45.9 7.3L51.4 7.3L57.0 12.6L62.5 12.6" fill="none" stroke="#a09c94" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"></path><circle cx="62.5" cy="12.6" r="2" fill="#a09c94"></circle></svg><small class="packAsOf">09/21</small></span></span></button><button class="packChip" data-key="OP-07"><img class="packBox" width="46" height="62" src="/card-img/box/thumb/OP-07.webp" alt="OP-07 box" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='/card-img/box/OP-07.webp'"><span class="packMeta"><span class="packCode">OP-07</span><span class="packName">500 Years in the Future</span><span class="packEn">500년 후의 미래</span><span class="packTrend" data-code="OP-07" title="JP box sold median $80 (week of 2026-12-14) · 4-week change 0% vs 2026-11-16 · line = last 12 points" data-done="1"><svg class="packSpark" data-static viewBox="0 0 64 18" aria-hidden="true"><line x1="3.0" y1="17" x2="10.2" y2="17" style="stroke:var(--muted,#a09c94)" stroke-width="1" stroke-dasharray="1.5 2" opacity=".7"></line><path d="M1.5 8.0M11.7 10.0L16.8 8.0L21.8 8.0L26.9 8.0L32.0 8.0L37.1 8.0L42.2 8.0L47.3 8.0L52.3 8.0L57.4 8.0L62.5 8.0" fill="none" stroke="#a09c94" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"></path><circle cx="62.5" cy="8.0" r="2" fill="#a09c94"></circle></svg><span class="packNow"><i class="packEd">JP</i>$80</span><b class="packChg flat">0.0%</b></span></span></button><button class="packChip" data-key="OP-08"><img class="packBox" width="46" height="62" src="/card-img/box/thumb/OP-08.webp" alt="OP-08 box" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='/card-img/box/OP-08.webp'"><span class="packMeta"><span class="packCode">OP-08</span><span class="packName">Two Legends</span><span class="packEn">두 개의 전설</span><span class="packTrend stale" data-code="OP-08" data-done="1"><svg class="packSpark" data-static viewBox="0 0 64 18" aria-hidden="true"><path d="M1.5 2.5L7.0 4.4L12.6 2.5L18.1 6.2L23.7 13.6L29.2 13.6L34.8 13.6L40.3 13.6L45.9 13.6L51.4 15.5L57.0 15.5L62.5 15.5" fill="none" stroke="#a09c94" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"></path><circle cx="62.5" cy="15.5" r="2" fill="#a09c94"></circle></svg><small class="packAsOf">11/06</small></span></span></button><button class="packChip" data-key="OP-09"><img class="packBox" width="46" height="62" src="/card-img/box/thumb/OP-09.webp" alt="OP-09 box" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='/card-img/box/OP-09.webp'"><span class="packMeta"><span class="packCode">OP-09</span><span class="packName">Emperors in the New World</span><span class="packEn">새로운 황제</span><span class="packTrend" data-code="OP-09" title="JP box sold median $90 (week of 2026-12-18) · 4-week change -17.4% vs 2026-11-20 · line = last 12 points" data-done="1"><svg class="packSpark" data-static viewBox="0 0 64 18" aria-hidden="true"><line x1="3.0" y1="17" x2="10.2" y2="17" style="stroke:var(--muted,#a09c94)" stroke-width="1" stroke-dasharray="1.5 2" opacity=".7"></line><path d="M1.5 2.5M11.7 2.8L16.8 6.3L21.8 6.3L26.9 10.8L32.0 10.8L37.1 10.8L42.2 10.8L47.3 13.0L52.3 15.5L57.4 15.5L62.5 15.5" fill="none" stroke="#e38a84" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"></path><circle cx="62.5" cy="15.5" r="2" fill="#e38a84"></circle></svg><span class="packNow"><i class="packEd">JP</i>$90</span><b class="packChg down">-17.4%</b></span></span></button><button class="packChip" data-key="OP-10"><img class="packBox" width="46" height="62" src="/card-img/box/thumb/OP-10.webp" alt="OP-10 box" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='/card-img/box/OP-10.webp'"><span class="packMeta"><span class="packCode">OP-10</span><span class="packName">Royal Blood</span><span class="packEn">왕족의 혈통</span><span class="packTrend" data-code="OP-10" title="JP box sold median $100 (week of 2026-12-01) · 4-week change +6.4% vs 2026-11-03 · line = last 12 points" data-done="1"><svg class="packSpark" data-static viewBox="0 0 64 18" aria-hidden="true"><line x1="45.2" y1="17" x2="51.6" y2="17" style="stroke:var(--muted,#a09c94)" stroke-width="1" stroke-dasharray="1.5 2" opacity=".7"></line><line x1="54.6" y1="17" x2="61.0" y2="17" style="stroke:var(--muted,#a09c94)" stroke-width="1" stroke-dasharray="1.5 2" opacity=".7"></line><path d="M1.5 13.8L6.2 15.5L10.9 13.8L15.6 12.9L20.3 13.8L25.0 15.5L29.7 12.9L34.3 12.0L39.0 12.0L43.7 7.7M53.1 2.5M62.5 2.5" fill="none" stroke="#86c294" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"></path><circle cx="62.5" cy="2.5" r="2" fill="#86c294"></circle></svg><span class="packNow"><i class="packEd">JP</i>$100</span><b class="packChg up">+6.4%</b></span></span></button><button class="packChip" data-key="OP-11"><img class="packBox" width="46" height="62" src="/card-img/box/thumb/OP-11.webp" alt="OP-11 box" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='/card-img/box/OP-11.webp'"><span class="packMeta"><span class="packCode">OP-11</span><span class="packName">A Fist of Divine Speed</span><span class="packEn">신속의 권</span><span class="packTrend" data-code="OP-11" title="JP box sold median $120 (week of 2026-12-06) · 4-week change 0% vs 2026-11-08 · line = last 12 points" data-done="1"><svg class="packSpark" data-static viewBox="0 0 64 18" aria-hidden="true"><path d="M1.5 2.5L7.0 15.5L12.6 15.5L18.1 15.5L23.7 10.5L29.2 15.5L34.8 15.5L40.3 15.5L45.9 15.5L51.4 15.5L57.0 15.5L62.5 15.5" fill="none" stroke="#a09c94" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"></path><circle cx="62.5" cy="15.5" r="2" fill="#a09c94"></circle></svg><span class="packNow"><i class="packEd">JP</i>$120</span><b class="packChg flat">0.0%</b></span></span></button><button class="packChip" data-key="OP-12"><img class="packBox" width="46" height="62" src="/card-img/box/thumb/OP-12.webp" alt="OP-12 box" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='/card-img/box/OP-12.webp'"><span class="packMeta"><span class="packCode">OP-12</span><span class="packName">Legacy of the Master</span><span class="packEn">거장의 유산</span><span class="packTrend stale" data-code="OP-12" data-done="1"><svg class="packSpark" data-static viewBox="0 0 64 18" aria-hidden="true"><path d="M1.5 11.2L7.0 11.2L12.6 11.2L18.1 15.5L23.7 11.2L29.2 6.8L34.8 6.8L40.3 2.5L45.9 2.5L51.4 6.8L57.0 6.8L62.5 2.5" fill="none" stroke="#a09c94" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"></path><circle cx="62.5" cy="2.5" r="2" fill="#a09c94"></circle></svg><small class="packAsOf">11/09</small></span></span></button><button class="packChip" data-key="OP-13"><img class="packBox" width="46" height="62" src="/card-img/box/thumb/OP-13.webp" alt="OP-13 box" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='/card-img/box/OP-13.webp'"><span class="packMeta"><span class="packCode">OP-13</span><span class="packName">Carrying on His Will</span><span class="packEn">계승되는 의지</span><span class="packTrend" data-code="OP-13" title="JP box sold median $100 (week of 2026-12-19) · 4-week change -20.6% vs 2026-11-21 · line = last 12 points" data-done="1"><svg class="packSpark" data-static viewBox="0 0 64 18" aria-hidden="true"><path d="M1.5 2.5L7.0 2.5L12.6 2.5L18.1 2.5L23.7 3.8L29.2 3.8L34.8 3.8L40.3 3.8L45.9 3.8L51.4 15.5L57.0 15.5L62.5 15.5" fill="none" stroke="#e38a84" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"></path><circle cx="62.5" cy="15.5" r="2" fill="#e38a84"></circle></svg><span class="packNow"><i class="packEd">JP</i>$100</span><b class="packChg down">-20.6%</b></span></span></button><button class="packChip" data-key="OP-14"><img class="packBox" width="46" height="62" src="/card-img/box/thumb/OP-14.webp" alt="OP-14 box" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='/card-img/box/OP-14.webp'"><span class="packMeta"><span class="packCode">OP-14</span><span class="packName">The Azure Sea's Seven</span><span class="packEn">푸른 바다의 칠인</span><span class="packTrend" data-code="OP-14" title="JP box sold median $80 (week of 2026-12-18) · 4-week change -7% vs 2026-11-20 · line = last 12 points" data-done="1"><svg class="packSpark" data-static viewBox="0 0 64 18" aria-hidden="true"><path d="M1.5 2.5L7.0 2.5L12.6 5.1L18.1 5.1L23.7 5.1L29.2 5.1L34.8 9.0L40.3 7.7L45.9 12.9L51.4 15.5L57.0 15.5L62.5 15.5" fill="none" stroke="#e38a84" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"></path><circle cx="62.5" cy="15.5" r="2" fill="#e38a84"></circle></svg><span class="packNow"><i class="packEd">JP</i>$80</span><b class="packChg down">-7.0%</b></span></span></button><button class="packChip" data-key="OP-15"><img class="packBox" width="46" height="62" src="/card-img/box/thumb/OP-15.webp" alt="OP-15 box" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='/card-img/box/OP-15.webp'"><span class="packMeta"><span class="packCode">OP-15</span><span class="packName">Adventure on Kami's Island</span><span class="packEn">카미의 섬의 모험</span><span class="packTrend" data-code="OP-15" title="JP box sold median $92 (week of 2026-12-14) · 4-week change -5.2% vs 2026-11-16 · line = last 12 points" data-done="1"><svg class="packSpark" data-static viewBox="0 0 64 18" aria-hidden="true"><path d="M1.5 2.5L7.0 3.8L12.6 3.8L18.1 7.7L23.7 6.4L29.2 7.7L34.8 9.0L40.3 6.4L45.9 3.8L51.4 6.4L57.0 15.5L62.5 12.9" fill="none" stroke="#e38a84" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"></path><circle cx="62.5" cy="12.9" r="2" fill="#e38a84"></circle></svg><span class="packNow"><i class="packEd">JP</i>$92</span><b class="packChg down">-5.2%</b></span></span></button><button class="packChip" data-key="OP-16"><img class="packBox" width="46" height="62" src="/card-img/box/thumb/OP-16.webp" alt="OP-16 box" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='/card-img/box/OP-16.webp'"><span class="packMeta"><span class="packCode">OP-16</span><span class="packName">The Time of Battle</span><span class="packEn">결전의 시간</span><span class="packTrend" data-code="OP-16" title="JP box sold median $81 (week of 2026-12-21) · 4-week change -16.5% vs 2026-11-23 · line = last 12 points" data-done="1"><svg class="packSpark" data-static viewBox="0 0 64 18" aria-hidden="true"><path d="M1.5 2.5L7.0 2.5L12.6 3.3L18.1 3.3L23.7 3.3L29.2 3.3L34.8 3.3L40.3 2.5L45.9 3.3L51.4 4.1L57.0 4.1L62.5 15.5" fill="none" stroke="#e38a84" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"></path><circle cx="62.5" cy="15.5" r="2" fill="#e38a84"></circle></svg><span class="packNow"><i class="packEd">JP</i>$81</span><b class="packChg down">-16.5%</b></span></span></button><button class="packChip" data-key="OP-17"><img class="packBox" width="46" height="62" src="/card-img/box/thumb/OP-17.webp" alt="OP-17 box" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='/card-img/box/OP-17.webp'"><span class="packMeta"><span class="packCode">OP-17</span><span class="packName">The World's Strongest Warriors</span><span class="packEn">세계 최강의 전사들</span><span class="packTrend" data-code="OP-17" title="JP box sold median $79 (week of 2026-12-22) · 4-week change -21% vs 2026-11-24 · line = last 12 points" data-done="1"><svg class="packSpark" data-static viewBox="0 0 64 18" aria-hidden="true"><path d="M1.5 2.5L7.0 2.5L12.6 2.8L18.1 5.0L23.7 5.3L29.2 5.0L34.8 7.0L40.3 9.6L45.9 14.7L51.4 14.9L57.0 15.5L62.5 15.5" fill="none" stroke="#e38a84" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"></path><circle cx="62.5" cy="15.5" r="2" fill="#e38a84"></circle></svg><span class="packNow"><i class="packEd">JP</i>$79</span><b class="packChg down">-21.0%</b></span></span></button><button class="packChip" data-key="OP-18"><img class="packBox" width="46" height="62" src="/card-img/box/thumb/OP-18.webp" alt="OP-18 box" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='/card-img/box/OP-18.webp'"><span class="packMeta"><span class="packCode">OP-18</span><span class="packName">The Dominance of God</span><span class="packEn">신의 지배</span><span class="packTrend" data-code="OP-18" title="JP box sold median $73 (week of 2026-12-21) · 4-week change -23.2% vs 2026-11-23 · line = last 5 points" data-done="1"><svg class="packSpark" data-static viewBox="0 0 64 18" aria-hidden="true"><path d="M1.5 2.5L16.8 9.6L32.0 11.4L47.3 12.5L62.5 15.5" fill="none" stroke="#e38a84" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"></path><circle cx="62.5" cy="15.5" r="2" fill="#e38a84"></circle></svg><span class="packNow"><i class="packEd">JP</i>$73</span><b class="packChg down">-23.2%</b></span></span></button><!--/PRERENDER:packList--></div>
         <div id="detail"><p class="detailLoading">Loading set details…</p></div>
         <!-- HOME_SUMMARY:START -->
         <section class="homeSummary" aria-label="Current Japanese booster box prices">
@@ -1229,6 +1228,6 @@
       </nav>
     </footer>
 
-    <script data-home-js>(function(){function go(){["packs.js?v=20261222ui"].forEach(function(src){var e=document.createElement("script");e.src=src;e.async=false;document.body.appendChild(e);});}if(document.readyState==="complete")setTimeout(go,0);else window.addEventListener("load",function(){setTimeout(go,0);});})();</script>
+    <script data-home-js>(function(){function go(){["packs.js?v=20261222c"].forEach(function(src){var e=document.createElement("script");e.src=src;e.async=false;document.body.appendChild(e);});}if(document.readyState==="complete")setTimeout(go,0);else window.addEventListener("load",function(){setTimeout(go,0);});})();</script>
   </body>
 </html>

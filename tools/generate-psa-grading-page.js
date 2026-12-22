@@ -110,7 +110,7 @@ const html = `<!doctype html>
     <link rel="alternate" hreflang="ko" href="https://opboxindex.com/ko/grading.html" />
     <link rel="alternate" hreflang="x-default" href="https://opboxindex.com/psa-grading.html" />
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
-    <meta name="theme-color" content="#0a0c10" />
+    <meta name="theme-color" content="#201f1e" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
     <title>${TITLE}</title>
@@ -132,7 +132,7 @@ const html = `<!doctype html>
       .pgWrap h1 { margin: 6px 0; font-size: clamp(23px,4vw,32px); line-height: 1.2; }
       .pgWrap .lead { color: var(--muted); font-size: 15px; line-height: 1.6; margin: 6px 0 0; }
       .pgWrap h2 { font-size: 19px; margin: 0 0 2px; }
-      .psa { --g: var(--blue); } .cgc { --g: var(--gold); } .tag { --g: #a98bff; }
+      .psa { --g: var(--blue); } .cgc { --g: var(--gold); } .tag { --g: #b9a2d8; }
       .statRow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 18px 0 6px; }
       .stat { border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; background: rgba(255,255,255,.02); }
       .stat .k { display: block; font-size: 12.5px; font-weight: 600; color: var(--g); }

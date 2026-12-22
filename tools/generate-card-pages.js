@@ -416,20 +416,20 @@ for (const { code, set: s, card: c } of cands) {
     ${prodLd ? `<script type="application/ld+json">${prodLd}</script>` : ""}
     <link rel="stylesheet" href="../styles.css?v=${CSS_VER}" />
     <script defer src="../lang-toggle.js?v=${CSS_VER}"></script>
-    <meta name="theme-color" content="#0a0c10" />
+    <meta name="theme-color" content="#201f1e" />
     <style>
       .cardHero { display: flex; gap: 22px; flex-wrap: wrap; align-items: flex-start; margin: 14px 0 6px; }
       .cardHero img { width: 200px; height: auto; border-radius: 12px; border: 1px solid rgba(255,255,255,.1); }
       .priceCards { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin: 12px 0; max-width: 560px; }
-      .pc { border: 1px solid rgba(255,255,255,.1); border-radius: 12px; padding: 12px 14px; background: rgba(20,23,28,.6); }
+      .pc { border: 1px solid rgba(255,255,255,.1); border-radius: 12px; padding: 12px 14px; background: rgba(40,39,38,.6); }
       .pc span { display: block; color: var(--muted); font-size: 12px; margin-bottom: 3px; }
-      .pc b { font-size: 21px; color: #eef2ff; font-variant-numeric: tabular-nums; }
+      .pc b { font-size: 21px; color: #e6e5e3; font-variant-numeric: tabular-nums; }
       .pc small { display: block; color: var(--muted); font-size: 11.5px; margin-top: 3px; }
       .pc.hl b { color: var(--accent); }
-      .pc.stale b, .dataTable td.carried, .dataTable td.stale { color: var(--stale-ink, #9aa2b1); }   /* 낡은 값·이월 칸 — 세트 표 psaStale 과 같은 흐림(2026-11-05) */
+      .pc.stale b, .dataTable td.carried, .dataTable td.stale { color: var(--stale-ink, #aba7a0); }   /* 낡은 값·이월 칸 — 세트 표 psaStale 과 같은 흐림(2026-11-05) */
       .dataTable td.carried small { display: block; color: var(--muted); font-size: 11.5px; }
       .dataTable { width: 100%; max-width: 560px; border-collapse: collapse; margin: 10px 0 6px; font-size: 14px; }
-      .dataTable th { text-align: right; padding: 6px 8px; border-bottom: 1px solid #2a3140; color: #9aa4b6; font-weight: 600; }
+      .dataTable th { text-align: right; padding: 6px 8px; border-bottom: 1px solid #3e3c3a; color: #adaaa3; font-weight: 600; }
       .dataTable th:first-child, .dataTable td:first-child { text-align: left; }
       .dataTable td { padding: 6px 8px; border-bottom: 1px solid rgba(255,255,255,.06); }
       .dataTable td.num { text-align: right; font-variant-numeric: tabular-nums; }
@@ -438,7 +438,7 @@ for (const { code, set: s, card: c } of cands) {
       .ctaRow a.primary { background: rgba(var(--accent-rgb), .14); border-color: rgba(var(--accent-rgb), .5); color: var(--accent); }
 ${BUY_CTA_CSS}
       .srcNoteA { color: var(--muted); font-size: 12.5px; margin: 4px 0 16px; }
-      .factList { max-width: 680px; color: #9aa4b6; line-height: 1.7; }
+      .factList { max-width: 680px; color: #adaaa3; line-height: 1.7; }
     </style>
   </head>
   <body>
@@ -653,22 +653,22 @@ const hub = `<!doctype html>
     <script type="application/ld+json">${hubLd}</script>
     <link rel="stylesheet" href="../styles.css?v=${CSS_VER}" />
     <script defer src="../lang-toggle.js?v=${CSS_VER}"></script>
-    <meta name="theme-color" content="#0a0c10" />
+    <meta name="theme-color" content="#201f1e" />
     <style>
       .cardGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; margin-top: 18px; }
       /* 2026-11-02: 폰에서 2열이라 카드 119장 격자만 19,838px(페이지 29,116px)였다 — 3열로 줄인다 */
       @media (max-width: 560px) { .cardGrid { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 8px; } .cardGrid a { padding: 6px; } .cardGrid b { font-size: 12px; } }
-      .cardGrid a { display: block; border: 1px solid rgba(255,255,255,.1); border-radius: 12px; padding: 10px; background: rgba(20,23,28,.6); text-align: center; }
+      .cardGrid a { display: block; border: 1px solid rgba(255,255,255,.1); border-radius: 12px; padding: 10px; background: rgba(40,39,38,.6); text-align: center; }
       .cardGrid a:hover { border-color: var(--accent); }
       .cardGrid img { display: block; width: 100%; height: auto; border-radius: 8px; }
-      .cardGrid b { display: block; font-size: 13px; margin-top: 7px; color: #eef2ff; line-height: 1.3; }
+      .cardGrid b { display: block; font-size: 13px; margin-top: 7px; color: #e6e5e3; line-height: 1.3; }
       .cardGrid small { color: var(--muted); font-size: 11.5px; }
       .cardGrid .pr { display: block; color: var(--accent); font-variant-numeric: tabular-nums; font-weight: 800; margin-top: 3px; }
       .clList { list-style: none; padding: 0; margin: 8px 0 18px; max-width: 760px; columns: 2; column-gap: 24px; font-size: 14px; line-height: 1.9; color: var(--muted); }
       .clList li { break-inside: avoid; }
       @media (max-width: 560px) { .clList { columns: 1; } }
 ${KF_CSS}
-      .kfTable b.stale, .dataTable tr.stale td { color: var(--stale-ink, #9aa2b1); } .dataTable tr.stale td:last-child { color: #f5c842; }   /* 35일 넘은 PSA 10 표본 — 랭킹 표와 같은 흐림·노란 날짜(2026-11-05) */
+      .kfTable b.stale, .dataTable tr.stale td { color: var(--stale-ink, #aba7a0); } .dataTable tr.stale td:last-child { color: #d9a441; }   /* 35일 넘은 PSA 10 표본 — 랭킹 표와 같은 흐림·노란 날짜(2026-11-05) */
     </style>
   </head>
   <body>

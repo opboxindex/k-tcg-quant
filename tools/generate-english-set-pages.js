@@ -325,21 +325,21 @@ ${KF_CSS}
       .affTop { display: block; margin: 12px 0 0; padding: 0 0 0 10px; border-left: 2px solid var(--line); color: var(--muted); font-size: 14px; line-height: 1.55; max-width: 760px; }
       .affTop b { color: inherit; font-weight: 600; }
       .pageUpdated { margin: 6px 0 0; color: var(--muted); font-size: 12.5px; }
-      .statGloss { margin: 8px 0 0; max-width: 760px; font-size: 12.5px; color: var(--muted, #9aa4b6); }
-      .statGloss > summary { cursor: pointer; color: var(--muted, #9aa4b6); }
+      .statGloss { margin: 8px 0 0; max-width: 760px; font-size: 12.5px; color: var(--muted, #adaaa3); }
+      .statGloss > summary { cursor: pointer; color: var(--muted, #adaaa3); }
       .statGloss dl { margin: 8px 0 0; display: grid; gap: 6px 14px; grid-template-columns: max-content 1fr; }
-      .statGloss dt { font-weight: 700; color: var(--fg, #e8edf6); }
+      .statGloss dt { font-weight: 700; color: var(--fg, #e3e2e0); }
       .statGloss dd { margin: 0; line-height: 1.5; }
-      .keyFactsBox > summary { cursor: pointer; color: var(--muted, #9aa4b6); font-size: 13px; }
+      .keyFactsBox > summary { cursor: pointer; color: var(--muted, #adaaa3); font-size: 13px; }
       @media (max-width: 640px) { .statGloss dl { grid-template-columns: 1fr; } .statGloss dd { margin-bottom: 4px; } }
       .statGrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(148px, 1fr)); gap: 10px; margin: 16px 0 6px; max-width: 760px; }
       .statCard { padding: 12px 14px; border: 1px solid rgba(255,255,255,.10); border-radius: 12px; background: rgba(255,255,255,.02); }
-      .statLabel { font-size: 12.5px; color: var(--muted, #9aa4b6); font-weight: 600; }
+      .statLabel { font-size: 12.5px; color: var(--muted, #adaaa3); font-weight: 600; }
       .statValue { margin-top: 5px; font-size: 28px; font-weight: 700; line-height: 1.12; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
-      .statBase { margin-top: 5px; font-size: 12px; color: var(--muted, #9aa4b6); line-height: 1.45; }
-      .statUp { color: #00e5a0; font-weight: 700; }
-      .statDown { color: #ff5f6e; font-weight: 700; }
-      .statFlat { color: #8090b0; font-weight: 700; }
+      .statBase { margin-top: 5px; font-size: 12px; color: var(--muted, #adaaa3); line-height: 1.45; }
+      .statUp { color: #86c294; font-weight: 700; }
+      .statDown { color: #e38a84; font-weight: 700; }
+      .statFlat { color: #9e9a92; font-weight: 700; }
       .keyFacts { margin: 14px 0 4px; padding: 12px 16px 12px 32px; border: 1px solid rgba(var(--accent-rgb), .28); background: rgba(var(--accent-rgb), .05); border-radius: 12px; max-width: 680px; font-size: 14px; line-height: 1.65; }
       .keyFacts li { margin: 3px 0; }
       .keyFacts strong { color: var(--accent); }

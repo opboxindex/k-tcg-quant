@@ -107,10 +107,10 @@
     };
   }
 
-  const JP_COLOR = "#3bc8df";   // --accent
-  const EN_COLOR = "#5a9bf6";
+  const JP_COLOR = "#d6ae66";   // --accent
+  const EN_COLOR = "#8fb3d9";
   // 초판(Blue Bottom)은 재판과 다른 상품이라 선 색도 나눈다. 파랑끼리 두면 구분이 안 된다.
-  const BLUE_COLOR = "#c9a227";
+  const BLUE_COLOR = "#b9a2d8";
 
   const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   const money = (v) => "$" + Math.round(v).toLocaleString("en-US");
@@ -374,8 +374,8 @@
     const hid = gid + "hatch";
     const hatchDefs =
       '<pattern id="' + hid + '" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">' +
-      '<rect width="7" height="7" fill="rgba(245,200,66,.07)"/>' +
-      '<line x1="0" y1="0" x2="0" y2="7" stroke="rgba(245,200,66,.30)" stroke-width="1.6"/></pattern>';
+      '<rect width="7" height="7" fill="rgba(217,164,65,.07)"/>' +
+      '<line x1="0" y1="0" x2="0" y2="7" stroke="rgba(217,164,65,.30)" stroke-width="1.6"/></pattern>';
     // 점이 빠진 구간(창 안 판매가 기준 미만) — 같은 빗금에 '<6' 라벨. 값을 만들지 않는다.
     const gapN = o.gapN || MIN_N + 1;
     const gapWord = lang === "ko" ? gapN + "건 미만" : "<" + gapN + " sales";
@@ -449,7 +449,7 @@
     const dots = pts.map((p, i) =>
       '<circle class="opbcDot" cx="' + XY[i].x.toFixed(1) + '" cy="' + XY[i].y.toFixed(1) +
       '" r="' + (i === pts.length - 1 ? 4.5 : solo.has(i) ? 3.5 : 3) + '"' +
-      (i === pts.length - 1 && lastPart ? ' fill="#0a0f14" stroke="' + color + '" stroke-width="2"' : ' fill="' + color + '"') +
+      (i === pts.length - 1 && lastPart ? ' fill="#212120" stroke="' + color + '" stroke-width="2"' : ' fill="' + color + '"') +
       (i === pts.length - 1 || solo.has(i) ? "" : ' opacity="0"') + "/>").join("");
 
     // 툴팁 값은 data-* 속성에만 싣고 hover/스크럽 JS 가 읽는다(2026-10-19).
@@ -469,16 +469,16 @@
       '" stroke="' + color + '" stroke-dasharray="2 4" opacity=".45"/>' +
       '<g class="opbcFlag"' + (headStale ? ' opacity=".55"' : "") + '><rect x="' + (W - PR + 3) + '" y="' + (flagY - 11).toFixed(1) + '" width="' + (PR - 8) + '" height="22" rx="5" fill="' + color + '"/>' +
       '<text class="opbcFlagTx" x="' + (W - PR + 3 + (PR - 8) / 2) + '" y="' + (flagY + 4).toFixed(1) +
-      '" text-anchor="middle" fill="#0a0f14">' + flagTx + "</text></g>";
+      '" text-anchor="middle" fill="#212120">' + flagTx + "</text></g>";
     const hiWord = lang === "ko" ? "고점 " : "High ";
     const loWord = lang === "ko" ? "저점 " : "Low ";
     const clampX = (x) => Math.max(PL + 72, Math.min(W - PR - 72, x));   // 폰(22px 라벨)에서도 안 잘리게 72(2026-09-24)
     const hiI = meds.indexOf(mHi), loI = meds.indexOf(mLo);
     const hlLabels =
       (hiI === pts.length - 1 ? "" : '<text class="opbcAx" x="' + clampX(XY[hiI].x).toFixed(1) + '" y="' + (py(mHi) - 9).toFixed(1) +
-        '" text-anchor="middle" fill="#b6c0d4">' + hiWord + money(mHi) + "</text>") +
+        '" text-anchor="middle" fill="#c8c6c2">' + hiWord + money(mHi) + "</text>") +
       (loI === pts.length - 1 || loI === hiI ? "" : '<text class="opbcAx" x="' + clampX(XY[loI].x).toFixed(1) + '" y="' + (py(mLo) + 17).toFixed(1) +
-        '" text-anchor="middle" fill="#b6c0d4">' + loWord + money(mLo) + "</text>");
+        '" text-anchor="middle" fill="#c8c6c2">' + loWord + money(mLo) + "</text>");
 
     // 사건 표시(발매일). 창 안에 들어오는 것만 — 세로 점선 + 위쪽 라벨. 값을 바꾸지 않는 설명 레이어다(2026-09-24).
     const evLayer = (events || []).filter((e) => e && e.d && Date.parse(e.d) >= t0 && Date.parse(e.d) <= t1).map((e) => {
@@ -512,9 +512,9 @@
       '" r="11" class="opbcPulse" fill="' + color + '" opacity=".18"/>' +
       hits +
       '<line class="opbcCross" y1="' + T + '" y2="' + (H - B) + '" stroke="' + color + '" stroke-dasharray="3 3" opacity="0"/>' +
-      '<g class="opbcDateTag" opacity="0" pointer-events="none"><rect width="46" height="18" rx="4" fill="#242936"/>' +
-      '<text class="opbcAx" x="23" y="13" text-anchor="middle" fill="#cfd6e4"></text></g>' +
-      '<circle class="opbcHl" r="6" fill="' + color + '" stroke="#11141c" stroke-width="3" opacity="0"/>' +
+      '<g class="opbcDateTag" opacity="0" pointer-events="none"><rect width="46" height="18" rx="4" fill="#383734"/>' +
+      '<text class="opbcAx" x="23" y="13" text-anchor="middle" fill="#dbdad7"></text></g>' +
+      '<circle class="opbcHl" r="6" fill="' + color + '" stroke="#272625" stroke-width="3" opacity="0"/>' +
       '<g class="opbcTip" opacity="0" pointer-events="none">' +
       '<rect class="opbcTipBg" rx="7" width="186" height="62"/>' +
       '<text class="opbcTipD" x="10" y="17"></text><text class="opbcTipV" x="10" y="36"></text>' +
@@ -563,8 +563,8 @@
     const hid = "opbcSupHatch";
     const holeLayer = holes.length
       ? '<defs><pattern id="' + hid + '" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">' +
-        '<rect width="7" height="7" fill="rgba(245,200,66,.07)"/>' +
-        '<line x1="0" y1="0" x2="0" y2="7" stroke="rgba(245,200,66,.30)" stroke-width="1.6"/></pattern></defs>' +
+        '<rect width="7" height="7" fill="rgba(217,164,65,.07)"/>' +
+        '<line x1="0" y1="0" x2="0" y2="7" stroke="rgba(217,164,65,.30)" stroke-width="1.6"/></pattern></defs>' +
         holes.map(([x0, x1]) => '<rect class="opbcStale opbcGap" x="' + x0.toFixed(1) + '" y="' + SUP_T + '" width="' + Math.max(0, x1 - x0).toFixed(1) +
           '" height="' + (SUP_H - SUP_T - SUP_B) + '" fill="url(#' + hid + ')"/>').join("")
       : "";
@@ -630,9 +630,9 @@
       '<span class="opbcSpan">' + md(firstP.d) + " – " + md(lastP.d) + "</span></figcaption>" +
       '<svg viewBox="0 0 ' + W + " " + SUP_H + '" role="img" aria-label="' + esc(title) + '">' +
       holeLayer + grid + drawLine("jp", JP_COLOR) + drawLine("en", EN_COLOR) + anchors + hits +
-      '<line class="opbcCross" y1="' + SUP_T + '" y2="' + (SUP_H - SUP_B) + '" stroke="#8d95a7" stroke-dasharray="3 3" opacity="0"/>' +
-      '<circle class="opbcHl opbcHlJp" r="5" fill="' + JP_COLOR + '" stroke="#11141c" stroke-width="3" opacity="0"/>' +
-      '<circle class="opbcHl opbcHlEn" r="5" fill="' + EN_COLOR + '" stroke="#11141c" stroke-width="3" opacity="0"/>' +
+      '<line class="opbcCross" y1="' + SUP_T + '" y2="' + (SUP_H - SUP_B) + '" stroke="#a09c94" stroke-dasharray="3 3" opacity="0"/>' +
+      '<circle class="opbcHl opbcHlJp" r="5" fill="' + JP_COLOR + '" stroke="#272625" stroke-width="3" opacity="0"/>' +
+      '<circle class="opbcHl opbcHlEn" r="5" fill="' + EN_COLOR + '" stroke="#272625" stroke-width="3" opacity="0"/>' +
       '<g class="opbcTip" opacity="0" pointer-events="none">' +
       '<rect class="opbcTipBg" rx="7" width="150" height="58"/>' +
       '<text class="opbcTipD" x="10" y="17"></text>' +
@@ -855,21 +855,21 @@
   const CSS = [
     ".opbcWrap{margin:16px 0 4px}",
     ".opbcTop{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;max-width:760px;margin:0 0 10px}",
-    ".opbcTitle{font-size:12px;font-weight:700;color:var(--muted,#8d95a7);letter-spacing:.02em}",
-    ".opbcCompare{display:flex;align-items:baseline;gap:18px;flex-wrap:wrap;max-width:760px;margin:0 0 12px;padding:12px 16px;border:1px solid var(--line,#242936);border-radius:12px;background:var(--paper,#11141c)}",
-    ".opbcCmp{display:inline-flex;align-items:baseline;gap:7px;font-size:14px;color:var(--muted,#8d95a7)}",
+    ".opbcTitle{font-size:12px;font-weight:700;color:var(--muted,#a09c94);letter-spacing:.02em}",
+    ".opbcCompare{display:flex;align-items:baseline;gap:18px;flex-wrap:wrap;max-width:760px;margin:0 0 12px;padding:12px 16px;border:1px solid var(--line,#383734);border-radius:12px;background:var(--paper,#272625)}",
+    ".opbcCmp{display:inline-flex;align-items:baseline;gap:7px;font-size:14px;color:var(--muted,#a09c94)}",
     ".opbcCmp i{width:9px;height:9px;border-radius:2px;display:inline-block;align-self:center}",
-    ".opbcCmp b{font-size:20px;font-weight:800;letter-spacing:-.02em;color:var(--ink,#eef2ff);font-variant-numeric:tabular-nums}",
-    ".opbcCmpX{margin-left:auto;font-size:14px;font-weight:800;color:var(--ink,#eef2ff);font-variant-numeric:tabular-nums}",
-    ".opbcCmpAlt{flex-basis:100%;padding-top:9px;border-top:1px solid var(--line,#242936);font-size:12px}",
+    ".opbcCmp b{font-size:20px;font-weight:800;letter-spacing:-.02em;color:var(--ink,#e6e5e3);font-variant-numeric:tabular-nums}",
+    ".opbcCmpX{margin-left:auto;font-size:14px;font-weight:800;color:var(--ink,#e6e5e3);font-variant-numeric:tabular-nums}",
+    ".opbcCmpAlt{flex-basis:100%;padding-top:9px;border-top:1px solid var(--line,#383734);font-size:12px}",
     ".opbcCmpAlt b{font-size:16px}",
-    ".opbcCmpAlt small{color:var(--muted,#8d95a7);font-size:11.5px;margin-left:5px}",
-    ".opbcBadge{font-size:11.5px;font-weight:700;padding:2px 7px;border-radius:5px;background:rgba(255,255,255,.07);color:var(--muted,#8d95a7);white-space:nowrap}",
-    ".opbcTabs{display:inline-flex;gap:2px;padding:2px;border:1px solid var(--line,#242936);border-radius:9px;background:var(--paper,#11141c)}",
-    ".opbcTab{appearance:none;border:0;background:transparent;color:var(--muted,#8d95a7);font:inherit;font-size:12px;font-weight:700;padding:5px 12px;border-radius:7px;cursor:pointer}",
-    ".opbcTab:hover{color:var(--ink,#eef2ff)}",
-    ".opbcTab.on{background:rgba(59,200,223,.14);color:#3bc8df}",
-    ".opbcTab:focus-visible{outline:2px solid #3bc8df;outline-offset:1px}",
+    ".opbcCmpAlt small{color:var(--muted,#a09c94);font-size:11.5px;margin-left:5px}",
+    ".opbcBadge{font-size:11.5px;font-weight:700;padding:2px 7px;border-radius:5px;background:rgba(255,255,255,.07);color:var(--muted,#a09c94);white-space:nowrap}",
+    ".opbcTabs{display:inline-flex;gap:2px;padding:2px;border:1px solid var(--line,#383734);border-radius:9px;background:var(--paper,#272625)}",
+    ".opbcTab{appearance:none;border:0;background:transparent;color:var(--muted,#a09c94);font:inherit;font-size:12px;font-weight:700;padding:5px 12px;border-radius:7px;cursor:pointer}",
+    ".opbcTab:hover{color:var(--ink,#e6e5e3)}",
+    ".opbcTab.on{background:rgba(214,174,102,.14);color:#d6ae66}",
+    ".opbcTab:focus-visible{outline:2px solid #d6ae66;outline-offset:1px}",
     // 두 칸으로 나누지 않는다. 본문 폭이 800px 남짓이라 반으로 쪼개면 차트가 눌려
     // 세로 움직임이 안 보인다(2026-08-13 실측). 세로로 쌓으면 각 차트가 본문 폭을 다 쓴다.
     // 폭 상한을 두는 이유: SVG 가 viewBox 비율을 지키느라 폭이 넓어질수록 세로도 같이 커진다.
@@ -892,28 +892,28 @@
     "@media (min-width:1240px){.opbcGridWrap[data-grain]{max-width:none;grid-template-columns:repeat(2,minmax(0,1fr))}}",
     // display:grid 가 브라우저 기본 [hidden]{display:none} 을 이겨서, 숨겼는데 그대로 보였다(2026-08-13).
     ".opbcGridWrap[hidden]{display:none}",
-    ".opbcPane{container:boxplot / inline-size;margin:0;border:1px solid var(--line,#242936);border-radius:14px;background:var(--paper,#11141c);padding:14px 16px 8px;min-width:0}",
+    ".opbcPane{container:boxplot / inline-size;margin:0;border:1px solid var(--line,#383734);border-radius:14px;background:var(--paper,#272625);padding:14px 16px 8px;min-width:0}",
     ".opbcHead{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap}",
-    ".opbcLabel{font-size:12px;font-weight:700;color:var(--muted,#8d95a7)}",
-    ".opbcNow{font-size:28px;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums;color:var(--ink,#eef2ff)}",
+    ".opbcLabel{font-size:12px;font-weight:700;color:var(--muted,#a09c94)}",
+    ".opbcNow{font-size:28px;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums;color:var(--ink,#e6e5e3)}",
     ".opbcChg{font-size:14px;font-weight:800;font-variant-numeric:tabular-nums}",
-    ".opbcChg.up{color:#00e5a0}.opbcChg.dn{color:#ff5f6e}.opbcChg.flat{color:var(--muted,#8d95a7)}",
-    ".opbcChgTag{font-size:11.5px;font-weight:700;color:var(--muted,#8d95a7);margin-left:2px}",
-    ".opbcSpan{margin-left:auto;font-size:11.5px;color:var(--muted,#8d95a7);font-variant-numeric:tabular-nums}",
+    ".opbcChg.up{color:#86c294}.opbcChg.dn{color:#e38a84}.opbcChg.flat{color:var(--muted,#a09c94)}",
+    ".opbcChgTag{font-size:11.5px;font-weight:700;color:var(--muted,#a09c94);margin-left:2px}",
+    ".opbcSpan{margin-left:auto;font-size:11.5px;color:var(--muted,#a09c94);font-variant-numeric:tabular-nums}",
     ".opbcSupWrap{margin-top:16px}",
     ".opbcSupNote{margin:0 0 8px}",
-    ".opbcLeg{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:700;color:var(--ink,#eef2ff);font-variant-numeric:tabular-nums}",
+    ".opbcLeg{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:700;color:var(--ink,#e6e5e3);font-variant-numeric:tabular-nums}",
     ".opbcLeg i{width:9px;height:9px;border-radius:2px;display:inline-block}",
     ".opbcPane svg{width:100%;height:auto;display:block;margin-top:4px;touch-action:pan-y}",
-    ".opbcPane svg:focus-visible{outline:2px solid #3bc8df;outline-offset:3px;border-radius:4px}",
-    ".opbcReadout{min-height:3.4em;margin:8px 0 0;color:var(--muted,#8d95a7);font-size:13px;line-height:1.7;font-variant-numeric:tabular-nums}",
+    ".opbcPane svg:focus-visible{outline:2px solid #d6ae66;outline-offset:3px;border-radius:4px}",
+    ".opbcReadout{min-height:3.4em;margin:8px 0 0;color:var(--muted,#a09c94);font-size:13px;line-height:1.7;font-variant-numeric:tabular-nums}",
     ".opbcGrid{stroke:rgba(255,255,255,.055);stroke-width:1}",
-    ".opbcAx{fill:var(--muted,#8d95a7);font-size:11px;font-variant-numeric:tabular-nums}",
+    ".opbcAx{fill:var(--muted,#a09c94);font-size:11px;font-variant-numeric:tabular-nums}",
     ".opbcFlagTx{font-size:12px;font-weight:800}",
     ".opbcEvt{stroke:rgba(255,255,255,.28);stroke-width:1;stroke-dasharray:2 3}",
-    ".opbcEvtTx{fill:#b6c0d4;font-weight:700}",
+    ".opbcEvtTx{fill:#c8c6c2;font-weight:700}",
     ".opbcLine{fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}",
-    ".opbcDot{stroke:var(--paper,#11141c);stroke-width:1.6}",
+    ".opbcDot{stroke:var(--paper,#272625);stroke-width:1.6}",
     // 진입 모션(2026-09-23). 데이터와 무관한 시각 효과. .opbcIn 은 아래 scrub() 의 IntersectionObserver 가 붙인다 —
     // 화면 밖에서 먼저 그려지고 끝나 버리면 아무도 못 본다. JS 없이도 그림은 완성 상태로 보인다.
     "@media (prefers-reduced-motion:no-preference){",
@@ -929,43 +929,43 @@
     // 공급선: 색은 인라인(JP/EN 각자)이 정한다 — CSS 에 stroke 를 두면 둘 다 같은 회색이 된다(2026-09-24 수정).
     ".opbcSupLine{fill:none;stroke-width:1.8;stroke-dasharray:5 3;stroke-linejoin:round}",
     ".opbcStale{}",
-    ".opbcStaleEdge{stroke:rgba(245,200,66,.75);stroke-width:1.5;stroke-dasharray:4 3}",
+    ".opbcStaleEdge{stroke:rgba(217,164,65,.75);stroke-width:1.5;stroke-dasharray:4 3}",
     ".opbcStaleCarry{stroke-width:2;stroke-dasharray:2 5;stroke-linecap:round;opacity:.65}",
-    ".opbcStaleEnd{fill:#0a0f14;stroke-width:2;opacity:.75}",
+    ".opbcStaleEnd{fill:#212120;stroke-width:2;opacity:.75}",
     // 빗금 안 글자는 패널 폭에 따라 키운다(아래 @container) — 렌더 11.5px 이상(2026-10-14 QA: 1366 에서 9.2·7.9px 였다).
-    ".opbcStaleTx{fill:#f5c842;font-size:11px;font-weight:800}",
-    ".opbcStaleSub{fill:rgba(245,200,66,.7);font-size:11px;font-weight:600}",
+    ".opbcStaleTx{fill:#d9a441;font-size:11px;font-weight:800}",
+    ".opbcStaleSub{fill:rgba(217,164,65,.7);font-size:11px;font-weight:600}",
     // 마지막 점이 28일 넘게 묵은 헤드라인 — 홈 칩(.packTrend.stale)·전광판과 같은 표시: 흐리게 + 금색 'MM/DD'(2026-10-14 QA).
     ".opbcNowStale{opacity:.55}",
-    ".opbcAsOf{font-size:11.5px;font-weight:700;color:var(--gold,#f5c842);font-variant-numeric:tabular-nums}",
-    ".opbcStaleBadge{margin-left:8px;padding:3px 9px;border-radius:20px;background:rgba(245,200,66,.18);border:1px solid rgba(245,200,66,.45);color:#f5c842;font-size:11.5px;font-weight:800;white-space:nowrap}",
-    ".opbcKey{display:flex;flex-wrap:wrap;gap:4px 14px;margin:6px 0 0;padding:0 4px;font-size:11.5px;color:var(--muted,#8d95a7)}",
+    ".opbcAsOf{font-size:11.5px;font-weight:700;color:var(--gold,#d9a441);font-variant-numeric:tabular-nums}",
+    ".opbcStaleBadge{margin-left:8px;padding:3px 9px;border-radius:20px;background:rgba(217,164,65,.18);border:1px solid rgba(217,164,65,.45);color:#d9a441;font-size:11.5px;font-weight:800;white-space:nowrap}",
+    ".opbcKey{display:flex;flex-wrap:wrap;gap:4px 14px;margin:6px 0 0;padding:0 4px;font-size:11.5px;color:var(--muted,#a09c94)}",
     ".opbcKey span{display:inline-flex;align-items:center;gap:5px}",
     ".opbcKey i{display:inline-block;width:12px;height:2px;border-radius:1px}",
     // 거래량 막대는 중립색 하나(2026-10-14) — 상승·하락 색은 1% 미만 잡음에도 바뀌었다. 가격선 색 규칙은 그대로.
-    ".opbcKey .kBar{width:8px;height:8px;border-radius:1px;background:var(--muted,#8d95a7);opacity:.6}",
-    ".opbcKey .kPart{background:transparent;border:1px solid var(--muted,#8d95a7);box-sizing:border-box;opacity:1}",
+    ".opbcKey .kBar{width:8px;height:8px;border-radius:1px;background:var(--muted,#a09c94);opacity:.6}",
+    ".opbcKey .kPart{background:transparent;border:1px solid var(--muted,#a09c94);box-sizing:border-box;opacity:1}",
     // 색은 styles.css 토큰(--gold-rgb·--muted) — 2026-10-14 QA.
     ".opbcKey .kHatch{width:12px;height:9px;background:repeating-linear-gradient(45deg,rgba(var(--gold-rgb,245,200,66),.42) 0 1.6px,rgba(var(--gold-rgb,245,200,66),.08) 1.6px 5px)}",
-    ".opbcKey .kFmt{width:0;height:10px;border-left:1px dashed var(--muted,#8d95a7);border-radius:0}",
-    ".opbcBar{fill:var(--muted,#8d95a7);fill-opacity:.5}",
+    ".opbcKey .kFmt{width:0;height:10px;border-left:1px dashed var(--muted,#a09c94);border-radius:0}",
+    ".opbcBar{fill:var(--muted,#a09c94);fill-opacity:.5}",
     ".opbcBar0{fill-opacity:.8}",
-    ".opbcBarPart{fill:none;stroke:var(--muted,#8d95a7);stroke-width:1.2;stroke-opacity:.9}",
+    ".opbcBarPart{fill:none;stroke:var(--muted,#a09c94);stroke-width:1.2;stroke-opacity:.9}",
     ".opbcBarN{font-weight:700}",
-    ".opbcFmt{stroke:var(--muted,#8d95a7);stroke-opacity:.8;stroke-width:1.2;stroke-dasharray:2 3}",
+    ".opbcFmt{stroke:var(--muted,#a09c94);stroke-opacity:.8;stroke-width:1.2;stroke-dasharray:2 3}",
     ".opbcHitDot{cursor:pointer}.opbcHit{cursor:crosshair}",
-    ".opbcTipBg{fill:#151a22;stroke:rgba(255,255,255,.16)}",
-    ".opbcTipD{fill:var(--muted,#8d95a7);font-size:11px;font-variant-numeric:tabular-nums}",
-    ".opbcTipV{fill:var(--ink,#eef2ff);font-size:14px;font-weight:800;font-variant-numeric:tabular-nums}",
-    ".opbcTipR{fill:var(--muted,#8d95a7);font-size:11px;font-variant-numeric:tabular-nums}",
+    ".opbcTipBg{fill:#2b2a28;stroke:rgba(255,255,255,.16)}",
+    ".opbcTipD{fill:var(--muted,#a09c94);font-size:11px;font-variant-numeric:tabular-nums}",
+    ".opbcTipV{fill:var(--ink,#e6e5e3);font-size:14px;font-weight:800;font-variant-numeric:tabular-nums}",
+    ".opbcTipR{fill:var(--muted,#a09c94);font-size:11px;font-variant-numeric:tabular-nums}",
     // 2열 격자에서 빈 칸이 옆 차트 높이까지 늘어나면 거대한 빈 상자가 된다(2026-10-01 OP-13 일간 소유자 지적) —
     // 안내 카드는 제 높이만 차지한다.
     ".opbcPaneEmpty{display:flex;flex-direction:column;justify-content:center;min-height:96px;padding:14px 16px;align-self:start}",
     ".opbcPaneSpot{padding:14px 16px}",
     ".opbcPaneSpot .opbcEmpty{margin-top:8px}",
-    ".opbcEmpty{margin:6px 0 0;font-size:12px;color:var(--muted,#8d95a7)}",
-    ".opbcNote{font-size:12px;color:var(--muted,#8d95a7);line-height:1.7;margin:10px 0 0}",
-    ".opbcNote b{color:var(--ink,#eef2ff);font-weight:700}",
+    ".opbcEmpty{margin:6px 0 0;font-size:12px;color:var(--muted,#a09c94)}",
+    ".opbcNote{font-size:12px;color:var(--muted,#a09c94);line-height:1.7;margin:10px 0 0}",
+    ".opbcNote b{color:var(--ink,#e6e5e3);font-weight:700}",
     // SVG text scales with its panel, not the viewport. Container breakpoints keep
     // axes >=12 CSS px across phone, tablet and the desktop two-column layout.
     "@container boxplot (max-width:760px){.opbcAx,.opbcFlagTx{font-size:16px}.opbcStaleTx,.opbcStaleSub{font-size:15px}}",

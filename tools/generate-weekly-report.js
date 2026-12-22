@@ -47,7 +47,7 @@ const title = `One Piece Box Market Weekly: ${asOf} | OP Box Index`;
 const desc = `Week of ${asOf}: ${gainers[0] ? `${gainers[0].code} led Japanese boxes at +${gainers[0].chg}%` : "quiet week for Japanese boxes"}; ${totalGrades.toLocaleString("en-US")} new PSA grades (${gradesFrom} → ${gradesTo}). Auto-generated from our weekly tracking data.`;
 const publishedDate = new Date().toISOString().slice(0, 10);
 const esc = (x) => String(x).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-const pct = (v) => `<span style="color:${v >= 0 ? "#26d07c" : "#ff7a7a"}">${v >= 0 ? "+" : ""}${v}%</span>`;
+const pct = (v) => `<span style="color:${v >= 0 ? "#86c294" : "#e38a84"}">${v >= 0 ? "+" : ""}${v}%</span>`;
 const tr = (r) => `<tr><td><a href="../sets/${r.code.toLowerCase()}.html">${r.code} ${esc(r.name)}</a></td><td class="num">$${r.prevUsd}</td><td class="num">$${r.now}</td><td class="num">${pct(r.chg)}</td></tr>`;
 
 const html = `<!doctype html>
@@ -80,10 +80,10 @@ const html = `<!doctype html>
     <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "One Piece box market weekly: ${asOf}", "description": ${JSON.stringify(desc)}, "image": "${SITE}/og/og-compare.png", "datePublished": "${publishedDate}", "dateModified": "${publishedDate}", "inLanguage": "en-US", "mainEntityOfPage": {"@type": "WebPage", "@id": "${canonical}"}, "author": {"@type": "Organization", "name": "OP Box Index", "url": "${SITE}/"}, "publisher": {"@type": "Organization", "name": "OP Box Index", "url": "${SITE}/"}, "isAccessibleForFree": true}</script>
     <link rel="stylesheet" href="../styles.css?v=${CSS_VER}" />
     <script defer src="../lang-toggle.js?v=${CSS_VER}"></script>
-    <meta name="theme-color" content="#0a0c10" />
+    <meta name="theme-color" content="#201f1e" />
     <style>
       .dataTable { width: 100%; border-collapse: collapse; margin: 14px 0 6px; font-size: 14px; }
-      .dataTable th { text-align: right; padding: 6px 8px; border-bottom: 1px solid #2a3140; color: #9aa4b6; font-weight: 600; }
+      .dataTable th { text-align: right; padding: 6px 8px; border-bottom: 1px solid #3e3c3a; color: #adaaa3; font-weight: 600; }
       .dataTable th:first-child, .dataTable td:first-child { text-align: left; }
       .dataTable td { padding: 6px 8px; border-bottom: 1px solid rgba(255,255,255,.06); }
       .dataTable td.num { text-align: right; white-space: nowrap; }

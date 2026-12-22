@@ -147,7 +147,7 @@ const html = `<!doctype html>
     <script type="application/ld+json">${JSON.stringify(pageLd)}</script>
     <script type="application/ld+json">${JSON.stringify(itemLd)}</script>
     <link rel="stylesheet" href="../styles.css?v=${CACHE}" />
-    <meta name="theme-color" content="#0a0c10" />
+    <meta name="theme-color" content="#201f1e" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
     <style>

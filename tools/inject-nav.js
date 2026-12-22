@@ -124,28 +124,9 @@ function listHtml() {
   return out;
 }
 
-// 제목 글꼴 preload — 2026-10-08. styles.css 의 @font-face 는 font-display: optional 이라 첫 그리기 전에 글꼴이
-// 안 와 있으면 그 방문 내내 시스템 글꼴로 남는다(홈만 preload 가 있어 홈과 내부 페이지의 제목 글꼴이 달랐다).
-// 스타일시트 링크 바로 앞에 한 줄 넣는다. 이미 있으면 건드리지 않는다. 경로 접두어는 메뉴와 같은 규칙.
-const FONT_FILE = "fonts/bricolage-grotesque-latin-750.woff2";   // 2026-10-08: 22KB 고정 인스턴스(styles.css @font-face 와 같은 파일)
-// 22KB 라 모바일도 미리 받는다(77KB 때는 CSS·LCP 이미지와 대역폭을 다퉈 media 로 데스크톱만 받게 했었다).
-const FONT_PRELOAD = (prefix) => `<link rel="preload" href="${prefix}${FONT_FILE}" as="font" type="font/woff2" crossorigin />`;
-function withFontPreload(html, prefix) {
-  // 2026-10-13: 파일명이 -750 으로 바뀐 뒤 옛 정규식(latin\.woff2)이 못 찾아 돌 때마다 preload 줄을 또 넣었다(index.html 18줄).
-  // 어떤 bricolage preload 든 전부 지우고 한 줄만 남긴다(중복 제거 포함).
-  const anyPreload = /[ \t]*<link rel="preload" href="[^"]*bricolage-grotesque-latin[^"]*\.woff2"[^>]*>\r?\n?/g;
-  const found = html.match(anyPreload);
-  if (found) {
-    const indent = (found[0].match(/^[ \t]*/) || [""])[0];
-    const nl = found[0].includes("\r\n") ? "\r\n" : "\n";
-    let first = true;
-    return html.replace(anyPreload, () => { if (first) { first = false; return `${indent}${FONT_PRELOAD(prefix)}${nl}`; } return ""; });
-  }
-  const re = new RegExp(`[ \\t]*<link rel="stylesheet" href="${prefix.replace(/\./g, "\\.")}styles\\.css[^"]*"[^>]*>`);
-  const m = html.match(re);
-  if (!m) return html;
-  const indent = (m[0].match(/^[ \t]*/) || [""])[0];
-  return html.replace(re, () => `${indent}${FONT_PRELOAD(prefix)}\n${m[0]}`);
+// 제목 웹폰트 preload 제거 — 2026-12-22 숯색(C안)에서 제목 웹폰트를 뺐다. 남은 preload 줄은 지운다.
+function withoutFontPreload(html) {
+  return html.replace(/[ \t]*<link rel="preload" href="[^"]*bricolage-grotesque-latin[^"]*\.woff2"[^>]*>\r?\n?/g, "");
 }
 
 // GA(gtag.js 175KB) 로더 — 리퍼러와 무관하게 window load 직후 한 번 붙인다(문서가 이미 complete 면 즉시). 2026-10-16 11:10 KST.
@@ -178,7 +159,7 @@ for (const rel of listHtml()) {
   const abs = path.join(ROOT, rel);
   let html = fs.readFileSync(abs, "utf8");
   const inKo = rel.startsWith("ko/");
-  const withFont = withDeferredGtag(withFontPreload(html, rel.includes("/") ? "../" : ""));
+  const withFont = withDeferredGtag(withoutFontPreload(html));
   if (withFont !== html) {
     if (checkOnly) mismatch.push(rel + " (head: fontPreload/gtag)");
     else { fs.writeFileSync(abs, withFont, "utf8"); html = withFont; if (!changed.includes(rel)) changed.push(rel); }

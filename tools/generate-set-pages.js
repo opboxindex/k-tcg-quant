@@ -131,13 +131,13 @@ const SET_PAGE_CSS = `      /* 제목 블록이 폭을 100% 잡고 있어 박스
       .liveBox small { color: var(--muted); display: block; margin-top: 4px; }
       .chaseList li { margin: 6px 0; }
       .hubTable { width: 100%; border-collapse: collapse; font-size: 14px; margin: 12px 0; }
-      .hubTable th { text-align: right; padding: 8px 10px; border-bottom: 1px solid #2a3140; color: var(--muted); font-size: 12.5px; font-weight: 600; }
+      .hubTable th { text-align: right; padding: 8px 10px; border-bottom: 1px solid #3e3c3a; color: var(--muted); font-size: 12.5px; font-weight: 600; }
       .hubTable th:nth-child(1), .hubTable th:nth-child(2), .hubTable th:nth-child(6) { text-align: left; }
       .hubTable td { padding: 8px 10px; border-bottom: 1px solid rgba(255,255,255,.05); font-variant-numeric: tabular-nums; vertical-align: top; }
       .hubTable td.num { text-align: right; white-space: nowrap; }
-      .hubTable td.up { color: var(--green); } .hubTable td.down { color: var(--red); } .hubTable td.flat, .hubTable td.when { color: #9aa4b6; }
+      .hubTable td.up { color: var(--green); } .hubTable td.down { color: var(--red); } .hubTable td.flat, .hubTable td.when { color: #adaaa3; }
       .hubTable td.when small { font-size: 11.5px; color: var(--muted); }
-      .hubTable tr.stale td { color: var(--stale-ink, #9aa2b1); } .hubTable tr.stale td.when { color: #f5c842; }
+      .hubTable tr.stale td { color: var(--stale-ink, #aba7a0); } .hubTable tr.stale td.when { color: #d9a441; }
       .hubTable td.links { font-size: 12.5px; white-space: nowrap; }
       /* 2026-11-02: 폰에서 표가 465px(보이는 폭 354px)로 넘쳐 '4-wk change' 가 흐림 밑에 잘렸다 — box-prices 와 같은 모바일 꼴(코드 한 줄·이름 왼쪽·머리글 두 줄)에 '더 보기' 열을 뺀다 */
       @media (max-width: 720px) { .hubTable th.links, .hubTable td.links { display: none; } }
@@ -155,26 +155,26 @@ ${KF_CSS}
       .pageUpdated { margin: 6px 0 0; color: var(--muted); font-size: 12.5px; }
       /* 세트 지표 격자 — 2026-08-20. 숫자 하나만 주면 그게 높은지 낮은지 알 수 없다.
          모든 값 아래에 21세트 중앙값을 기준선으로 붙이고, 그 대비 방향을 화살표로 준다. */
-      .statGloss { margin: 8px 0 0; max-width: 760px; font-size: 12.5px; color: var(--muted, #9aa4b6); }
-      .statGloss > summary { cursor: pointer; color: var(--muted, #9aa4b6); }
+      .statGloss { margin: 8px 0 0; max-width: 760px; font-size: 12.5px; color: var(--muted, #adaaa3); }
+      .statGloss > summary { cursor: pointer; color: var(--muted, #adaaa3); }
       .statGloss dl { margin: 8px 0 0; display: grid; gap: 6px 14px; grid-template-columns: max-content 1fr; }
-      .statGloss dt { font-weight: 700; color: var(--fg, #e8edf6); }
+      .statGloss dt { font-weight: 700; color: var(--fg, #e3e2e0); }
       .statGloss dd { margin: 0; line-height: 1.5; }
-      .keyFactsBox > summary { cursor: pointer; color: var(--muted, #9aa4b6); font-size: 13px; }
+      .keyFactsBox > summary { cursor: pointer; color: var(--muted, #adaaa3); font-size: 13px; }
       @media (max-width: 640px) { .statGloss dl { grid-template-columns: 1fr; } .statGloss dd { margin-bottom: 4px; } }
       .gradeTrio { font-size: 12px; white-space: nowrap; }
       .statGrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(148px, 1fr)); gap: 10px; margin: 16px 0 6px; max-width: 760px; }
       .statCard { padding: 12px 14px; border: 1px solid rgba(255,255,255,.10); border-radius: 12px; background: rgba(255,255,255,.02); }
-      .statLabel { font-size: 12.5px; color: var(--muted, #9aa4b6); font-weight: 600; }
-      .statLabel a.statDef { color: inherit; text-decoration: none; border-bottom: 1px dotted rgba(154,164,182,.6); }
+      .statLabel { font-size: 12.5px; color: var(--muted, #adaaa3); font-weight: 600; }
+      .statLabel a.statDef { color: inherit; text-decoration: none; border-bottom: 1px dotted rgba(173,170,163,.6); }
       .statLabel a.statDef:hover { color: var(--accent); border-bottom-color: currentColor; }
       /* 숫자가 주인공이다 — 28px/700. 라벨은 10.5px 대문자로 물러난다(TCG 퀀트 실측 규칙).
          tabular-nums 로 자릿수를 고정해야 카드끼리 세로로 줄이 맞는다. */
       .statValue { margin-top: 5px; font-size: 28px; font-weight: 700; line-height: 1.12; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
-      .statBase { margin-top: 5px; font-size: 12px; color: var(--muted, #9aa4b6); line-height: 1.45; }
-      .statUp { color: #00e5a0; font-weight: 700; }
-      .statDown { color: #ff5f6e; font-weight: 700; }
-      .statFlat { color: #8090b0; font-weight: 700; }
+      .statBase { margin-top: 5px; font-size: 12px; color: var(--muted, #adaaa3); line-height: 1.45; }
+      .statUp { color: #86c294; font-weight: 700; }
+      .statDown { color: #e38a84; font-weight: 700; }
+      .statFlat { color: #9e9a92; font-weight: 700; }
       .keyFacts { margin: 14px 0 4px; padding: 12px 16px 12px 32px; border: 1px solid rgba(var(--accent-rgb), .28); background: rgba(var(--accent-rgb), .05); border-radius: 12px; max-width: 680px; font-size: 14px; line-height: 1.65; }
       .keyFacts li { margin: 3px 0; }
       .keyFacts strong { color: var(--accent); }
@@ -185,7 +185,7 @@ ${KF_CSS}
       .chaseTable td:first-child { color: var(--muted); font-variant-numeric: tabular-nums; }
       .chaseTable .cNum { display: block; color: var(--muted); font-size: 11.5px; margin-top: 1px; }
       .chaseTable .psaKind { color: var(--muted); font-size: 11.5px; }
-      .chaseTable td.psaStale, .chaseTable td.nmStale { color: var(--stale-ink, #9aa2b1); }   /* 35일 넘은 PSA10 sold(2026-09-24)·28일 넘은 NM(2026-11-05) — 값은 두되 흐리게 */
+      .chaseTable td.psaStale, .chaseTable td.nmStale { color: var(--stale-ink, #aba7a0); }   /* 35일 넘은 PSA10 sold(2026-09-24)·28일 넘은 NM(2026-11-05) — 값은 두되 흐리게 */
       .chaseTable td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
       /* 카드명은 왼쪽 — styles.css 기사 표 기본(.bodyPage table 2열부터 오른쪽)보다 구체적으로 이긴다 */
       .bodyPage table.chaseTable :is(th, td).cn:not(:first-child) { text-align: left; }
@@ -206,7 +206,7 @@ ${KF_CSS}
       }
       .priceNote { color: var(--muted); font-size: 12px; margin: 2px 0 0; }
       .gearRec { margin: 12px 0 0; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; background: rgba(var(--accent-rgb), .05); font-size: 14px; line-height: 1.55; color: var(--muted); }
-      .gearRec strong { color: #eef2ff; }
+      .gearRec strong { color: #e6e5e3; }
       .gearRec a { color: var(--accent); font-weight: 800; white-space: nowrap; }`;
 // chart:false — 박스 차트 CSS 는 머리가 아니라 차트 바로 앞(withChartCss)에 둔다. 허브는 차트가 없다(2026-10-14, W5a).
 const head = (opts) => pageHead({ ...opts, extraCss: SET_PAGE_CSS, chart: false });
@@ -994,7 +994,7 @@ ${list.map((r, i) => rowHtml(r, i + offset)).join("\n")}
     <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1" />
     <link rel="canonical" href="${canonical}" />
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
-    <meta name="theme-color" content="#0a0c10" />
+    <meta name="theme-color" content="#201f1e" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
     <title>${esc(title)}</title>
@@ -1032,8 +1032,8 @@ ${list.map((r, i) => rowHtml(r, i + offset)).join("\n")}
       .aTable td.psa { color: var(--accent); font-weight: 800; font-size: 14.5px; }
       .aTable td.rng { color: var(--muted); }
       .aTable td.obs { color: var(--muted); }
-      .aTable tr.stale td { color: var(--stale-ink, #9aa2b1); } .aTable tr.stale td.obs { color: #f5c842; }
-      .kfTable b.stale, .stat.stale b { color: var(--stale-ink, #9aa2b1); }   /* 대표 칸도 표 행과 같은 35일 흐림(2026-11-05) */
+      .aTable tr.stale td { color: var(--stale-ink, #aba7a0); } .aTable tr.stale td.obs { color: #d9a441; }
+      .kfTable b.stale, .stat.stale b { color: var(--stale-ink, #aba7a0); }   /* 대표 칸도 표 행과 같은 35일 흐림(2026-11-05) */
       .aTable td.mul { font-weight: 700; }
       .aTable td.pop small, .aTable td.l small { color: var(--muted); margin-left: 4px; }
       .aTable td.l a { color: inherit; text-decoration: none; }
@@ -1049,7 +1049,7 @@ ${list.map((r, i) => rowHtml(r, i + offset)).join("\n")}
       .kindRow .kName small { color: var(--muted); font-weight: 400; }
       .kindRow .kTrack { position: relative; height: 22px; border-radius: 5px; background: rgba(255,255,255,.05); overflow: hidden; }
       .kindRow .kFill { position: absolute; inset: 0 auto 0 0; border-radius: 5px; background: var(--accent); opacity: .85; }
-      .kindRow .kVal { position: absolute; left: 8px; top: 0; line-height: 22px; font-size: 12px; color: #061014; font-weight: 800; }
+      .kindRow .kVal { position: absolute; left: 8px; top: 0; line-height: 22px; font-size: 12px; color: #201f1e; font-weight: 800; }
       .kindRow .kMed { text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
       .kindRow .kMed small { font-size: 11.5px; }
       .rankFaq { max-width: 760px; margin: 22px 0 0; }

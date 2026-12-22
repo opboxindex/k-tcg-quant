@@ -23,30 +23,29 @@
     <meta property="og:image" content="https://opboxindex.com/og/og-set-list.png" />
     <meta name="twitter:card" content="summary_large_image" />
     <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"OP Box Index","item":"https://opboxindex.com/"},{"@type":"ListItem","position":2,"name":"한국어 시세","item":"https://opboxindex.com/ko/"},{"@type":"ListItem","position":3,"name":"원피스 카드 시세 (일판)","item":"https://opboxindex.com/ko/cards.html"}]}</script>
-    <link rel="preload" href="../fonts/bricolage-grotesque-latin-750.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="../styles.css?v=20261222ui" />
-    <meta name="theme-color" content="#0a0c10" />
+    <link rel="stylesheet" href="../styles.css?v=20261222c" />
+    <meta name="theme-color" content="#201f1e" />
     <style>
       .koBoard { width: 100%; max-width: 860px; border-collapse: collapse; font-size: 13.5px; margin: 10px 0; }
-      .koBoard th { text-align: right; padding: 8px 9px; border-bottom: 1px solid #2a3140; color: #9aa4b6; font-size: 11.5px; white-space: nowrap; }
+      .koBoard th { text-align: right; padding: 8px 9px; border-bottom: 1px solid #3e3c3a; color: #adaaa3; font-size: 11.5px; white-space: nowrap; }
       .koBoard th.l, .koBoard td.l { text-align: left; }
       .koBoard td { padding: 8px 9px; border-bottom: 1px solid rgba(255,255,255,.05); font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
-      .koBoard td.l { color: #cfd6e4; }
+      .koBoard td.l { color: #dbdad7; }
       .koBoard td.l small { color: var(--muted); display: block; font-size: 11.5px; }
-      .koProse { color: #9aa4b6; font-size: 14px; max-width: 760px; line-height: 1.78; margin: 8px 0; }
-      .koProse strong { color: #cfd6e4; }
+      .koProse { color: #adaaa3; font-size: 14px; max-width: 760px; line-height: 1.78; margin: 8px 0; }
+      .koProse strong { color: #dbdad7; }
       main h2 { font-size: 18.5px; margin: 26px 0 6px; }
       .koNote { color: var(--muted); font-size: 12.5px; max-width: 760px; margin: 8px 0 14px; line-height: 1.6; }
       .faqItem { max-width: 760px; border-bottom: 1px solid rgba(255,255,255,.08); padding: 4px 0; }
       .faqItem summary { cursor: pointer; font-weight: 700; padding: 8px 0; font-size: 14.5px; }
-      .faqItem p { color: #9aa4b6; font-size: 13.5px; line-height: 1.65; margin: 4px 0 10px; }
+      .faqItem p { color: #adaaa3; font-size: 13.5px; line-height: 1.65; margin: 4px 0 10px; }
       .koCta { display: flex; gap: 10px; flex-wrap: wrap; margin: 18px 0; }
       .koCta a { display: inline-block; padding: 11px 18px; border-radius: 10px; font-weight: 700; text-decoration: none; font-size: 14px; }
-      .koCta .primary { background: var(--accent); color: #08131a; }
-      .koCta .ghost { border: 1px solid #2a3140; color: #cfd6e4; }
+      .koCta .primary { background: var(--accent); color: #232221; }
+      .koCta .ghost { border: 1px solid #3e3c3a; color: #dbdad7; }
       .up { color: var(--accent); } .down { color: var(--red); }
       .koBoard td.l .cardCell { display: flex; align-items: center; gap: 9px; }
-      .koBoard img.cardThumb { flex: 0 0 auto; width: 40px; height: 56px; object-fit: cover; border-radius: 3px; background: #12151b; }
+      .koBoard img.cardThumb { flex: 0 0 auto; width: 40px; height: 56px; object-fit: cover; border-radius: 3px; background: #272625; }
       /* 모바일(<=640px): 카드명 칸이 폭을 다 먹어 가격 열이 화면 밖으로 밀렸다(2026-09-16 실측 375px).
          표본·NM 열을 접고 PSA 10 실낙찰·배수만 남긴다 — 이 페이지를 보는 이유가 그 두 값이다. */
       @media (max-width: 640px) {
@@ -65,9 +64,9 @@
         .koGrad :is(td.l, th.l) { position: sticky; left: 0; z-index: 1; background: var(--bg); min-width: 92px; }
       }
       .koBoard th.w, .koBoard td.w { white-space: normal; }
-      .koBoard td.stale, .koBoard span.stale { color: var(--stale-ink, #9aa2b1); }   /* 낡은 값(NM 28일·PSA 10 35일) — 날짜는 두고 흐리게(2026-11-05) */
+      .koBoard td.stale, .koBoard span.stale { color: var(--stale-ink, #aba7a0); }   /* 낡은 값(NM 28일·PSA 10 35일) — 날짜는 두고 흐리게(2026-11-05) */
       .koBoard td.l a { color: var(--accent); }
-      .koSteps { color: #cfd6e4; font-size: 13.5px; line-height: 1.8; max-width: 760px; padding-left: 20px; margin: 8px 0 14px; }
+      .koSteps { color: #dbdad7; font-size: 13.5px; line-height: 1.8; max-width: 760px; padding-left: 20px; margin: 8px 0 14px; }
     </style>
   </head>
   <body>

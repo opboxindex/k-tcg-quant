@@ -90,7 +90,7 @@ const html = `<!doctype html>
     <script type="application/ld+json">${crumb}</script>
     <link rel="stylesheet" href="styles.css?v=${CACHE}" />
     <script defer src="lang-toggle.js?v=${CACHE}"></script>
-    <meta name="theme-color" content="#0a0c10" />
+    <meta name="theme-color" content="#201f1e" />
     <style>
 ${KF_CSS_ANY}
       .mkPage { max-width: 980px; margin: 0 auto; padding: 20px clamp(14px,3vw,28px) 44px; }

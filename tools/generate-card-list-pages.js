@@ -146,7 +146,7 @@ const CSS = `      .clMeta { margin: 6px 0 0; max-width: 900px; color: var(--mut
       .bodyPage table.clMini :is(th, td):not(.num) { text-align: left; }
       .clMini td.num, .clMini th.num { text-align: right; white-space: nowrap; }
       .clMini td small { display: block; color: var(--muted); font-size: 11.5px; }
-      .clMini td.stale { color: var(--stale-ink, #9aa2b1); }   /* 낡은 값(NM 28일·PSA 10 sold 35일) — 날짜는 두고 흐리게(2026-11-05) */
+      .clMini td.stale { color: var(--stale-ink, #aba7a0); }   /* 낡은 값(NM 28일·PSA 10 sold 35일) — 날짜는 두고 흐리게(2026-11-05) */
       .bodyPage h2.clH2 { margin: 22px 0 2px; font-size: 18px; }
       @media (max-width: 900px) { .bodyPage table.clMini { display: table; overflow: visible; -webkit-mask-image: none; mask-image: none; } }
 ${KF_CSS}`;
@@ -396,7 +396,7 @@ function pageKo(p, rows, nameEn, nameKo, src, box, links) {
     <script type="application/ld+json">${crumb}</script>
     <script type="application/ld+json">${ld}</script>
     <link rel="stylesheet" href="../styles.css?v=${CSS_VER}" />
-    <meta name="theme-color" content="#0a0c10" />
+    <meta name="theme-color" content="#201f1e" />
     <style>
 ${CSS}
     </style>

@@ -275,7 +275,7 @@ const pricesPage = `<!doctype html>
     <meta property="og:url" content="https://opboxindex.com/box-prices.html" />
     <meta property="og:image" content="https://opboxindex.com/og-image.png" />
     <link rel="stylesheet" href="styles.css?v=${CACHE}" />
-    <meta name="theme-color" content="#0a0c10" />
+    <meta name="theme-color" content="#201f1e" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
     <style>.askGap{color:var(--muted);font-weight:400}.homeSummaryTable .msrpSub{display:none}@media (max-width:720px){.homeSummaryTable .msrpCol{display:none}.homeSummaryTable .msrpSub{display:block;font-size:11.5px;color:var(--muted);font-weight:400}}

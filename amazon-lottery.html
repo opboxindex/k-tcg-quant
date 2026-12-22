@@ -34,9 +34,8 @@
     <meta name="twitter:card" content="summary_large_image" />
     <title>Amazon Japan One Piece & Pokemon Raffle From Overseas</title>
     <meta name="description" content="How Amazon.co.jp invite-only TCG sales work, whether you can request one from outside Japan, and what gates delivery. Live list of open raffles." />
-    <link rel="preload" href="fonts/bricolage-grotesque-latin-750.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="styles.css?v=20261222ui" />
-    <script defer src="lang-toggle.js?v=20261222ui"></script>
+    <link rel="stylesheet" href="styles.css?v=20261222c" />
+    <script defer src="lang-toggle.js?v=20261222c"></script>
     <style>
       main { max-width: 1180px; margin: 0 auto; padding: 22px clamp(14px, 3vw, 28px) 44px; }
       .lotteryListHead {
@@ -68,7 +67,7 @@
       }
       .affiliateNote {
         margin: 0 0 18px;
-        color: #aeb8cb;
+        color: #c0beb9;
         font-size: 12px;
         line-height: 1.55;
       }
@@ -83,13 +82,13 @@
         gap: 14px;
         min-height: 66px;
         padding: 14px 18px;
-        border: 1px solid #2d2f33;
+        border: 1px solid #3a3937;
         border-radius: 10px;
-        background: #1b1b1b;
+        background: #2a2a28;
       }
       .entryItem.isNew {
-        border-color: rgba(64, 177, 78, .75);
-        box-shadow: inset 0 0 0 1px rgba(64, 177, 78, .15);
+        border-color: rgba(134, 194, 148, .75);
+        box-shadow: inset 0 0 0 1px rgba(134, 194, 148, .15);
       }
       .entryCheck,
       .selectAllCheck {
@@ -103,7 +102,7 @@
         align-items: center;
         flex-wrap: wrap;
         gap: 8px 10px;
-        color: #f4f6fb;
+        color: #e7e6e3;
         font-size: clamp(16px, 2.5vw, 20px);
         font-weight: 900;
         line-height: 1.35;
@@ -115,7 +114,7 @@
         min-height: 22px;
         padding: 0 9px;
         border-radius: 6px;
-        background: #41b84d;
+        background: #86c294;
         color: #fff;
         font-size: 12px;
         font-weight: 900;
@@ -126,7 +125,7 @@
         min-height: 22px;
         padding: 0 9px;
         border-radius: 6px;
-        background: #ff3b30;
+        background: #e38a84;
         color: #fff;
         font-size: 12px;
         font-weight: 900;
@@ -139,23 +138,23 @@
         min-height: 22px;
         padding: 0 9px;
         border-radius: 6px;
-        background: #10d7a0;
-        color: #06231b;
+        background: #86c294;
+        color: #262523;
         font-size: 12px;
         font-weight: 900;
         letter-spacing: .3px;
       }
       .entryItem.isHot {
-        border-color: rgba(255, 59, 48, .75);
-        box-shadow: inset 0 0 0 1px rgba(255, 59, 48, .18);
+        border-color: rgba(227, 138, 132, .75);
+        box-shadow: inset 0 0 0 1px rgba(227, 138, 132, .18);
       }
       .brandBrowse { margin: 4px 0 18px; }
-      .brandBrowseHead { color: #9aa4b6; font-size: 13px; margin: 0 0 8px; }
+      .brandBrowseHead { color: #adaaa3; font-size: 13px; margin: 0 0 8px; }
       .brandBrowseRow { display: flex; gap: 10px; flex-wrap: wrap; }
-      .brandBtn { display: inline-flex; align-items: center; gap: 9px; height: 46px; padding: 0 16px 0 13px; border-radius: 12px; background: rgba(255, 153, 0, .1); border: 1px solid rgba(255, 153, 0, .45); color: #ff9f2e; font-size: 14px; font-weight: 800; text-decoration: none; }
-      .brandBtn:hover { background: rgba(255, 153, 0, .18); }
-      .brandBtn.onepiece { background: rgba(80, 218, 217, .1); border-color: rgba(80, 218, 217, .45); color: #63e3e2; }
-      .brandBtn.onepiece:hover { background: rgba(80, 218, 217, .18); }
+      .brandBtn { display: inline-flex; align-items: center; gap: 9px; height: 46px; padding: 0 16px 0 13px; border-radius: 12px; background: rgba(217, 164, 65, .1); border: 1px solid rgba(217, 164, 65, .45); color: #d98a5f; font-size: 14px; font-weight: 800; text-decoration: none; }
+      .brandBtn:hover { background: rgba(217, 164, 65, .18); }
+      .brandBtn.onepiece { background: rgba(214, 174, 102, .1); border-color: rgba(214, 174, 102, .45); color: #d6ae66; }
+      .brandBtn.onepiece:hover { background: rgba(214, 174, 102, .18); }
       .brandIcon { display: inline-flex; }
       .brandArrow { margin-left: 2px; opacity: .8; }
       .openLink {
@@ -165,25 +164,25 @@
         height: 38px;
         padding: 0 16px;
         border-radius: 8px;
-        background: rgba(255, 153, 0, .14);
-        border: 1px solid rgba(255, 153, 0, .55);
-        color: #ff9f2e;
+        background: rgba(217, 164, 65, .14);
+        border: 1px solid rgba(217, 164, 65, .55);
+        color: #d98a5f;
         font-size: 14px;
         font-weight: 800;
         white-space: nowrap;
         letter-spacing: .2px;
       }
       .openLink:hover {
-        background: rgba(255, 153, 0, .26);
-        color: #ffb454;
+        background: rgba(217, 164, 65, .26);
+        color: #d98a5f;
       }
       .guidePanel {
         margin-top: 16px;
         padding: 14px 16px;
-        border: 1px solid #2a3344;
+        border: 1px solid #3f3e3b;
         border-radius: 8px;
-        background: rgba(251, 231, 166, .05);
-        color: #b8c1d4;
+        background: rgba(217, 164, 65, .05);
+        color: #c9c7c3;
         line-height: 1.65;
         font-size: 13px;
       }
@@ -201,7 +200,7 @@
         .openLink { height: 34px; padding: 0 12px; font-size: 13px; }
       }
     </style>
-      <meta name="theme-color" content="#0a0c10" />
+      <meta name="theme-color" content="#201f1e" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
   </head>

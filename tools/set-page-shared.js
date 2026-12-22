@@ -82,7 +82,7 @@ function pageHead({ title, desc, canonical, ogType = "article", extraLd = "", ko
     <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1" />
     <link rel="canonical" href="${canonical}" />${hreflang}
     <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
-    <meta name="theme-color" content="#0a0c10" />
+    <meta name="theme-color" content="#201f1e" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
     <title>${esc(title)}</title>
@@ -322,11 +322,11 @@ function kfTableAny(rows, { id = "key-facts-table", label = "Key facts", lang = 
 
 // 세트·영문세트·카드 생성기가 각자 인라인 <style> 에 넣는다(세 곳 모두 styles.css 를 따로 안 쓴다).
 const BUY_CTA_CSS = `      .ctaRow a.buyNow { flex-direction: column; align-items: flex-start; gap: 2px; min-height: 52px; padding: 7px 16px;
-        background: rgba(16,215,160,.16); border-color: rgba(16,215,160,.55); color: #10d7a0; }
+        background: rgba(134,194,148,.16); border-color: rgba(134,194,148,.55); color: #86c294; }
       .ctaRow a.buyNow .buyLine { display: inline-flex; align-items: center; gap: 7px; font-weight: 650; }
       .ctaRow a.buyNow b { font-size: 16px; letter-spacing: .01em; }
       .ctaRow a.buyNow .buyArrow { opacity: .75; font-size: 12px; }
-      .ctaRow a.buyNow .buyOff { font-style: normal; font-size: 11.5px; font-weight: 600; color: #ffd166; }
+      .ctaRow a.buyNow .buyOff { font-style: normal; font-size: 11.5px; font-weight: 600; color: #d9a441; }
       .ctaRow a.buyNow .buyAsOf { font-style: normal; font-size: 11.5px; color: rgba(255,255,255,.55); }
       .ctaRow a.buyNow .buyOff + .buyAsOf { margin-left: 8px; }`;
 

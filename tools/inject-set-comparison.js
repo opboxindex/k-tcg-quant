@@ -46,7 +46,7 @@ const BOARD = Object.fromEntries(F.board.map((b) => [b.code, b]));
 const yen = (v) => "¥" + Math.round(v).toLocaleString("en-US");
 const msrpCells = (code) => {
   const b = BOARD[code] || {};
-  return `<td>${b.msrpYen ? `${yen(b.msrpYen)}${b.msrpUsd ? `<small style="color:#7d8698"> $${b.msrpUsd}</small>` : ""}` : "—"}</td><td>${b.vsMsrp != null ? b.vsMsrp.toFixed(1) + "×" : "—"}</td>`;
+  return `<td>${b.msrpYen ? `${yen(b.msrpYen)}${b.msrpUsd ? `<small style="color:#918d84"> $${b.msrpUsd}</small>` : ""}` : "—"}</td><td>${b.vsMsrp != null ? b.vsMsrp.toFixed(1) + "×" : "—"}</td>`;
 };
 
 // 세트 칸 아래 최저 실매물 링크(일본판·영문판, 세트 페이지 구매 버튼과 같은 값 — 사실 파일 ask) — 2026-11-02. 비교표 두 페이지에 구매 링크가 0개였다.
@@ -62,14 +62,14 @@ const buyCell = (code, spot) => {
 function tableHtml(rows, updated, spot) {
   const body = rows.map((r) => {
     const chgTxt = r.chg == null ? "—" : `${r.chg > 0 ? "+" : ""}${r.chg}%`;   // 세트 페이지 "4-week change" 와 같은 표기(소수 한 자리)
-    const chgColor = r.chg == null ? "#7d8698" : r.chg >= 0 ? "#26d07c" : "#ff6b6b";
+    const chgColor = r.chg == null ? "#918d84" : r.chg >= 0 ? "#86c294" : "#e38a84";
     return `            <tr>` +
       `<th scope="row" class="ctSet"><a href="/sets/${esc(r.code.toLowerCase())}.html"><b>${esc(r.code)}</b><span>${esc(r.name)}</span></a>${buyCell(r.code, spot)}</th>` +
-      `<td>${money(r.jp)}${r.jpN ? `<small style="color:#7d8698"> n${r.jpN}</small>` : ""}</td>` +
-      `<td>${money(r.en)}${r.enN ? `<small style="color:#7d8698"> n${r.enN}</small>` : ""}</td>` +
+      `<td>${money(r.jp)}${r.jpN ? `<small style="color:#918d84"> n${r.jpN}</small>` : ""}</td>` +
+      `<td>${money(r.en)}${r.enN ? `<small style="color:#918d84"> n${r.enN}</small>` : ""}</td>` +
       `<td style="color:${chgColor}">${chgTxt}</td>` +
       `<td>${r.ratio ? r.ratio.toFixed(1) + "x" : "—"}</td>` +
-      `<td>${r.topNames ? `${money(r.topUsd)}${r.topDate && r.topDate !== updated ? ` (${esc(r.topDate)})` : ""} <small style="color:#7d8698">${r.topNames.map((n) => esc(n)).join(", ")}</small>` : "—"}</td>` +
+      `<td>${r.topNames ? `${money(r.topUsd)}${r.topDate && r.topDate !== updated ? ` (${esc(r.topDate)})` : ""} <small style="color:#918d84">${r.topNames.map((n) => esc(n)).join(", ")}</small>` : "—"}</td>` +
       `<td>${r.gem == null ? "—" : r.gem + "%"}</td>` +
       msrpCells(r.code) +
       `</tr>`;
@@ -82,7 +82,7 @@ function tableHtml(rows, updated, spot) {
 ${body}
           </tbody>
         </table></div>
-        ${/* 표 밑 설명 문장 → 정의 라벨(2026-10-19, 데이터 페이지는 숫자·표·라벨만). 끝의 "As of 날짜." 는 가드 CW1 이 읽는다. */ ""}<p style="color:#7d8698;font-size:12.5px;margin-top:10px;">Median of completed eBay sales · n = sales behind the median · 4-wk = vs the median 28 days earlier · Priciest card = raw NM single · PSA 10 rate = PSA 10 share of PSA grades · × MSRP = JP box median ÷ JP box MSRP · As of ${esc(updated)}.</p>
+        ${/* 표 밑 설명 문장 → 정의 라벨(2026-10-19, 데이터 페이지는 숫자·표·라벨만). 끝의 "As of 날짜." 는 가드 CW1 이 읽는다. */ ""}<p style="color:#918d84;font-size:12.5px;margin-top:10px;">Median of completed eBay sales · n = sales behind the median · 4-wk = vs the median 28 days earlier · Priciest card = raw NM single · PSA 10 rate = PSA 10 share of PSA grades · × MSRP = JP box median ÷ JP box MSRP · As of ${esc(updated)}.</p>
         ${MARK_END}`;
 }
 

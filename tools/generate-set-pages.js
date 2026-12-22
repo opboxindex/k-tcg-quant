@@ -647,17 +647,13 @@ function setPage(code, prev, next) {
     // 박스를 뜯는 사람이 실제로 묻는 것: "대박 하나에 몰려 있나, 아니면 두루 값이 나가나".
     // 그쪽과 대조해 보니 OP-01 chase concentration 이 53% 로 정확히 일치했다.
     {
-      const list = cards;
       // 셀 값 = 사실 파일 top10.counted(market-data-normalizers.countedValues) — 검증된 값(쓸 수 있는 NM)만, 검증 안 된 값(못 쓰는 NM·날짜 없는 1회성 TCG·숨김 표시 카드)이
       // 센 값 중 가장 낮은 값 이상이면 null → 세 칸 "—"(2026-10-15, 4차). 가장 비싼 카드(priciest)·홈 "Card support" 와 같은 판정.
       // 3차는 TCG 값을 같이 셌다 — OP-08 Chase concentration 35% 의 #1 이 숨김 표시 Luffy TR TCG $455 였다.
       const top = s.top10.counted;
-      const priced = s.top10.pricedCount;   // 칸을 둘지 — raw 값이 있는 카드(검증 안 된 값 포함) 5장 이상
-      if (!top && priced >= 5) {
-        hintCell("Value density", "—", "", `Cards worth $25+ in the top ${list.length} (raw NM)`);
-        hintCell("Chase concentration", "—", "", `#1 card ÷ total raw NM value of the top ${list.length}`);
-        hintCell(`Floor of the top ${list.length}`, "—", "", `Lowest raw NM value in the top ${list.length}`);
-      } else if (top && top.length >= 5) {
+      // 2026-12-22: 검증된 값이 없으면(top null) 세 칸을 "—"로 늘어놓지 않고 아예 내지 않는다 — 빈 칸 셋이 나란히 서면 틀로 찍은 화면처럼 보였다(13세트).
+      //   가드 CM1 은 칸이 없으면 "—"와 같게 본다.
+      if (top && top.length >= 5) {
         const total = top.reduce((a, v) => a + v, 0);
         const dense = top.filter((v) => v >= 25).length;
         const conc = Math.round((top[0] / total) * 100);

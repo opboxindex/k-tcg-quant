@@ -122,11 +122,16 @@ function run() {
       }
       // OL2 — 점 하나가 앞 3점·뒤 3점 중앙값 양쪽보다 같은 방향으로 30% 넘게 다르면 창 안 몇 건이 만든 값(OP-07 9/17·9/24 $134)
       const mid = (a) => { const s = a.map((p) => p.median).sort((x, y) => x - y); return (s[(s.length - 1) >> 1] + s[s.length >> 1]) / 2; };
+      // 2026-12-22 — 판매를 하나씩 확인해 실제 시세로 판정한 구간만 경고로 내린다. 사유·판매 id·확인일 중 하나라도 없으면 무시(FAIL 그대로).
+      const ol2Reviewed = (json("data/ol2-reviewed.json", { items: [] }).items || []).filter((x) => x && x.reason && x.confirmed && Array.isArray(x.sales) && x.sales.length && x.from && x.to);
       for (const ed of ["jp", "en"]) {
         const pts = (node[ed] || []).filter((p) => p && p.median > 0);
         for (let i = 2; i < pts.length - 2; i++) {
           const a = mid(pts.slice(Math.max(0, i - 3), i)), b = mid(pts.slice(i + 1, i + 4)), ra = pts[i].median / a - 1, rb = pts[i].median / b - 1;
-          if (Math.abs(ra) > 0.3 && Math.abs(rb) > 0.3 && Math.sign(ra) === Math.sign(rb)) errors.push(`OL2: ${code}.${ed} ${pts[i].d} $${pts[i].median}(n ${pts[i].n}) — 앞 3점 $${a} · 뒤 3점 $${b} 와 같은 방향으로 30% 넘게 다르다(markOutliers 확인)`);
+          if (!(Math.abs(ra) > 0.3 && Math.abs(rb) > 0.3 && Math.sign(ra) === Math.sign(rb))) continue;
+          const msg = `OL2: ${code}.${ed} ${pts[i].d} $${pts[i].median}(n ${pts[i].n}) — 앞 3점 $${a} · 뒤 3점 $${b} 와 같은 방향으로 30% 넘게 다르다(markOutliers 확인)`;
+          const ok = ol2Reviewed.find((x) => x.code === code && x.ed === ed && pts[i].d >= x.from && pts[i].d <= x.to);
+          if (ok) warnings.push(`${msg} — 확인됨 ${ok.confirmed}(data/ol2-reviewed.json)`); else errors.push(msg);
         }
       }
     }

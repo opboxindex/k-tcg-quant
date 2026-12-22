@@ -40,7 +40,7 @@ const KEEP = [
   ["OP-16", "en", "One Piece Booster Box OP16 The Time of Battle English Pulled From Sealed Case!!!", 305802],
   ["OP-17", "en", "One Piece - OP17 The World's Strongest Warriors Booster Box SEALED! - Case Fresh", 499638],
   ["OP-01", "jp", "One Piece OP-01 Romance Dawn Booster Box  w/ Hard Acrylic Case - Japanese Sealed", 475692],
-  ["OP-01", "en", "OP-01 Romance Dawn Blue Bottom Booster Box Sealed w/Acrylic Case (Slight damage)", 5365758],
+  ["OP-01", "en", "OP-01 Romance Dawn Blue Bottom Booster Box Sealed w/Acrylic Case", 5365758],
   ["PRB-02", "en", "One Piece The Best Vol 2 Premium Booster Box PRB-02 English Sealed Case Fresh", 573794],
 ];
 for (const [code, ed, t, k] of KEEP) {
@@ -54,6 +54,9 @@ for (const [code, ed, t, k] of KEEP) {
 
 // ── 1-b. 계속 버려야 하는 것 [세트, 신고 판본, 제목, 원화, 기대 drop]
 const DROP = [
+  // 파손·N박스 묶음 — box-condition-words.js(2026-12-22). 같은 매물이 case 문구 시험(1-a)에도 있었는데, 파손 표시가 있으면 정상품 시세가 아니다.
+  ["OP-01", "en", "OP-01 Romance Dawn Blue Bottom Booster Box Sealed w/Acrylic Case (Slight damage)", 5365758, "condition"],
+  ["EB-05", "jp", "PSL[10 set] Heroines Edition Vol.2 Extra Booster Box ONE PIECE Japanese EB-05", 1700000, "multi-set"],
   // 12박스 케이스 — 원장 중앙값의 10~28배. 1박스로 들어가면 시세가 무너진다.
   ["OP-16", "en", "One Piece TCG OP-16 The Time Of Battle Booster Box Case SEALED ENGLISH", 3125962, "bad-word"],
   ["OP-17", "en", "ONE PIECE CARD GAME - OP17 STRONGEST WARRIORS BOOSTER BOX CASE (ENGLISH, SEALED)", 5044238, "bad-word"],

@@ -1219,12 +1219,12 @@
             "basis": "completed_sales",
             "market": "eBay",
             "currency": "USD",
-            "medianUsd": 165,
-            "p25Usd": 152,
-            "p75Usd": 176,
+            "medianUsd": 175,
+            "p25Usd": 157,
+            "p75Usd": 190,
             "sampleSize": 6,
-            "sampleCollectedOn": "2026-09-28",
-            "ageDaysAtDatasetUpdate": 85
+            "sampleCollectedOn": "2026-09-21",
+            "ageDaysAtDatasetUpdate": 92
           },
           "activeAsk": {
             "basis": "active_asking_prices",
@@ -1248,7 +1248,7 @@
               "note": "Lowest verified total (item price + shipping to the US) among active eBay listings on observedOn. The live link to this listing is on liveLinkPage, which is refreshed daily; listings sell out, so send people there rather than quoting a link."
             }
           },
-          "soldToActiveMedianRatio": 1.13,
+          "soldToActiveMedianRatio": 1.2,
           "qualityFlags": [
             "stale_over_28_days"
           ]
@@ -1576,12 +1576,12 @@
             "basis": "completed_sales",
             "market": "eBay",
             "currency": "USD",
-            "medianUsd": 129,
-            "p25Usd": 122,
-            "p75Usd": 166,
-            "sampleSize": 12,
-            "sampleCollectedOn": "2026-12-19",
-            "ageDaysAtDatasetUpdate": 3
+            "medianUsd": 226,
+            "p25Usd": 213,
+            "p75Usd": 240,
+            "sampleSize": 6,
+            "sampleCollectedOn": "2026-11-14",
+            "ageDaysAtDatasetUpdate": 38
           },
           "activeAsk": {
             "basis": "active_asking_prices",
@@ -1605,9 +1605,10 @@
               "note": "Lowest verified total (item price + shipping to the US) among active eBay listings on observedOn. The live link to this listing is on liveLinkPage, which is refreshed daily; listings sell out, so send people there rather than quoting a link."
             }
           },
-          "soldToActiveMedianRatio": 0.28,
+          "soldToActiveMedianRatio": 0.49,
           "qualityFlags": [
-            "sold_active_median_divergence_over_2x"
+            "sold_active_median_divergence_over_2x",
+            "stale_over_28_days"
           ]
         },
         "english": {
@@ -2290,17 +2291,18 @@
             "basis": "completed_sales",
             "market": "eBay",
             "currency": "USD",
-            "medianUsd": 80,
-            "p25Usd": 78,
-            "p75Usd": 109,
-            "sampleSize": 8,
-            "sampleCollectedOn": "2026-12-14",
-            "ageDaysAtDatasetUpdate": 8
+            "medianUsd": 96,
+            "p25Usd": 82,
+            "p75Usd": 110,
+            "sampleSize": 6,
+            "sampleCollectedOn": "2026-10-26",
+            "ageDaysAtDatasetUpdate": 57
           },
           "activeAsk": null,
           "soldToActiveMedianRatio": null,
           "qualityFlags": [
-            "active_ask_sample_insufficient_or_invalid"
+            "active_ask_sample_insufficient_or_invalid",
+            "stale_over_28_days"
           ]
         },
         "english": {
@@ -2308,10 +2310,10 @@
             "basis": "completed_sales",
             "market": "eBay",
             "currency": "USD",
-            "medianUsd": 284,
+            "medianUsd": 282,
             "p25Usd": 264,
-            "p75Usd": 323,
-            "sampleSize": 10,
+            "p75Usd": 308,
+            "sampleSize": 12,
             "sampleCollectedOn": "2026-12-17",
             "ageDaysAtDatasetUpdate": 5
           },
@@ -2337,7 +2339,7 @@
               "note": "Lowest verified total (item price + shipping to the US) among active eBay listings on observedOn. The live link to this listing is on liveLinkPage, which is refreshed daily; listings sell out, so send people there rather than quoting a link."
             }
           },
-          "soldToActiveMedianRatio": 0.89,
+          "soldToActiveMedianRatio": 0.88,
           "qualityFlags": []
         }
       },
@@ -2624,10 +2626,10 @@
             "basis": "completed_sales",
             "market": "eBay",
             "currency": "USD",
-            "medianUsd": 78,
-            "p25Usd": 69,
+            "medianUsd": 76,
+            "p25Usd": 67,
             "p75Usd": 80,
-            "sampleSize": 7,
+            "sampleSize": 6,
             "sampleCollectedOn": "2026-11-06",
             "ageDaysAtDatasetUpdate": 46
           },
@@ -2653,7 +2655,7 @@
               "note": "Lowest verified total (item price + shipping to the US) among active eBay listings on observedOn. The live link to this listing is on liveLinkPage, which is refreshed daily; listings sell out, so send people there rather than quoting a link."
             }
           },
-          "soldToActiveMedianRatio": 0.72,
+          "soldToActiveMedianRatio": 0.7,
           "qualityFlags": [
             "stale_over_28_days"
           ]
@@ -3013,7 +3015,7 @@
             "currency": "USD",
             "medianUsd": 90,
             "p25Usd": 90,
-            "p75Usd": 100,
+            "p75Usd": 108,
             "sampleSize": 16,
             "sampleCollectedOn": "2026-12-18",
             "ageDaysAtDatasetUpdate": 4
@@ -3736,12 +3738,12 @@
             "basis": "completed_sales",
             "market": "eBay",
             "currency": "USD",
-            "medianUsd": 120,
-            "p25Usd": 104,
-            "p75Usd": 120,
-            "sampleSize": 12,
-            "sampleCollectedOn": "2026-12-06",
-            "ageDaysAtDatasetUpdate": 16
+            "medianUsd": 137,
+            "p25Usd": 99,
+            "p75Usd": 159,
+            "sampleSize": 7,
+            "sampleCollectedOn": "2026-10-30",
+            "ageDaysAtDatasetUpdate": 53
           },
           "activeAsk": {
             "basis": "active_asking_prices",
@@ -3765,8 +3767,10 @@
               "note": "Lowest verified total (item price + shipping to the US) among active eBay listings on observedOn. The live link to this listing is on liveLinkPage, which is refreshed daily; listings sell out, so send people there rather than quoting a link."
             }
           },
-          "soldToActiveMedianRatio": 0.52,
-          "qualityFlags": []
+          "soldToActiveMedianRatio": 0.59,
+          "qualityFlags": [
+            "stale_over_28_days"
+          ]
         },
         "english": {
           "sold": {
@@ -4478,12 +4482,12 @@
             "basis": "completed_sales",
             "market": "eBay",
             "currency": "USD",
-            "medianUsd": 100,
-            "p25Usd": 77,
-            "p75Usd": 111,
-            "sampleSize": 25,
-            "sampleCollectedOn": "2026-12-19",
-            "ageDaysAtDatasetUpdate": 3
+            "medianUsd": 109,
+            "p25Usd": 100,
+            "p75Usd": 138,
+            "sampleSize": 15,
+            "sampleCollectedOn": "2026-12-18",
+            "ageDaysAtDatasetUpdate": 4
           },
           "activeAsk": {
             "basis": "active_asking_prices",
@@ -4507,7 +4511,7 @@
               "note": "Lowest verified total (item price + shipping to the US) among active eBay listings on observedOn. The live link to this listing is on liveLinkPage, which is refreshed daily; listings sell out, so send people there rather than quoting a link."
             }
           },
-          "soldToActiveMedianRatio": 0.63,
+          "soldToActiveMedianRatio": 0.68,
           "qualityFlags": []
         },
         "english": {
@@ -5173,10 +5177,10 @@
             "basis": "completed_sales",
             "market": "eBay",
             "currency": "USD",
-            "medianUsd": 92,
-            "p25Usd": 84,
-            "p75Usd": 98,
-            "sampleSize": 7,
+            "medianUsd": 91,
+            "p25Usd": 82,
+            "p75Usd": 99,
+            "sampleSize": 6,
             "sampleCollectedOn": "2026-12-14",
             "ageDaysAtDatasetUpdate": 8
           },
@@ -5202,7 +5206,7 @@
               "note": "Lowest verified total (item price + shipping to the US) among active eBay listings on observedOn. The live link to this listing is on liveLinkPage, which is refreshed daily; listings sell out, so send people there rather than quoting a link."
             }
           },
-          "soldToActiveMedianRatio": 0.89,
+          "soldToActiveMedianRatio": 0.88,
           "qualityFlags": []
         },
         "english": {
@@ -5479,9 +5483,9 @@
             "basis": "completed_sales",
             "market": "eBay",
             "currency": "USD",
-            "medianUsd": 81,
-            "p25Usd": 78,
-            "p75Usd": 85,
+            "medianUsd": 85,
+            "p25Usd": 79,
+            "p75Usd": 95,
             "sampleSize": 11,
             "sampleCollectedOn": "2026-12-21",
             "ageDaysAtDatasetUpdate": 1
@@ -5508,7 +5512,7 @@
               "note": "Lowest verified total (item price + shipping to the US) among active eBay listings on observedOn. The live link to this listing is on liveLinkPage, which is refreshed daily; listings sell out, so send people there rather than quoting a link."
             }
           },
-          "soldToActiveMedianRatio": 0.79,
+          "soldToActiveMedianRatio": 0.83,
           "qualityFlags": []
         },
         "english": {
@@ -5805,9 +5809,9 @@
             "market": "eBay",
             "currency": "USD",
             "medianUsd": 79,
-            "p25Usd": 75,
-            "p75Usd": 82,
-            "sampleSize": 61,
+            "p25Usd": 74,
+            "p75Usd": 85,
+            "sampleSize": 54,
             "sampleCollectedOn": "2026-12-22",
             "ageDaysAtDatasetUpdate": 0
           },
@@ -5841,10 +5845,10 @@
             "basis": "completed_sales",
             "market": "eBay",
             "currency": "USD",
-            "medianUsd": 258,
+            "medianUsd": 255,
             "p25Usd": 244,
-            "p75Usd": 278,
-            "sampleSize": 158,
+            "p75Usd": 276,
+            "sampleSize": 154,
             "sampleCollectedOn": "2026-12-21",
             "ageDaysAtDatasetUpdate": 1
           },
@@ -5870,7 +5874,7 @@
               "note": "Lowest verified total (item price + shipping to the US) among active eBay listings on observedOn. The live link to this listing is on liveLinkPage, which is refreshed daily; listings sell out, so send people there rather than quoting a link."
             }
           },
-          "soldToActiveMedianRatio": 0.92,
+          "soldToActiveMedianRatio": 0.91,
           "qualityFlags": []
         }
       },
@@ -6140,7 +6144,7 @@
             "medianUsd": 195,
             "p25Usd": 180,
             "p75Usd": 200,
-            "sampleSize": 388,
+            "sampleSize": 387,
             "sampleCollectedOn": "2026-12-22",
             "ageDaysAtDatasetUpdate": 0
           },
@@ -6733,12 +6737,12 @@
             "basis": "completed_sales",
             "market": "eBay",
             "currency": "USD",
-            "medianUsd": 100,
-            "p25Usd": 100,
-            "p75Usd": 140,
+            "medianUsd": 179,
+            "p25Usd": 141,
+            "p75Usd": 221,
             "sampleSize": 6,
-            "sampleCollectedOn": "2026-12-21",
-            "ageDaysAtDatasetUpdate": 1
+            "sampleCollectedOn": "2026-10-19",
+            "ageDaysAtDatasetUpdate": 64
           },
           "activeAsk": {
             "basis": "active_asking_prices",
@@ -6762,9 +6766,9 @@
               "note": "Lowest verified total (item price + shipping to the US) among active eBay listings on observedOn. The live link to this listing is on liveLinkPage, which is refreshed daily; listings sell out, so send people there rather than quoting a link."
             }
           },
-          "soldToActiveMedianRatio": 0.35,
+          "soldToActiveMedianRatio": 0.62,
           "qualityFlags": [
-            "sold_active_median_divergence_over_2x"
+            "stale_over_28_days"
           ]
         },
         "english": {
@@ -7036,12 +7040,12 @@
             "basis": "completed_sales",
             "market": "eBay",
             "currency": "USD",
-            "medianUsd": 120,
-            "p25Usd": 111,
-            "p75Usd": 120,
-            "sampleSize": 8,
-            "sampleCollectedOn": "2026-12-13",
-            "ageDaysAtDatasetUpdate": 9
+            "medianUsd": 115,
+            "p25Usd": 112,
+            "p75Usd": 115,
+            "sampleSize": 6,
+            "sampleCollectedOn": "2026-11-21",
+            "ageDaysAtDatasetUpdate": 31
           },
           "activeAsk": {
             "basis": "active_asking_prices",
@@ -7065,8 +7069,10 @@
               "note": "Lowest verified total (item price + shipping to the US) among active eBay listings on observedOn. The live link to this listing is on liveLinkPage, which is refreshed daily; listings sell out, so send people there rather than quoting a link."
             }
           },
-          "soldToActiveMedianRatio": 1.14,
-          "qualityFlags": []
+          "soldToActiveMedianRatio": 1.1,
+          "qualityFlags": [
+            "stale_over_28_days"
+          ]
         },
         "english": {
           "sold": {
@@ -7388,9 +7394,9 @@
             "market": "eBay",
             "currency": "USD",
             "medianUsd": 105,
-            "p25Usd": 95,
-            "p75Usd": 120,
-            "sampleSize": 9,
+            "p25Usd": 93,
+            "p75Usd": 139,
+            "sampleSize": 7,
             "sampleCollectedOn": "2026-12-01",
             "ageDaysAtDatasetUpdate": 21
           },
@@ -8008,10 +8014,10 @@
             "basis": "completed_sales",
             "market": "eBay",
             "currency": "USD",
-            "medianUsd": 85,
+            "medianUsd": 89,
             "p25Usd": 77,
             "p75Usd": 91,
-            "sampleSize": 40,
+            "sampleSize": 36,
             "sampleCollectedOn": "2026-12-20",
             "ageDaysAtDatasetUpdate": 2
           },
@@ -8037,7 +8043,7 @@
               "note": "Lowest verified total (item price + shipping to the US) among active eBay listings on observedOn. The live link to this listing is on liveLinkPage, which is refreshed daily; listings sell out, so send people there rather than quoting a link."
             }
           },
-          "soldToActiveMedianRatio": 0.81,
+          "soldToActiveMedianRatio": 0.84,
           "qualityFlags": []
         },
         "english": {
@@ -8045,10 +8051,10 @@
             "basis": "completed_sales",
             "market": "eBay",
             "currency": "USD",
-            "medianUsd": 217,
-            "p25Usd": 195,
+            "medianUsd": 220,
+            "p25Usd": 197,
             "p75Usd": 238,
-            "sampleSize": 68,
+            "sampleSize": 66,
             "sampleCollectedOn": "2026-12-22",
             "ageDaysAtDatasetUpdate": 0
           },
@@ -8074,7 +8080,7 @@
               "note": "Lowest verified total (item price + shipping to the US) among active eBay listings on observedOn. The live link to this listing is on liveLinkPage, which is refreshed daily; listings sell out, so send people there rather than quoting a link."
             }
           },
-          "soldToActiveMedianRatio": 0.79,
+          "soldToActiveMedianRatio": 0.8,
           "qualityFlags": []
         }
       },

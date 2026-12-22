@@ -34,6 +34,8 @@ const KOREAN = /korean/i;
 const { OTHER_GAME } = require("./other-game-words");
 // 낱팩을 팔면서 설명에 "from a fresh booster box" 를 적는 매물. 박스 시세에 섞이면 안 된다.
 const SINGLE_PACK = /\bbooster pack\b(?!s)/i;
+// N박스 묶음·파손 — 적재와 같은 규칙(box-condition-words.js). 2026-12-22.
+const { conditionDrop } = require("./box-condition-words");
 
 const dry = process.argv.includes("--dry");
 const ledger = JSON.parse(fs.readFileSync(ledgerPath, "utf8"));
@@ -53,6 +55,7 @@ for (const [code, eds] of Object.entries(ledger.sets || {})) {
     if (KOREAN.test(r.title || "")) { moved.toExcluded.push({ code, from: "jp", ...r }); continue; }
     if (OTHER_GAME.test(r.title || "")) { moved.toExcluded.push({ code, from: "jp", ...r, reason: "other-game" }); continue; }
     if (SINGLE_PACK.test(r.title || "")) { moved.toExcluded.push({ code, from: "jp", ...r, reason: "single-pack" }); continue; }
+    if (conditionDrop(r.title)) { moved.toExcluded.push({ code, from: "jp", ...r, reason: conditionDrop(r.title) }); continue; }
     if (EN_ONLY_TRAIT.test(r.title || "")) {
       moved.toEn.push({ code, id: r.id, unit: r.unit, title: (r.title || "").slice(0, 70) });
       if (!enIds.has(r.id)) { eds.en.push(r); enIds.add(r.id); }
@@ -67,6 +70,7 @@ for (const [code, eds] of Object.entries(ledger.sets || {})) {
     if (KOREAN.test(r.title || "")) { moved.toExcluded.push({ code, from: "en", ...r }); return false; }
     if (OTHER_GAME.test(r.title || "")) { moved.toExcluded.push({ code, from: "en", ...r, reason: "other-game" }); return false; }
     if (SINGLE_PACK.test(r.title || "")) { moved.toExcluded.push({ code, from: "en", ...r, reason: "single-pack" }); return false; }
+    if (conditionDrop(r.title)) { moved.toExcluded.push({ code, from: "en", ...r, reason: conditionDrop(r.title) }); return false; }
     return true;
   });
 
@@ -108,6 +112,12 @@ if (moved.toEn.length || moved.toExcluded.length || moved.requantified.length) {
     requantified: moved.requantified.length,
     reason: "Sellers had declared English-edition boxes as Japanese; White/Blue Bottom and Wave 1/2 are English-only physical traits. Korean-edition boxes do not belong in a ledger that tracks only the Japanese and English editions. Records were moved, never deleted.",
   });
+  const cd = moved.toExcluded.filter((r) => r.reason === "condition" || r.reason === "multi-set");
+  if (cd.length) ledger.repairs.push({
+    date: today,
+    excluded: cd.length,
+    reason: "Sales whose title says the box is not a factory-sealed single box (an N-box set recorded as one box, or a damaged/dented box) were moved to excluded with reason condition or multi-set (tools/box-condition-words.js).",
+  });
   const og = moved.toExcluded.filter((r) => r.reason === "other-game");
   if (og.length) ledger.repairs.push({
     date: today,
@@ -124,5 +134,6 @@ const out = {
   requantifiedSamples: moved.requantified.slice(0, 5),
   dryRun: dry,
 };
-if (!dry) fs.writeFileSync(ledgerPath, JSON.stringify(ledger, null, 1) + "\n", "utf8");
+// 적재(box-sold-ingest)와 같은 한 줄 저장 — 들여쓰기로 쓰면 파일이 1.9MB→2.6MB 로 커지고 diff 가 통째로 바뀐다(2026-12-22).
+if (!dry) fs.writeFileSync(ledgerPath, JSON.stringify(ledger) + "\n", "utf8");
 console.log(JSON.stringify(out, null, 1));

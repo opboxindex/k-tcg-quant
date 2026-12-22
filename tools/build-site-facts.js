@@ -115,7 +115,8 @@ function keyFactsModel(src, code, ed) {
   if (cl) sources.push({ key: "cardList", en: "card list", ko: "카드 리스트", url: cl.url, checked: cl.checked || null });
   return {
     code, ed,
-    sold: last ? { median: last.median, n: last.n ?? null, d: last.d, windowDays: (ser.windowDays || {})[ed] || null, reprint: ed === "en" && N.enIsReprint(ser) } : null,
+    // recent14 = 최근 2주 중앙값(이상치 제외·4건 이상) — 홈 딜이 현재가보다 낮으면 이 값으로 할인폭을 잰다(packs.js dealRef, 2026-12-22).
+    sold: last ? { median: last.median, n: last.n ?? null, d: last.d, windowDays: (ser.windowDays || {})[ed] || null, reprint: ed === "en" && N.enIsReprint(ser), recent14: (ser.recent14 && ser.recent14[ed]) || null } : null,
     soldReleased: !!(ser.release && ser.release[ed] && (!sold.asOf || ser.release[ed] <= sold.asOf)),
     boxConfigStated: sf.boxConfig ? sf.boxConfig.stated !== false : null,
     ask: lowestAsk(src, s, ed),

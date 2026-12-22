@@ -103,7 +103,19 @@ function isEnglishSealedBoosterBoxTitle(title, code) {
   return positive.every((pattern) => pattern.test(value)) && !negative.some((pattern) => pattern.test(value));
 }
 
+// 판매완료(sold) 검색 카드의 판매자(s)·발송지(loc, 미국 밖이면 "from <나라>" 의 나라) — 2026-12-22.
+// 현재 매물만 위 규칙으로 막고 판매완료 원장에는 같은 판매자가 그대로 들어가, OP-05·EB-02 일본판 시세가 끌려 내려갔다
+// (pengsupply $99~140 = 7/8 차단한 중국 판매자의 미국 창고 발송 · 홍콩 partio26·hkyeeh $118~124, 상품 페이지에서 확인).
+// 현재 매물과 같은 차단 목록·패턴을 쓴다 — 한 판매자가 한쪽에선 막히고 다른 쪽에선 시세가 되지 않게.
+const excludedLocationNames = /\b(china|hong kong|macau|macao)\b/i;
+function isExcludedSoldSeller(meta) {
+  if (!meta) return false;
+  const s = String(meta.s || "").toLowerCase();
+  return excludedLocationNames.test(String(meta.loc || "")) || (!!s && (excludedSellerUsernames.has(s) || excludedSellerPattern.test(s)));
+}
+
 module.exports = {
+  isExcludedSoldSeller,
   isExcludedEbaySellerOrLocation,
   isJapaneseSealedBoosterBoxTitle,
   isEnglishSealedBoosterBoxTitle,

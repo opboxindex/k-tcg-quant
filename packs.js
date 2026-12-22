@@ -203,7 +203,7 @@ const DATA_URLS = [
   "https://opboxindex.com/data/onepiece-packs.json",
 ];
 const SITE_BASE = "https://opboxindex.com";
-const DATA_VERSION = "20261222c";
+const DATA_VERSION = "20261222d";
 
 // 경매 중계기(Cloudflare Worker) 주소. 정적 호스팅이라 실시간 경매는 이 중계기를 통해서만 온다.
 // 비어 있으면 경매 섹션은 통째로 숨는다 — 빈 상자를 띄워 레이아웃만 밀어내지 않기 위함.
@@ -1078,6 +1078,12 @@ function renderTickerBoard() {
 // 실거래 중앙값이 "현재가"인가 — 표·세트 페이지와 같은 판정. build-box-sold-series.js 가 current(기준일로부터 28일 이내 + 발매된 판)를
 // 계산한 자리에서 boxMarket.<판>.ebaySold.current 로 같이 적는다. 여기서 날짜를 다시 세지 않는다 — 2026-12-11 까지 딜만 45일이라
 // 표에는 "—"인 세트(OP-08 일본판, 11-04 중앙값)가 딜에서는 "최근 실거래 $79"로 나올 수 있었다.
+// 홈 딜의 비교 기준 — 현재가(창 중앙값)와 최근 2주 중앙값 중 낮은 쪽. 2026-12-22: 창 중앙값만 쓰면 값이 내리는 세트에서
+// 할인폭이 부풀었다(EB-02 영문판 "$699 대비 25%" — 최근 2주 판매는 $543 안팎). 2주 값은 build-box-sold-series 가 4건 이상일 때만 싣는다.
+function dealRef(so) {
+  const r = so.recent14;
+  return r && r.median != null && r.median < so.median ? { v: r.median, n: r.n, to: r.to, two: true } : { v: so.median, n: so.sampleSize, to: so.updated, two: false };
+}
 function soldCurrent(so) {
   return !!(so && so.median != null && (so.sampleSize || 0) >= 3 && so.current === true);
 }
@@ -1109,8 +1115,9 @@ function renderTodayDeals() {
     const bm = set?.boxMarket?.[ed];
     const m = bm?.ebayActive, so = bm?.ebaySold, b = verifiedBest(m);   // 개봉 박스(2026-09-22)·표본 3건 미만 매물은 딜이 아니다
     if (!b || !soldCurrent(so)) continue;
-    if (!(b.total < so.median)) continue;
-    deals.push({ code, ed, name: set.nameEn || set.nameKo || code, total: b.total, sold: so.median, soldN: so.sampleSize, soldTo: String(so.updated).slice(5, 10), mid: m.middle, asks: m.sampleSize || 0, currency: so.currency || m.currency || "USD", url: b.url, image: b.image || "", country: b.country || "", shipping: Number(b.shipping) || 0, save: so.median - b.total });
+    const ref = dealRef(so);
+    if (!(b.total < ref.v)) continue;
+    deals.push({ code, ed, name: set.nameEn || set.nameKo || code, total: b.total, sold: ref.v, soldTwo: ref.two, soldN: ref.n, soldTo: String(ref.to).slice(5, 10), mid: m.middle, asks: m.sampleSize || 0, currency: so.currency || m.currency || "USD", url: b.url, image: b.image || "", country: b.country || "", shipping: Number(b.shipping) || 0, save: ref.v - b.total });
   }
   renderSuppliesStrip();
   el.classList.toggle("isEmpty", !deals.length);
@@ -1139,7 +1146,7 @@ function renderTodayDeals() {
         ${art}
         <span class="dealBody">
           <span class="dealSet"><b>${d.code}</b> ${escapeHtml(d.name)}<span class="dealEd">${d.ed === "en" ? t("영문판", "English") : t("일본판", "Japanese")}</span></span>
-          <span class="dealPriceRow"><span class="dealPrice">${fmt(d.total, d.currency)}</span><span class="dealWas">${t("최근 실거래", "recent sold")} ${fmt(d.sold, d.currency)}</span></span>
+          <span class="dealPriceRow"><span class="dealPrice">${fmt(d.total, d.currency)}</span><span class="dealWas">${d.soldTwo ? t("최근 2주 실거래", "2-week sold") : t("최근 실거래", "recent sold")} ${fmt(d.sold, d.currency)}</span></span>
           <span class="dealSave">−${fmt(d.save, d.currency)} · ${t(`실거래 대비 ${pct}% 저렴`, `${pct}% under recent sold`)} <small>${t(`(${d.soldTo}까지 ${d.soldN}건)`, `(${d.soldN} sales to ${d.soldTo})`)}</small></span>
           <span class="dealMeta">${t(`${countryLabel(d.country)} 발송`, `Ships from ${countryLabel(d.country)}`)} · ${ship}${asks}</span>
         </span>
@@ -1334,7 +1341,8 @@ function fillPackSparks() {
     if (pts.length >= 3) {
       const vs = pts.map((p) => p.median);
       const lo = Math.min(...vs), hi = Math.max(...vs);
-      const W = 64, H = 18, PAD = 2.5;
+      // 2026-12-22 소유자 "그래프 보고 흐름을 바로 알아보게": 64×18 → 카드 폭 선(120×30)에 방향 색 옅은 면을 깐다.
+      const W = 120, H = 30, PAD = 3;
       // 세로 폭은 값의 8% 이상 — 박스 차트(box-chart.js)와 같은 최소 축 폭. 1% 흔들림이 칩 높이를 다 채워 급등락처럼 보이지 않게.
       const mid = (hi + lo) / 2, span = Math.max(hi - lo, mid * 0.08) || 1;
       const y = (v) => PAD + (1 - (v - (mid - span / 2)) / span) * (H - PAD * 2);
@@ -1348,7 +1356,11 @@ function fillPackSparks() {
       const gapLines = xy.slice(1).map(([x], i) => (ts[i + 1] - ts[i] > 7.5 * 864e5
         ? `<line x1="${(xy[i][0] + 1.5).toFixed(1)}" y1="${H - 1}" x2="${(x - 1.5).toFixed(1)}" y2="${H - 1}" style="stroke:var(--muted,#a09c94)" stroke-width="1" stroke-dasharray="1.5 2" opacity=".7"/>`
         : "")).join("");
-      svg = `<svg class="packSpark" viewBox="0 0 ${W} ${H}" aria-hidden="true">${gapLines}<path d="${d}" fill="none" stroke="${color}" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${lx.toFixed(1)}" cy="${ly.toFixed(1)}" r="2" fill="${color}"/></svg>`;
+      // 면은 이어진 구간마다 따로 — 빈 주를 메우지 않는다(선과 같은 규칙).
+      const segs = [];
+      xy.forEach((p, i) => { if (!i || ts[i] - ts[i - 1] > 7.5 * 864e5) segs.push([]); segs[segs.length - 1].push(p); });
+      const area = segs.filter((s) => s.length >= 2).map((s) => "M" + s[0][0].toFixed(1) + " " + H + s.map(([x, yy]) => "L" + x.toFixed(1) + " " + yy.toFixed(1)).join("") + "L" + s[s.length - 1][0].toFixed(1) + " " + H + "Z").join("");
+      svg = `<svg class="packSpark" viewBox="0 0 ${W} ${H}" aria-hidden="true">${area ? `<path class="packArea" d="${area}" fill="${color}" fill-opacity=".14" stroke="none"/>` : ""}${gapLines}<path d="${d}" fill="none" stroke="${color}" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${lx.toFixed(1)}" cy="${ly.toFixed(1)}" r="2.4" fill="${color}"/></svg>`;
     }
     const now = hasNow ? `<span class="packNow"><i class="packEd">JP</i>$${b.nowUsd}</span>` : "";
     const chg = stale ? (lastD ? `<small class="packAsOf">${lastD.slice(5).replace("-", "/")}</small>` : "")

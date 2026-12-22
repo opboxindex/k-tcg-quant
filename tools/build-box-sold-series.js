@@ -24,6 +24,11 @@ const path = require("node:path");
 const ROOT = path.join(__dirname, "..");
 const ledgerPath = path.join(ROOT, "data", "box-sold-ledger.json");
 const seriesPath = path.join(ROOT, "data", "box-sold-series.json");
+// 판매자 차단 — 2026-12-22. 현재 매물과 같은 규칙으로 차단된 판매자·발송지(중국·홍콩)의 판매는 시세에 넣지 않는다(ebay-listing-filters 주석).
+// 판매자를 모르는 판매(지도 없음)는 판정 근거가 없어 그대로 둔다.
+const { isExcludedSoldSeller } = require("./ebay-listing-filters");
+const SELLERS = (() => { try { return JSON.parse(fs.readFileSync(path.join(ROOT, "data", "box-sold-sellers.json"), "utf8")).items || {}; } catch { return {}; } })();
+const blockedSeller = (r) => isExcludedSoldSeller(SELLERS[String((r && r.id) || "")]);
 
 // 창 길이는 **계열마다** 정한다. 세트별 거래 밀도가 10배 넘게 차이 나기 때문이다:
 // OP-01 영문판은 4주에 30건 가까이 팔리는데 OP-03 일본판은 4주에 3건도 안 된다.
@@ -411,7 +416,9 @@ let monthPoints = 0;
 let dayPoints = 0;
 const preReleaseExcluded = {};
 let outlierSales = 0, outlierPoints = 0, widenedPoints = 0;
-for (const [code, all] of Object.entries(ledger.sets || {})) {
+for (const [code, all0] of Object.entries(ledger.sets || {})) {
+  // 차단 판매자·발송지 판매는 여기서 한 번에 뺀다 — 시세·거래량·발매 전 요약이 모두 같은 판매 집합을 본다(2026-12-22).
+  const all = { ...all0, jp: (all0.jp || []).filter((r) => !blockedSeller(r)), en: (all0.en || []).filter((r) => !blockedSeller(r)) };
   const release = releaseFor(code);
   const sJp = splitAtRelease(all.jp, release.jp), sEn = splitAtRelease(all.en, release.en);
   const eds = { jp: sJp.post, en: sEn.post };   // 아래는 전부 발매일 당일부터의 판매만 본다
@@ -430,11 +437,21 @@ for (const [code, all] of Object.entries(ledger.sets || {})) {
     const o = rs.filter((r) => r.out).map((r) => ({ d: r.d, id: r.id, unit: Math.round(r.unit * 100) / 100 }));
     if (o.length) { outliers[k] = o; outlierSales += o.length; }
   }
+  // 최근 2주 중앙값 — 2026-12-22. 홈 딜이 할인폭을 재는 기준(packs.js dealRef). 창 중앙값(28~56일)은 내리는 시장에서 늦어
+  // 딜 4개 중 3개의 할인폭이 부풀었다(EB-02 영문판 "$699 대비 25%" — 최근 2주 판매는 $543 안팎). 이상치는 빼고, 4건 미만이면 내지 않는다.
+  const recent14 = (rs) => {
+    const live = rs.filter((r) => !r.out);
+    if (!live.length) return null;
+    const end = live[live.length - 1].t;
+    const w = live.filter((r) => r.t > end - 14 * DAY);
+    return w.length >= 4 ? { median: Math.round(quant(w.map((r) => r.unit), 0.5) * 100) / 100, n: w.length, to: live[live.length - 1].d } : null;
+  };
   const fJp = countsFrom(jp.points, mJp, dJp), fEn = countsFrom(en.points, mEn, dEn), fBlue = countsFrom(enBlue.points, mEnBlue, dEnBlue);
   sets[code] = {
     // 기존 키(jp/en)는 그대로 둔다 — 주간이 기본 보기이고, 이 키를 읽는 곳이 여럿이다.
     jp: jp.points, en: en.points, enBlue: enBlue.points,
     windowDays: { jp: jp.windowDays, en: en.windowDays, enBlue: enBlue.windowDays },
+    recent14: { jp: recent14(sales.jp), en: recent14(sales.en) },
     monthly: { jp: mJp, en: mEn, enBlue: mEnBlue },
     // 다 끝난 달의 말일 점({d: 말일, median, n}) — 시장 월간 표가 쓴다. 진행 중인 달은 없다(그 달은 current).
     monthEnd: { jp: jp.monthEnd, en: en.monthEnd },
@@ -490,6 +507,7 @@ const store = {
   note: `Rolling median of individual completed eBay sales of sealed One Piece booster boxes, sampled every ${STEP_DAYS} days and dated by SALE date (not collection date). The averaging window is chosen per series (${MIN_WINDOW}-${MAX_WINDOW} days) so that each point rests on roughly ${TARGET_N} sales, because sales volume differs more than tenfold between sets; each series records the window it used. Rebuilt from data/box-sold-ledger.json on every run, so a change in how listings are collected cannot show up as a price move. Windows with fewer than ${MIN_N} sales are omitted rather than estimated. Only fixed-price (Buy It Now) sales are included; auction results are collected separately and excluded, because an auction that draws no bidding closes far below the going rate. Sales dated before an edition's official release date (pre-orders) are excluded from the sold series and summarized separately per set under preRelease (median only when at least ${PRE_MIN_LISTINGS} different listings sold). current is the latest point when the edition is released and that point is within ${STALE_DAYS} days of asOf, otherwise null. Prices are per box in USD. A monthly view (median of every sale within each calendar month, minimum ${MONTH_MIN_N} sales) is included alongside, because sets with wide dispersion between individual sales are steadier when grouped by month. Outlier sales (listed per set under outliers) are left out of medians: a sale is an outlier when it lies more than ${OUT_K} x max(1.4826 x MAD, ${OUT_FLOOR * 100}% of median) from the median of both the ${OUT_REF_DAYS} days before and the ${OUT_REF_DAYS} days after its sale date, each side holding at least ${OUT_REF_MIN} sales. out = sales left out of that point; win = that point's window in days when it was lengthened (up to ${MAX_WINDOW} days, ${RARE_MAX_WINDOW} for the first-print series) to keep ${MIN_N} sales after leaving outliers out; when even that falls short, the point is omitted. vol and counts include outliers.`,
   window: { targetSales: TARGET_N, minDays: MIN_WINDOW, maxDays: MAX_WINDOW, stepDays: STEP_DAYS, minSales: MIN_N, basis: "sold", datedBy: "saleDate", fromRelease: true },
   // 2026-10-15 — 판정 기준은 markOutliers 주석 참고. 숫자를 바꾸면 test-box-sold-filters.js 6절이 OP-07·발매 주 사례로 다시 검증한다.
+  sellerRule: { rule: "tools/ebay-listing-filters.js isExcludedSoldSeller", map: "data/box-sold-sellers.json", knownSellers: Object.keys(SELLERS).length },
   outlierRule: { method: "two-sided Hampel", k: OUT_K, madToSigma: MAD_TO_SIGMA, scaleFloor: OUT_FLOOR, refDays: OUT_REF_DAYS, refMinSales: OUT_REF_MIN },
   builtFrom: { ledger: "data/box-sold-ledger.json", updated: ledger.updated || today },
   updated: today,
@@ -526,6 +544,8 @@ fs.writeFileSync(seriesPath, JSON.stringify(store, null, 1) + "\n", "utf8");
           windowDays: (node.windowDays && node.windowDays[ed]) || undefined,
           // 표의 "현재가"와 같은 판정(위 current: 기준일로부터 STALE_DAYS 이내 + 발매된 판) — 홈 딜·두 숫자 패널이 이 값을 읽는다(packs.js soldCurrent).
           current: !!(node.current && node.current[ed]),
+          // 최근 2주 중앙값(이상치 제외, 4건 이상일 때만) — 홈 딜 기준(packs.js dealRef).
+          recent14: (node.recent14 && node.recent14[ed]) || undefined,
         };
         synced++;
       } else if (target.boxMarket[ed].ebaySold) {

@@ -29,6 +29,9 @@ const { stripSingleBoxCase, boxQuantity, ACCESSORY_ONLY } = require("./box-case-
 const ROOT = path.join(__dirname, "..");
 const dataPath = path.join(ROOT, "data", "onepiece-packs.json");
 const ledgerPath = path.join(ROOT, "data", "box-sold-ledger.json");
+// 판매자 지도 — 2026-12-22. 판매완료 카드에 보이는 판매자 이름·발송지(미국 밖만 "from <나라>")를 매물 id 별로 쌓는다.
+// 원장(append-only)은 그대로 두고, 시세를 만들 때(build-box-sold-series) 현재 매물과 같은 차단 규칙(isExcludedSoldSeller)으로 뺀다.
+const sellersPath = path.join(ROOT, "data", "box-sold-sellers.json");
 
 // BOOSTER(/booster box/)가 이미 단품 카드·팩을 배제하므로 여기선 "박스인데 단일 봉인박스가 아닌"
 // 신호만 거른다. ⚠️ "packs"(박스는 24팩을 담는다)·"card"("Card Game" 정품 박스명)를 넣으면 정상 박스가
@@ -64,6 +67,7 @@ const NOT_SEALED = /\bopened\b(?!\s+live)|\bopen\s+(?:box|packs?)\b|\bcut\s*seal
 //   실측: "Sealed Japanese OP-10 ... Booster Box Please Read Descrip." $50.31, "Japanese PRB-01 Booster Box ... Read Descrip" $55.35
 //   — 두 건 모두 이베이 상품 페이지의 상태가 Open Box/Used 였다(2026-12-11 확인). 제목의 "Sealed" 를 믿을 수 없는 경우다.
 const READ_DESC = /\bread\s+desc/i;
+const { conditionDrop } = require("./box-condition-words");
 // 팩 수를 적었는데 한 박스(20~24팩)보다 적으면 낱팩 묶음이다: "10 Pack ...", "4X PACK ...", "+ Anniversary Pack x4".
 const PACK_COUNT = /\b(\d{1,2})\s*x?\s*packs?\b|\bpacks?\s*x\s*(\d{1,2})\b/i;
 const SET_CODE = /\b(OP|EB|PRB|ST)[-\s]?(\d{2})\b/gi;
@@ -183,6 +187,8 @@ function judgeItem(item, targetCode, fxUsdKrw, nameMap, declaredEd, fmt) {
   if (SINGLE_PACK.test(t)) return { drop: "single-pack" };
   if (NOT_SEALED.test(t)) return { drop: "not-sealed" };
   if (READ_DESC.test(t)) return { drop: "read-description" };
+  const cond = conditionDrop(t);   // N박스 묶음·파손(box-condition-words.js, 2026-12-22)
+  if (cond) return { drop: cond };
   const packs = t.match(PACK_COUNT);
   if (packs && Number(packs[1] || packs[2]) < 20) return { drop: "pack-lot" };
   if (ACCESSORY_ONLY.test(t)) return { drop: "accessory-only" };
@@ -275,6 +281,10 @@ function main(dumpFile) {
   let ledger;
   try { ledger = JSON.parse(fs.readFileSync(ledgerPath, "utf8")); } catch { ledger = { sets: {} }; }
   ledger.sets = ledger.sets || {};
+  let sellers;
+  try { sellers = JSON.parse(fs.readFileSync(sellersPath, "utf8")); } catch { sellers = {}; }
+  sellers.items = sellers.items || {};
+  let sellersAdded = 0;
   // 중복 키는 **매물 id + 판매일**이다 — 2026-08-25 수정.
   // 종전엔 id 만 봤다. 그런데 eBay 의 sold 검색은 매물 하나를 한 줄로 보여주고 날짜는 **최근 판매일**만 싣는다.
   // 재고가 여러 개인 매물(다량 판매자)은 같은 id 로 여러 번 팔리는데, id 만으로 걸러서
@@ -328,6 +338,7 @@ function main(dumpFile) {
     const seen = { jp: [], en: [] };
     let appended = 0;
     for (const item of page.items || []) {
+      if (item && item.id && item.s && !sellers.items[String(item.id)]) { sellers.items[String(item.id)] = { s: String(item.s).slice(0, 60), loc: String(item.loc || "").slice(0, 40), seen: today }; sellersAdded++; }
       // 덤프가 Language 패싯으로 수집됐다고 표시한 경우에만 신고값을 쓴다.
       // 구 덤프(langFacet 없음)는 종전대로 제목에서만 판별한다 — 과거 원장과 기준이 흔들리지 않게.
       const declaredEd = dump.langFacet ? (page.query === "jp" ? "jp" : "en") : null;
@@ -384,6 +395,11 @@ function main(dumpFile) {
     ledger.collectedDays = [...new Set([...(ledger.collectedDays || []), today])].sort();
   }
   fs.writeFileSync(ledgerPath, JSON.stringify(ledger) + "\n", "utf8");
+  if (sellersAdded) {
+    sellers.note = "eBay sold-search card seller name (s) and ship-from country when outside the US (loc, empty = US) per item id. Used to drop sales from sellers/locations the active-listing filter already blocks (tools/ebay-listing-filters.js isExcludedSoldSeller).";
+    sellers.updated = today;
+    fs.writeFileSync(sellersPath, JSON.stringify(sellers) + "\n", "utf8");
+  }
   fs.writeFileSync(dataPath, JSON.stringify(data) + "\n", "utf8");
 
   const totals = Object.values(ledger.sets).reduce((a, s) => a + (s.jp || []).length + (s.en || []).length, 0);

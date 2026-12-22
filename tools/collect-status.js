@@ -213,7 +213,7 @@ const SOURCES = [
   // ── 수동 (실브라우저 필요) ──
   { key: "box", name: "박스 판매(BIN) 원장", mode: "manual", every: "주 3회(월·수·금)",
     warn: 3, late: 5, get: pick.boxLedger("data/box-sold-ledger.json"),
-    files: ["box-sold-ledger.json", "box-sold-series.json"],
+    files: ["box-sold-ledger.json", "box-sold-series.json", "box-sold-sellers.json"],   // sellers: 같은 수집이 카드의 판매자·발송지를 쌓는다(2026-12-22)
     how: "node tools/box-sold-urls.js --setup → 브라우저에 붙여넣고 window.__runAll() → 가끔 __progress() → 끝나면 __opPost() → node tools/box-sold-ingest.js <덤프> → node tools/build-box-sold-series.js",
     note: "eBay 가 sold 검색을 API 로 막아 실브라우저로만 된다. **empties 가 0인지 반드시 확인** — 빈 응답을 '판매 없음'으로 삼킨 사고가 있었다(2026-09-02, 83페이지)." },
   // 주기 2~3개월 → 10일. 2026-09-02 소유자 지시("10일에 1회로 바꿔").
@@ -320,6 +320,7 @@ const PACKS_TRACKED = [
   /\.psa10Ebay\.updated$/,                                 // PSA10 실거래 (수동)
   /\.graderPop\..+\.d$/,                                   // 카드별 등급인구 (수동)
   /\.boxMarket\.(jp|en)\.ebay(Active|Sold)\.updated$/,     // 박스 시세 (자동/수동)
+  /\.boxMarket\.(jp|en)\.ebaySold\.recent14\.to$/,         // 최근 2주 중앙값의 마지막 판매일(파생, build-box-sold-series — 홈 딜 기준)
   /\.boxSeries(En|Ebay|EnEbay)?\.updated$/,                // 박스 시세 시계열 (자동)
   /\.boxSeries(En|Ebay|EnEbay)?\.points\.\d+\.d$/,
   /\.psaWeekly\.(updated|points\.\d+\.(d|f)|corrections\.\d+\.date)$/, // PSA 일본판 증가 이력 — 점마다 구간 f→d (수동)

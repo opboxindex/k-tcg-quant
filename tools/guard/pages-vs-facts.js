@@ -350,7 +350,10 @@ function summaryTables() {
       const code = m[1].toUpperCase(), ed = m[2], set = F.sets[code] || {};
       const ask = (set.ask || {})[ed], sold = ((set.keyFacts || {})[ed] || {}).sold;
       cmp("DL1", f, `딜 ${code} ${ed} 매물가`, m[3], ask && ask.total != null ? ask.total : null);
-      cmp("DL1", f, `딜 ${code} ${ed} 최근 실거래`, dollars(m[4]), sold && sold.median != null ? sold.median : null);
+      // 기준 = 현재가와 최근 2주 중앙값 중 낮은 쪽(packs.js dealRef, 2026-12-22). 2주 값이면 라벨이 "최근 2주 실거래"여야 한다.
+      const r14 = sold && sold.recent14 && sold.recent14.median != null && sold.recent14.median < sold.median ? sold.recent14.median : null;
+      cmp("DL1", f, `딜 ${code} ${ed} 최근 실거래`, dollars(m[4]), sold && sold.median != null ? (r14 != null ? r14 : sold.median) : null);
+      cmp("DL1", f, `딜 ${code} ${ed} 기준 라벨`, String(/2주|2-week/.test(m[4])), String(r14 != null));
     }
   }
   // 홈(packs.js)이 packs.json 에서 직접 읽는 두 판정이 사실과 같은가 — 2026-12-11.

@@ -105,7 +105,10 @@ function run() {
     if (!/sold/i.test(bs.note || "") || !/date of sale|sale date/i.test(bs.note || "") || (bs.window && bs.window.datedBy !== "saleDate")) errors.push("D5: box-sold-series 가 판매일 기준이라는 고지를 잃음");
     walkSeries("D5", bs.sets, (p) => (!(typeof p.median === "number" && p.median > 0) ? "median 이상" : p.n != null && (!Number.isInteger(p.n) || p.n < 0) ? "n(판매수) 이상" : null));
     if (!DATE.test(bs.asOf || "")) errors.push("D16: box-sold-series.asOf 가 없다 — 모든 표가 같은 기준일을 읽어야 한다");
-    const isBin = (r) => r && DATE.test(r.d) && Number(r.unit) > 0 && r.fmt === "bin";
+    // 판매자 차단(현재 매물과 같은 규칙, 2026-12-22) — 시세 생성기가 차단 판매를 뺀 집합으로 세므로 원장 재계산도 같은 집합으로.
+    const { isExcludedSoldSeller } = require("../ebay-listing-filters");
+    const SELLERS_D16 = json("data/box-sold-sellers.json", {}).items || {};
+    const isBin = (r) => r && DATE.test(r.d) && Number(r.unit) > 0 && r.fmt === "bin" && !isExcludedSoldSeller(SELLERS_D16[String(r.id || "")]);
     for (const [code, node] of Object.entries(bs.sets || {})) {
       if (!node.release || !node.current || !node.preRelease) { errors.push(`D16: ${code} 에 release/current/preRelease 가 없다 — build-box-sold-series.js 가 발매일로 자르지 않았다`); continue; }
       for (const ed of ["jp", "en"]) {
@@ -273,6 +276,8 @@ function psaWeeklyPoints(V, code) {
 
 // OL1 — 생성기 코드를 쓰지 않고 원장만으로 다시 센다: n + out = 창 안 즉시구매, 중앙값 = outliers 뺀 중앙값, win 은 7일 단위로 cap 까지만.
 function ol1(bs, lg) {
+  const { isExcludedSoldSeller } = require("../ebay-listing-filters");
+  const SELLERS = json("data/box-sold-sellers.json", {}).items || {};
   const rule = bs.outlierRule || {};
   if (!(rule.k > 0 && rule.refDays > 0 && rule.refMinSales > 0 && rule.scaleFloor > 0)) errors.push("OL1: box-sold-series.outlierRule 이 없다 — 이상치 기준을 밝히지 않은 중앙값");
   const DAY = 864e5, BLUE = /\b(blue\s*bottom|wave\s*1)\b/i;
@@ -281,6 +286,7 @@ function ol1(bs, lg) {
   for (const [code, node] of Object.entries(bs.sets || {})) for (const key of ["jp", "en", "enBlue"]) {
     const ed = key === "jp" ? "jp" : "en", rel = (node.release || {})[ed] || null;
     const sales = (((lg.sets || {})[code] || {})[ed] || []).filter((r) => r && DATE.test(r.d) && Number(r.unit) > 0 && r.fmt === "bin" && (!rel || r.d >= rel))
+      .filter((r) => !isExcludedSoldSeller(SELLERS[String(r.id || "")]))   // 판매자 차단(현재 매물과 같은 규칙, 2026-12-22) — 차단 목록·지도는 공용 파일
       .filter((r) => (key === "enBlue" ? BLUE.test(r.title || "") : key === "en" ? !BLUE.test(r.title || "") : true)).map((r) => ({ t: Date.parse(r.d), unit: Number(r.unit), k: `${r.id}|${r.d}` }));
     const flagged = new Map(((node.outliers || {})[key] || []).map((o) => [`${o.id}|${o.d}`, o]));
     for (const [k, o] of flagged) { const hit = sales.find((r) => r.k === k); if (!hit || Math.abs(hit.unit - o.unit) > 0.01) errors.push(`OL1: ${code}.${key} 이상치 ${k} $${o.unit} 가 원장 즉시구매에 없다`); }

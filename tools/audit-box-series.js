@@ -56,6 +56,8 @@ function officialRelease(code, ed) {
 
 // 원장 레코드 → 계열별 실거래(즉시구매만, 발매일 당일부터). 생성기와 같은 조건이어야 값이 맞는다.
 // wave: null=전부 · "blue"=초판만 · "white"=재판만
+const { isExcludedSoldSeller } = require("./ebay-listing-filters");
+const SELLERS = (() => { try { return JSON.parse(require("fs").readFileSync(require("path").join(__dirname, "..", "data", "box-sold-sellers.json"), "utf8")).items || {}; } catch { return {}; } })();
 function recordsOf(code, ed, wave) {
   const node = (LEDGER.sets || {})[code] || {};
   const arr = node[ed] || [];
@@ -63,6 +65,7 @@ function recordsOf(code, ed, wave) {
   return arr
     .filter((r) => r && /^\d{4}-\d{2}-\d{2}$/.test(r.d) && Number(r.unit) > 0 && r.fmt === "bin")
     .filter((r) => !rel || r.d >= rel)
+    .filter((r) => !isExcludedSoldSeller(SELLERS[String(r.id || "")]))   // 2026-12-22 판매자 차단(build-box-sold-series 와 같은 규칙)
     .filter((r) => (wave === "blue" ? isFirstPrint(r) : wave === "white" ? !isFirstPrint(r) : true))
     .map((r) => ({ t: Date.parse(r.d), unit: Number(r.unit), k: `${r.id}|${r.d}` }))
     .sort((a, b) => a.t - b.t);

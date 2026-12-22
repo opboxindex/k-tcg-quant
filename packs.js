@@ -203,7 +203,7 @@ const DATA_URLS = [
   "https://opboxindex.com/data/onepiece-packs.json",
 ];
 const SITE_BASE = "https://opboxindex.com";
-const DATA_VERSION = "20261120psa";
+const DATA_VERSION = "20261222ui";
 
 // 경매 중계기(Cloudflare Worker) 주소. 정적 호스팅이라 실시간 경매는 이 중계기를 통해서만 온다.
 // 비어 있으면 경매 섹션은 통째로 숨는다 — 빈 상자를 띄워 레이아웃만 밀어내지 않기 위함.
@@ -345,8 +345,8 @@ function ebayLinks(pack) {
   }
   return `
     <div class="marketLinks" aria-label="eBay market links">
-      ${bestUrl ? `<a class="featured" href="${bestUrl}" target="_blank" rel="noopener noreferrer sponsored" title="${t(`${market?.updated || ""} 수집 · 매일 갱신`, `Captured ${market?.updated || ""} · daily refresh`)}"><em class="langTag">JP</em>${t("일본판 최저가 박스", "Lowest JP box")} · <b>${bestPrice}</b><span class="ctaArrow">↗</span>${dealChip}${market?.updated ? `<em class="asOf">${t(`${market.updated.slice(2).replace(/-/g, ".")} 기준`, `as of ${market.updated.slice(2).replace(/-/g, ".")}`)}</em>` : ""}</a>` : ""}
-      ${enBestUrl ? `<a class="featured featuredEn" href="${enBestUrl}" target="_blank" rel="noopener noreferrer sponsored" title="${t(`${enMarket?.updated || ""} 수집 · 영문판 미개봉 박스`, `Captured ${enMarket?.updated || ""} · English sealed box`)}"><em class="langTag langTagEn">EN</em>${t("영문판 최저가 박스", "Lowest EN box")} · <b>${enBestPrice}</b><span class="ctaArrow">↗</span>${enDealChip}${enMarket?.updated ? `<em class="asOf">${t(`${enMarket.updated.slice(2).replace(/-/g, ".")} 기준`, `as of ${enMarket.updated.slice(2).replace(/-/g, ".")}`)}</em>` : ""}</a>` : ""}
+      ${bestUrl ? `<a class="featured" href="${bestUrl}" target="_blank" rel="noopener noreferrer sponsored" title="${t(`${market?.updated || ""} 수집 · 매일 갱신`, `Captured ${market?.updated || ""} · daily refresh`)}"><em class="langTag">JP</em>${t("일본판 최저가 박스", "Lowest JP box")} · <b>${bestPrice}</b><span class="ctaArrow">↗</span>${dealChip}${market?.updated ? `<em class="asOf">${t(`${market.updated} 기준`, `as of ${market.updated}`)}</em>` : ""}</a>` : ""}
+      ${enBestUrl ? `<a class="featured featuredEn" href="${enBestUrl}" target="_blank" rel="noopener noreferrer sponsored" title="${t(`${enMarket?.updated || ""} 수집 · 영문판 미개봉 박스`, `Captured ${enMarket?.updated || ""} · English sealed box`)}"><em class="langTag langTagEn">EN</em>${t("영문판 최저가 박스", "Lowest EN box")} · <b>${enBestPrice}</b><span class="ctaArrow">↗</span>${enDealChip}${enMarket?.updated ? `<em class="asOf">${t(`${enMarket.updated} 기준`, `as of ${enMarket.updated}`)}</em>` : ""}</a>` : ""}
       ${floorNote(market, best, "JP")}${floorNote(enMarket, enBest, "EN")}
       <a href="${epnUrl(`${base}&LH_Sold=1&LH_Complete=1&_sop=13`, `home-srch-sold-${String(pack.code).toLowerCase()}`)}" target="_blank" rel="noopener noreferrer sponsored">JP Sold</a>
       <a href="${epnUrl(`${base}&LH_BIN=1&_sop=15`, `home-srch-active-${String(pack.code).toLowerCase()}`)}" target="_blank" rel="noopener noreferrer sponsored">JP Active</a>
@@ -386,7 +386,7 @@ function cardBuyLinks(card) {
     } else if (best.price != null) {
       breakdown = t("검수 완료 · 무료배송", "verified · free shipping");
     }
-    return `<div class="buyLinks"><a class="buyLink verified" href="${bestUrl}" target="_blank" rel="noopener noreferrer sponsored">${t("PSA10 최저가 구매", "Buy lowest PSA 10")} · <b>${price}</b><span class="ctaArrow">↗</span>${dealChip}</a><small>Paid Link · ${breakdown}${country}${card.psa10Active?.updated ? ` · ${t(`${card.psa10Active.updated.slice(2).replace(/-/g, ".")} 기준`, `as of ${card.psa10Active.updated.slice(2).replace(/-/g, ".")}`)}` : ""}</small></div>`;
+    return `<div class="buyLinks"><a class="buyLink verified" href="${bestUrl}" target="_blank" rel="noopener noreferrer sponsored">${t("PSA10 최저가 구매", "Buy lowest PSA 10")} · <b>${price}</b><span class="ctaArrow">↗</span>${dealChip}</a><small>Paid Link · ${breakdown}${country}${card.psa10Active?.updated ? ` · ${t(`${card.psa10Active.updated} 기준`, `as of ${card.psa10Active.updated}`)}` : ""}</small></div>`;
   }
   return `<div class="buyLinks"><a class="buyLink" href="${searchUrl}" target="_blank" rel="noopener noreferrer sponsored">${t("PSA10 매물 찾기", "Find PSA 10 listings")}<span class="ctaArrow">↗</span></a><small>Paid Link · ${t("검수 매물 수집 대기", "Verified listing pending")}</small></div>`;
 }
@@ -627,7 +627,7 @@ function bindDisplayLanguage() {
     applyStaticI18n();
     // 첫 화면 위쪽(시장 상태·4주 등락·오늘의 딜·보호용품·세트 찾기)도 다시 그린다 — 2026-10-13 QA: 처음 그린 언어로 남아
     // 한국어로 바꿔도 영어였다. 같은 데이터·같은 함수라 값은 그대로고 글자만 바뀐다.
-    if (state.data) { renderQuickSet(); renderMarketStatus(); renderTickerBoard(); renderTodayDeals(); }
+    if (state.data) { renderQuickSet(); renderTickerBoard(); renderTodayDeals(); }
     renderPackGrid();
     renderDetail();
     updateUrl(true);
@@ -652,17 +652,17 @@ function priceLines(c) {
     // 관측일을 값 옆에 붙인다 — PSA10 줄과 같은 형식. 날짜 없이 보여주면 언제 값인지 알 수 없다.
     // 2026-08-25 실측: 175장 중 80장이 오래된 값이었고 최대 -53% 차이였는데 화면엔 아무 표시가 없었다.
     // 갱신일이 없는 카드는 "확인일 미상"으로 보이던 것을 2026-10-15 부터 싣지 않는다(nmUsable — 세트·카드 상세·AI 피드와 같은 규칙).
-    const nmD = c.nmUpdated.slice(2).replace(/-/g, ".");
+    const nmD = c.nmUpdated;
     const nmStale = (Date.now() - Date.parse(c.nmUpdated)) > 21 * 864e5;
     h += `<span class="pl nm"><i>${t("일본판 NM", "Japanese NM")}</i> <b>${p.main}</b> <small${nmStale ? ' class="plStale"' : ""}>${nmD} <em>${t("일본 소매", "JP retail")}</em></small></span>`;
   }
   if (c.psa10Usd != null) {
     const p = triMain(c.psa10Usd, "USD");
-    const d = c.psa10Date ? c.psa10Date.slice(2).replace(/-/g, ".") : "";
+    const d = c.psa10Date ? c.psa10Date : "";
     h += `<span class="pl psa"><i>${t("일본어판 PSA10", "Japanese PSA 10")}</i> <b>${p.main}</b> <small>${d ? d + " " : ""}<em>${c.psa10Venue || "PSA/eBay"}</em></small></span>`;
   } else if ((c.psa10Ebay?.sampleSize || 0) >= 3) {
     // 관측일을 반드시 같이 보인다 — 2026-09-22 실측: 18장이 75~85일 묵은 값이었는데 화면엔 표시가 없었다(NM 은 이미 고쳐둔 문제).
-    const p10D = c.psa10Ebay.updated ? c.psa10Ebay.updated.slice(2).replace(/-/g, ".") : "";
+    const p10D = c.psa10Ebay.updated ? c.psa10Ebay.updated : "";
     const p10Stale = psa10Stale(c.psa10Ebay);
     h += `<span class="pl psaEbay"><i>${t("일본어판 PSA10 eBay", "Japanese PSA 10 eBay")}</i><span class="bandRows">${priceBandRows(c.psa10Ebay)}</span><small${p10Stale ? ' class="plStale"' : ""}>eBay Sold · ${t(`표본 ${c.psa10Ebay.sampleSize}건`, `${c.psa10Ebay.sampleSize} samples`)}${p10D ? ` · ${p10D}` : ""}</small></span>`;
   } else {
@@ -894,7 +894,6 @@ async function load() {
   bindLangTabs();
   bindDisplayLanguage();
   renderStats();
-  renderMarketStatus();
   renderTickerBoard();
   renderTodayDeals();
   renderLiveAuctions();
@@ -969,7 +968,7 @@ function watchToggle(code) {
 // 죽은 기능이었다(2026-08-27 발견). 상세 패널 제목줄에 단다.
 function pinBtnHtml(code) {
   const on = watchHas(code);
-  return `<button class="pinToggle${on ? " on" : ""}" data-code="${code}" title="${t("관심 박스로 고정하면 목록 맨 앞 + 재방문 시 변동 우선 표시", "Pin to front of list and highlight changes on your next visit")}">${on ? "📌 " + t("관심 해제", "Unpin") : "📌 " + t("관심 등록", "Watch")}</button>`;
+  return `<button class="pinToggle${on ? " on" : ""}" data-code="${code}" title="${t("관심 박스로 고정하면 목록 맨 앞 + 재방문 시 변동 우선 표시", "Pin to front of list and highlight changes on your next visit")}">${on ? t("관심 해제", "Unpin") : t("관심 등록", "Watch")}</button>`;
 }
 function wirePinBtn(el) {
   el.querySelectorAll(".pinToggle").forEach((b) => b.addEventListener("click", (ev) => {
@@ -1039,7 +1038,7 @@ function renderSinceLastVisit() {
   const f = (p) => `${p >= 0 ? "+" : ""}${p.toFixed(1)}%`;
   let el = document.querySelector("#sinceLast");
   if (!el) { el = document.createElement("div"); el.id = "sinceLast"; anchor.parentNode.insertBefore(el, anchor); }
-  el.innerHTML = `<span class="slvHead">${t(`지난 방문 이후 (${prev.d})`, `Since your last visit (${prev.d})`)}</span>${top.map((m) => `<button class="slvChip" data-key="${m.code}">${m.watched ? "📌 " : ""}${m.code} <b class="${m.pct >= 0 ? "up" : "down"}">${f(m.pct)}</b></button>`).join("")}<span class="slvAvg">${t("시장 평균", "market avg")} <b class="${avg >= 0 ? "up" : "down"}">${f(avg)}</b></span>`;
+  el.innerHTML = `<span class="slvHead">${t(`지난 방문 이후 (${prev.d})`, `Since your last visit (${prev.d})`)}</span>${top.map((m) => `<button class="slvChip" data-key="${m.code}">${m.watched ? "★ " : ""}${m.code} <b class="${m.pct >= 0 ? "up" : "down"}">${f(m.pct)}</b></button>`).join("")}<span class="slvAvg">${t("시장 평균", "market avg")} <b class="${avg >= 0 ? "up" : "down"}">${f(avg)}</b></span>`;
   el.querySelectorAll(".slvChip").forEach((btn) => btn.addEventListener("click", () => selectPack(btn.dataset.key)));
   trackEvent("since_last_visit", { prev_date: prev.d, movers: top.length });
 }
@@ -1065,33 +1064,14 @@ function renderTickerBoard() {
   const cls = (p) => (p > 0 ? "up" : p < 0 ? "down" : "flat");
   const chips = rows.map((b) =>
     `<button class="tbChip${isStale(b) ? " stale" : ""}" data-key="${b.code}" title="${t(`일본판 박스 실거래 중앙값 ${b.nowDate || ""} 주${b.n != null ? ` · ${b.n}건` : ""}${isStale(b) ? " · 28일 넘게 거래 없음" : ""}`, `JP box sold median, week of ${b.nowDate || ""}${b.n != null ? ` · n=${b.n}` : ""}${isStale(b) ? " · no sales in 28+ days" : ""}`)}"><span class="tbCode">${b.code}</span><span class="tbPrice">$${b.nowUsd}</span>${isStale(b) ? "" : `<b class="${cls(b.changePct)}">${f(b.changePct)}</b>`}<small class="tbDate">${b.nowDate ? b.nowDate.slice(5) : ""}</small></button>`).join("");
-  // 전광판 흐름(2026-10-01). 마우스 환경 + 모션 허용일 때만 같은 줄을 두 벌 이어 붙여 천천히 흐른다(styles.css .tbMarquee —
-  // hover/focus 에 멈춤, 두 번째 벌은 보조기술·탭 순서에서 제외). 터치·모션 줄임 설정은 손으로 미는 기존 스크롤 그대로.
-  const marquee = matchMedia("(hover: hover) and (prefers-reduced-motion: no-preference)").matches;
-  const dup = marquee ? `<div class="tbTrack" aria-hidden="true">${chips.replace(/<button /g, '<button tabindex="-1" ')}</div>` : "";
-  el.innerHTML = `<span class="tbHead">${t("4주 등락", "4-week movers")} <a class="tbWeekly" href="weekly.html">${t("이번 주 →", "This week →")}</a></span><div class="tbScroll${marquee ? " tbMarquee" : ""}" style="--tb-n:${rows.length}"><div class="tbTrack">${chips}</div>${dup}</div>${marquee ? `<button class="tbMotion" type="button" aria-pressed="false">${t("일시정지", "Pause")}</button>` : ""}`;
+  el.innerHTML = `<span class="tbHead">${t("4주 등락", "4-week movers")} <a class="tbWeekly" href="weekly.html">${t("이번 주 →", "This week →")}</a></span><div class="tbScroll"><div class="tbTrack">${chips}</div></div>`;
   el.hidden = false;
-  const motion = el.querySelector(".tbMotion");
-  if (motion) motion.onclick = () => {
-    const paused = el.querySelector(".tbMarquee").classList.toggle("isPaused");
-    motion.setAttribute("aria-pressed", String(paused));
-    motion.textContent = paused ? t("재생", "Play") : t("일시정지", "Pause");
-  };
   el.querySelectorAll(".tbChip").forEach((btn) => btn.addEventListener("click", () => {
     trackEvent("ticker_click", { pack_code: btn.dataset.key });
     selectPack(btn.dataset.key);
   }));
 }
 
-function renderMarketStatus() {
-  const el = document.querySelector("#marketStatus");
-  if (!el || !state.data) return;
-  // 2026-09-24: "MARKET LIVE · SETS 21 · CARDS 210 · BOX SAMPLES 147" 은 단위 없는 내부 카운터였고 세트 수도 다른 곳(22)과 달랐다.
-  // 방문자가 알아야 할 것은 셋뿐이다 — 무슨 자료인지, 언제 것인지, 범위가 얼마인지.
-  const setCount = [...(state.data.jp?.list || []), ...(state.data.extra?.list || [])].length;
-  const updated = state.data.updated || t("확인중", "checking");
-  el.innerHTML = `<span><i></i>${t("이베이 실거래", "eBay completed sales")}</span><span>${t("매일 갱신", "updated daily")}</span><span>${t("데이터", "data")} ${updated}</span><span>${setCount} ${t("세트", "sets")} · USD</span>`;
-}
 
 // 오늘의 박스 딜: 검수된 최저 매물(배송 포함)이 최근 실거래 중앙값보다 싼 박스만(일본판·영문판), 절약액 큰 순 4개.
 // 기준은 호가가 아니라 실거래(ebaySold.median) — 표본 3건 미만이거나 "현재가"가 아니면 기준으로 안 쓴다(정확도 원칙). 가드 DL1.
@@ -1317,7 +1297,7 @@ function renderPackGrid() {
     const box = p.set.box || FALLBACK;
     const thumbnail = boxThumbnail(box);
     const tag = has ? "TOP 10" : boxOnly ? t("박스 시세", "Box price") : t("준비중", "Coming soon");
-    return `<button class="packChip${active}${clickable ? "" : " pending"}${boxOnly ? " boxOnly" : ""}" data-key="${p.key}" ${clickable ? "" : "disabled"}>${watchHas(p.key) ? `<span class="pinMark" title="${t("관심 박스", "Watching")}">📌</span>` : ""}<img class="packBox" width="46" height="62" src="${thumbnail}" alt="${p.code} ${t("박스", "box")}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='${box}'" /><span class="packMeta"><span class="packCode">${p.code}</span><span class="packName">${packName(p)}</span><span class="packEn">${packSubName(p)}</span><span class="packTrend" data-code="${p.code}"></span><span class="packTag${clickable ? " ready" : ""}${boxOnly ? " boxonly" : ""}">${tag}</span></span></button>`;
+    return `<button class="packChip${active}${clickable ? "" : " pending"}${boxOnly ? " boxOnly" : ""}" data-key="${p.key}" ${clickable ? "" : "disabled"}>${watchHas(p.key) ? `<span class="pinMark" title="${t("관심 박스", "Watching")}">★</span>` : ""}<img class="packBox" width="46" height="62" src="${thumbnail}" alt="${p.code} ${t("박스", "box")}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='${box}'" /><span class="packMeta"><span class="packCode">${p.code}</span><span class="packName">${packName(p)}</span><span class="packEn">${packSubName(p)}</span><span class="packTrend" data-code="${p.code}"></span>${has ? "" : `<span class="packTag${clickable ? " ready" : ""}${boxOnly ? " boxonly" : ""}">${tag}</span>`}</span></button>`;
   }).join("");
   fillPackSparks();
   wrap.querySelectorAll(".packChip:not(.pending)").forEach((btn) => {

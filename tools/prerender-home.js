@@ -19,7 +19,7 @@ const http = require("node:http");
 const os = require("node:os");
 const ROOT = path.join(__dirname, "..");
 const PAGES = ["index.html", "packs.html"];
-const IDS = ["quickSet", "marketStatus", "tickerBoard", "todayDeals", "packList"];
+const IDS = ["quickSet", "tickerBoard", "todayDeals", "packList"];
 // 금액이 든 구간과 못 그렸을 때 남길 내용. 격자의 추세 칸은 packs.js 가 처음 그리는 빈 꼴(<span class="packTrend" data-code>)로 되돌린다.
 const MONEY = { tickerBoard: () => "", todayDeals: () => "", packList: stripTrends };
 function stripTrends(inner) {

@@ -1,6 +1,6 @@
 "use strict";
 // 손으로 쓴 글·문구의 수·날짜·기준 — 2026-11-05 신설(외부 감사 확정 오류, 갈래 text). 사실 파일·다른 페이지로 다시 셀 수 있는 글자만 본다.
-//  TX1 홈 "N sets · JP / EN"·"all N sets & M articles" = Key facts 세트 수·글 목록 카드 수, 글 목록 = 색인 글 전부 [홈 22·14 ↔ 실제 23·16]
+//  TX1 홈 "all N sets & M articles" = Key facts 세트 수·글 목록 카드 수, 글 목록 = 색인 글 전부 [홈 22·14 ↔ 실제 23·16]
 //  TX2 글의 "the next set, X" 가 이미 발매된 세트면 FAIL, 동남아 글 다음 세트 칸 = releases.nextUp·일본 발매일 [7월 문장 "next set, OP-17 … August 22" 가 11월까지]
 //  TX3 "comparison table compares all N" = compare.html "Sets compared"(발매된 비교표 행) [동남아 글 "ranks all 21"]
 //  TX4 팩 산수 글 lead 의 "Across the N sets with …" = 문장이 말한 정의로 센 수(판매 중앙값 행 / vs MSRP 행) [18 ↔ 19]
@@ -34,9 +34,7 @@ function run() {
     for (const c of cards) if (!indexable.includes(c)) errors.push(`TX1: articles/index.html 글 카드 ${c} 가 색인 글이 아니다(없거나 noindex)`);
     if (exists("index.html")) {
       const h = read("index.html"), nSets = F.order.board.length;
-      const chip = h.match(/<span data-ko="(\d+)세트 · 일본판 \/ 영문판">(\d+) sets · JP \/ EN<\/span>/);
-      if (!chip) errors.push("TX1: index.html 첫 화면 칩 \"N sets · JP / EN\" 을 못 찾음");
-      else for (const v of [chip[1], chip[2]]) if (+v !== nSets) { val(`index.html 칩 "${v} sets" ≠ 추적 세트 ${nSets}(Key facts Sets tracked)`); break; }
+      // 첫 화면 칩 "N sets · JP / EN" 은 2026-12-22 에 지웠다(Key facts 표와 같은 말 되풀이) — 세트 수는 아래 세트 가이드 제목으로 본다.
       const g = h.match(/<h2 data-ko="세트 가격 가이드 — (\d+)개 세트 · 기사 (\d+)개">Set price guides — all (\d+) sets &amp; (\d+) articles<\/h2>/);
       if (!g) errors.push("TX1: index.html 세트 가이드 제목 \"all N sets & M articles\" 을 못 찾음");
       else {

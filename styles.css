@@ -1365,20 +1365,9 @@ h2 {
 .tickerBoard { min-height: 56px; }
 .tickerBoard[hidden] { display: none; }
 .todayDeals.isEmpty { min-height: 0; }
-.tbMotion { flex: 0 0 auto; min-height: 32px; padding: 4px 8px; border: 1px solid var(--accent-line); border-radius: 6px; color: var(--ink); background: var(--paper); font: inherit; font-size: 12px; cursor: pointer; }
 .todayDeals .dealPhoto img[hidden], .todayDeals .dealBox3d img[hidden] { display: none; }
 .tickerBoard .tbScroll { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: thin; padding-bottom: 2px; }
 .tickerBoard .tbTrack { display: flex; flex: 0 0 auto; gap: 6px; }
-/* 전광판 흐름 — 2026-10-01. packs.js 가 마우스 환경 + 모션 허용일 때만 .tbMarquee 와 두 번째 .tbTrack 을 붙인다.
-   각 줄이 제 폭만큼 왼쪽으로 가면 두 번째 줄이 첫 줄 자리에 오므로 이음새가 없다. 칩 하나당 2.6초, hover·focus 에 멈춤. */
-.tickerBoard .tbMarquee { overflow: hidden; scrollbar-width: none; }
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .tickerBoard .tbMarquee .tbTrack { padding-right: 6px; animation: tbRun calc(var(--tb-n, 20) * 2.6s) linear infinite; }
-  .tickerBoard .tbMarquee.isPaused .tbTrack,
-  .tickerBoard .tbMarquee:hover .tbTrack,
-  .tickerBoard .tbMarquee:focus-within .tbTrack { animation-play-state: paused; }
-  @keyframes tbRun { to { transform: translateX(-100%); } }
-}
 .tickerBoard .tbChip { flex: 0 0 auto; display: inline-flex; align-items: baseline; gap: 6px; border: 1px solid rgba(255,255,255,.1); background: rgba(12,14,18,.6); border-radius: 8px; padding: 4px 9px; font-size: 12px; cursor: pointer; color: #cfd6e4; }
 .tickerBoard .tbChip:hover { border-color: var(--accent); }
 .tickerBoard .tbChip.stale { opacity: .55; }

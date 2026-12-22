@@ -984,7 +984,7 @@
     const ko = document.documentElement.lang === "ko";
     const readout = document.createElement("p");
     readout.className = "opbcReadout";
-    readout.textContent = ko ? "그래프를 누르거나 방향키 ← → 로 날짜별 값을 확인하세요." : "Touch the chart or use ← → keys to inspect each date.";
+    readout.textContent = "";   // 2026-12-22: 같은 안내문이 그래프마다 반복돼 지웠다. 키보드 안내는 svg aria-label 에 있다.
     pane.appendChild(readout);
     svg.setAttribute("tabindex", "0");
     svg.setAttribute("aria-label", (svg.getAttribute("aria-label") || "") + (ko ? ". 방향키로 날짜 이동" : ". Arrow keys move between dates"));

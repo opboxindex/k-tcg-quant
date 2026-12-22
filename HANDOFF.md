@@ -15,7 +15,7 @@
   현재 매물은 7월부터 이 판매자들을 막는데 판매완료 원장은 그대로 받았던 것. 예: OP-05 일본판 $129 = 창 12건 중 8건이 그 망, 실제(미·일·영 판매자) $134~$461 · 최저 매물 $383.
   → 수집기(box-sold-cdp/runner.js·box-sold-urls.js EXTRACTOR)가 카드의 판매자·발송지를 읽고, `data/box-sold-sellers.json`(id→판매자·발송지)에 쌓는다. 시세(build-box-sold-series)·감사·가드 OL1/D16 은 `isExcludedSoldSeller`(현재 매물과 같은 차단 목록·중국/홍콩/마카오 발송)로 뺀다. 원장은 그대로.
   결과: OP-05·OP-07·OP-11·EB-02·EB-03 일본판 현재가 → "—"(정상 판매가 56일 6건 미만), OP-13 일본판 $100→$109 등. 오전 OL2 로 EB-02 일본판 두 층을 '실제'로 적었던 판단은 $100 층이 pengsupply·greatestplc 였으니 틀렸다 — ol2-reviewed.json 항목을 지웠다(그 판매는 이제 차단으로 빠진다).
-  판매자 지도는 12-22 전체 수집 중 OP-01~05 만 받고 eBay 가 막았다(12:31~, 빈 199장). 나머지는 `--resume --tabs 1 --pause 6 --halt-after 3` 로 이어 받는 중 — 끝나면 scratchpad 의 sellers-from-pages 와 같은 규칙으로 지도만 채우고(판매 적재는 안 함) 시세를 다시 굽는다. 이후 매일 08:30 수집이 지도를 자동으로 늘린다.
+  판매자 지도는 12-22 전체 수집이 eBay 차단(~60장마다)으로 6번에 나눠 21:33 에 250/250·빈 0 으로 끝났다 — 중간분은 지도만 채우고(scratchpad sellers-from-pages, 판매 적재 안 함) 마지막 완본만 box-sold-ingest 로 적재(새 판매 5건). 지도 2,341 id. 중간에 OP-14 일본판에서 차단 판매자 6건(pengsupply·greatestplc $80)이 더 나와 현재가 $80→$88(11-27 기준 6건, 12월 실판매 60·61·85 는 2주 시세 4건 미만). 나머지 세트는 차단 판매자 새로 없음. 이후 매일 08:30 수집이 지도를 자동으로 늘린다.
 - 원장 교정(repair-box-ledger + 새 `tools/box-condition-words.js`): "[10 set]" 같은 N박스 묶음 7건·파손(damage·dent, "no dents" 는 제외) 53건을 excluded 로, PRB-02 "Vol 2"를 2박스로 센 22건 개당가 복구(9/30 파서 수정 뒤 미반영이던 것). "No Shrink"·"Tape Cut" 일본판은 같은 기간 시장 중앙값과 같아 거르지 않았고, 영문판 "Unsealed by Bandai" 는 정상 출고 상태라 절대 거르면 안 된다.
 - 홈 딜: 할인폭 기준 = 현재가와 최근 2주 중앙값(이상치 제외·4건 이상) 중 낮은 쪽(packs.js dealRef, 사실 keyFacts.sold.recent14, 가드 DL1). EB-02 영문판 "$699 대비 25%"(최근 2주 ~$543) 같은 부풀림이 사라졌다.
 - 첫 화면 세트 카드 추세선 64×18 → 카드 폭 120×30 + 방향 색 옅은 면(소유자 "문구 말고 그래프로 흐름").

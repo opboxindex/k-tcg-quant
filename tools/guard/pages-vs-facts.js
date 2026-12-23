@@ -31,7 +31,8 @@ function cmp(id, page, what, got, want) {
 }
 const first = (h, re, g = 1) => { const m = h.match(re); return m ? m[g] : null; };
 const dollars = (h) => (String(h ?? "").match(/\$[\d,]+(?:\.\d+)?/) || [])[0] || null;
-const times = (h) => [...String(h ?? "").matchAll(/<time datetime="(\d{4}-\d{2}-\d{2})"/g)].map((m) => m[1]);
+// 발매일 글의 날짜 칸은 <span class="relDate" data-date> 다(2026-12-23, inject-set-list-prices dateCell 주석) — 두 모양을 다 읽는다.
+const times = (h) => [...String(h ?? "").matchAll(/<(?:time datetime|span class="relDate" data-date)="(\d{4}-\d{2}-\d{2})"/g)].map((m) => m[1]);
 const cells = (tr) => [...tr.matchAll(/<t[dh](?:\s[^>]*)?>([\s\S]*?)<\/t[dh]>/g)].map((m) => m[1]);
 const rows = (tbl) => [...String(tbl ?? "").matchAll(/<tr(?:\s[^>]*)?>[\s\S]*?<\/tr>/g)].map((m) => m[0]);
 const kfRows = (h) => Object.fromEntries([...h.matchAll(/<tr data-k="(\w+)"><th scope="row">([\s\S]*?)<\/th><td>([\s\S]*?)<\/td><\/tr>/g)].map((m) => [m[1], { th: m[2], td: m[3] }]));
@@ -461,7 +462,7 @@ function articles() {
     for (const r of F.releaseFacts) for (const [lbl, d] of [["Japanese", r.japanese.releaseDate], ["English", r.english.releaseDate]]) if (d && RF[r.setCode] && S[r.setCode] && S[r.setCode].hasPoints) cmp("RD1", `${f} ItemList ${r.setCode}`, lbl, names.find((x) => new RegExp(` ${r.setCode} .*\\(${lbl}\\): `).test(x)) || null, { present: true });
     for (const x of names) { const m = x.match(/ ([A-Z]+-\d+) .*\((Japanese|English)\): (\d{4}-\d{2}-\d{2})$/); if (m && RF[m[1]]) cmp("RD1", `${f} ItemList ${m[1]}`, `${m[2]} 날짜`, m[3], m[2] === "Japanese" ? RF[m[1]].japanese.releaseDate : RF[m[1]].english.releaseDate); }
   }
-  if (exists("ja/release-dates.html")) for (const m of read("ja/release-dates.html").matchAll(/<tr><td>(?:<time datetime="(\d{4}-\d{2}-\d{2})">[^<]*<\/time>|—)<\/td><td>[\s\S]*?<\/td><td class="num">((?:OP|EB|PRB|PEB)-\d+)<\/td><td class="num">([\s\S]*?)<\/td>/g)) {
+  if (exists("ja/release-dates.html")) for (const m of read("ja/release-dates.html").matchAll(/<tr><td>(?:<span class="relDate" data-date="(\d{4}-\d{2}-\d{2})">[^<]*<\/span>|—)<\/td><td>[\s\S]*?<\/td><td class="num">((?:OP|EB|PRB|PEB)-\d+)<\/td><td class="num">([\s\S]*?)<\/td>/g)) {
     const r = RF[m[2]]; if (!r) continue;
     cmp("RD1", `ja/release-dates.html ${m[2]}`, "発売日", m[1] || "—", r.japanese.releaseDate || "—"); cmp("RD1", `ja/release-dates.html ${m[2]}`, "BOX定価", first(m[3], /^([\d,]+)円/) ?? (/^—/.test(m[3]) ? "—" : null), r.japanese.msrpYenPerBox);
     if (/<small>/.test(m[3])) cmp("RD1", `ja/release-dates.html ${m[2]}`, "パック定価", first(m[3], /(?:1パック |\d+×)([\d,]+)円/), r.japanese.msrpYenPerPack);   // 팩 가격은 박스 정가가 공식에 없을 때만 작은 글씨로

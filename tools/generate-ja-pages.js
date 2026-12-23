@@ -76,7 +76,7 @@ for (const r of rows) {
   if (y !== lastYear) { trs.push(`<tr class="yr"><th colspan="5" scope="colgroup">${y === "—" ? "発売日 —" : `${y}年`}</th></tr>`); lastYear = y; }
   const nm = splitName(r.name);
   trs.push(`<tr>`
-    + `<td>${r.rel ? `<time datetime="${r.rel}">${mdWd(r.rel)}</time>` : "—"}</td>`
+    + `<td>${r.rel ? `<span class="relDate" data-date="${r.rel}">${mdWd(r.rel)}</span>` : "—"}</td>`   // <time> 아님 — 빙 결과 날짜(inject-set-list-prices dateCell 주석, 2026-12-23)
     + `<td>${esc(nm.title || "—")}${nm.kind ? `<small>${esc(nm.kind)}</small>` : ""}</td>`
     + `<td class="num">${esc(r.code)}</td>`
     + `<td class="num">${r.box ? yen(r.box) : "—"}${r.box && r.boxCalc && r.pack ? `<small>${r.packs || 24}×${yen(r.pack)} 公式未記載</small>` : ""}${!r.box && r.pack ? `<small>1パック ${yen(r.pack)}</small>` : ""}</td>`

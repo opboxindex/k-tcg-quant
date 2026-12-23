@@ -123,8 +123,11 @@ const nameOf = (code) => {
   const q = up && String(up.headline || "").match(/“([^”]+)”/);
   return q ? q[1] : "";
 };
+// 발매일 칸은 <time> 이 아니라 <span class="relDate" data-date> 로 쓴다(2026-12-23). 빙은 datePublished 가 없으면 본문 <time> 하나를 결과의 날짜로 찍는다 —
+// 12/23 "op 19 release date" 6위가 "Nov 21, 2026"(OP-18 일본판 발매일 칸)으로 나와 한 달 묵은 글처럼 보였다. "1 day ago" 로 나온 경쟁 글은 <time> 이 'Updated' 하나뿐이다.
+// 그래서 이 글의 <time> 은 바이라인 Updated 하나만 둔다. 가드 RD1(pages-vs-facts times)은 두 모양을 다 읽는다.
 const dateCell = (iso, englishPage) => {
-  const t = `<time datetime="${iso}">${shortDay(iso)}</time>`;
+  const t = `<span class="relDate" data-date="${iso}">${shortDay(iso)}</span>`;
   return englishPage && fileExists(`sets/${englishPage}`) ? `<a href="../sets/${englishPage}">${t}</a>` : t;
 };
 

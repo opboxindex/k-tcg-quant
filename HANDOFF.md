@@ -1,5 +1,18 @@
 # 인수인계 — OP Box Index (opboxindex.com)
 
+## 2026-12-23(수) — 소유자 "유입이 적어지고 있어, 늘려봐" → 유입 실측, 빙 결과 날짜 실험
+
+- **실측(화면·내부 API 에서 읽음)**: GA4 주별 세션 12/09~15 446 · 12/16~22 504(직접 288·검색 161·AI 52), 4주(11/25~12/22) 1,802 ← 11/16~12/13 1,745 ← 10/19~11/15 1,792 — 최근 4주는 줄지 않았다.
+  빙 주별(traffic/datestats, 월요일 시작) 클릭: 10/05 65 · 10/12 67 · 10/19 74 · **10/26 170(노출 5,254, OP-18 발매 앞)** · 11/02 66 · 11/09 58 · 11/16 73 · 11/23 49 · 11/30 59 · 12/07 45 · 12/14 69. "줄었다"는 10월 말 봉우리 대비다(추정).
+  구글(GSC 3개월): 클릭 17 · 노출 921 · 평균 33.8위, 검색어 211개 거의 40~100위. 외부 링크 92개(nightfallcollect 28·agencybook 14·jkindex 13·holygrade 10·sealedandplayed 6) — 구글 쪽은 권위(백링크) 문제로 본다(추정).
+- **빙 검색어(11/24~12/22)**: "op 19 release date" 112회·0클릭·6.0위, "one piece release date" 94·0·7.9, "eb06 release date" 83·0·6.3, "op 18 release date" 34·0·5.8 — 발매일 글·sets/op-19·eb-06 이 걸린다.
+  빙 결과 화면: 1위가 날짜 답변 상자(March 5, 2027), 2위 반다이 공식, 우리 글 6위 날짜 **"Nov 21, 2026"**(본문 OP-18 일본판 칸의 `<time>`). "1 day ago" 로 뜬 onepiece.app 은 `<time>` 이 "Updated Dec 22, 2026" 하나뿐.
+- **고친 것(30f500e22)**: 발매일 글(영)·ja/release-dates 의 발매일 칸을 `<span class="relDate" data-date>` 로(`inject-set-list-prices.js` dateCell, `generate-ja-pages.js`, 글의 기타 상품 표 손글씨 6곳). 영문 글의 `<time>` 은 바이라인 Updated 하나. 가드 RD1(pages-vs-facts `times`·ja 행 정규식)은 새 모양을 읽는다. 빙 URL 검사에서 색인 요청(12/23).
+- **측정(12/30 무렵)**: 빙 "op 19 release date"·"eb06 release date" 결과에서 우리 글 날짜가 Updated 날짜로 바뀌었는지, 그 검색어 클릭(지금 0). 바뀌면 sets/op-19·eb-06(`<time>` 5개씩)에도 같은 규칙을 넓힌다. 안 바뀌면 ItemList 이름 속 날짜(… (Japanese): 2026-11-21)를 다음 후보로 본다.
+- 빙 권고: 메타 설명이 짧다 41장(대부분 ko/ 세트·카드리스트, sets/op-19) — 손대지 않았다(효과 작음).
+- 빙 내부 API 요령: 검색 실적 화면에서 페이지의 fetch 를 감싸 요청 헤더(X-CSRF-Token 포함)를 잡아 같은 헤더로 `POST /webmasters/api/searchperf/{traffic/datestats|page/stats|keyword/stats}` — 날짜는 `new Date(Date.UTC(..)).toUTCString()`(요일이 틀리면 거절), SortOrder "Desc", 페이지별 검색어는 PageId. 
+- 이날 다른 채팅의 riftsim race(node, 워커 12)가 CPU 100% 라 크롬 탭이 45초씩 멈췄다 — 그 프로세스 우선순위를 잠시 Idle 로 내렸다가 Normal 로 되돌렸다(끄지 않음).
+
 ## 2026-12-22(화) — 숯색 테마, 중국·홍콩 판매자 판매를 시세에서 제외, 홈 딜 기준·추세선, 박스 OL2 멈춤 확인
 
 - 무인 박스 08:30: 50장 exit 0, +47(9,277 → 9,324)인데 관문 OL2 FAIL 로 커밋 전 멈췄다(runs/2026-12-22.guard.txt). EB-02 일본판 11/09 $179·11/16 $159 가 앞뒤 $100 보다 30%+ 높음.

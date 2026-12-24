@@ -230,8 +230,12 @@ function pageEn(p, rows, nameEn, src, box, links) {
     `${label} Card List`,
     `${code} Card List & Set List (${n.cards} Cards)`,
   ], TITLE_MAX, code));
+  // 빙 카드 리스트 검색어는 하이픈 없이 친다 — 2026-09-24~12-22 "card list" 773회 중 738회가 eb05·op 17·op15 꼴, 하이픈은 10회. 설명문에 둘 다 둔다(제목·H1 은 그대로).
+  const labelNh = label.replace(code, `${code} (${code.replace("-", "")})`);
   const desc = fit([
-    `Official ${label} card list: ${n.cards} cards, ${n.numbers} card numbers — rarity, type, color, cost and power, with matched NM, auction and PSA 10 prices.`,
+    `Official ${labelNh} card list: ${n.cards} cards, ${n.numbers} card numbers — rarity, type, color, cost and power, with matched NM, auction and PSA 10 prices.`,
+    `Official ${labelNh} card list: ${n.cards} cards, ${n.numbers} card numbers — rarity, type, color, cost and power, with matched prices.`,
+    `Official ${labelNh} card list: ${n.cards} cards, ${n.numbers} card numbers — rarity, type, color, cost, power and prices.`,
     `Official ${label} card list: ${n.cards} cards, ${n.numbers} card numbers — rarity, type, color, cost and power, with matched prices.`,
     `Official ${code} card list: ${n.cards} cards, ${n.numbers} card numbers — rarity, type, color, cost and power.`,
   ], DESC_MAX, code);

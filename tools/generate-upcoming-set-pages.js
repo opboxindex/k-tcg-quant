@@ -259,7 +259,7 @@ function revealedTable(page) {
   return `
       <h2 id="revealed-cards" data-ko="${escapeHtml(page.code)} 카드 리스트 — 공개 카드(공식)">${escapeHtml(page.code)} card list — revealed cards (official)</h2>
       <p class="revCount"><b>${cards.length}</b> <span data-ko="장">cards</span> · <span class="relDate" data-date="${dates[0]}">${dates[0]}</span> – <span class="relDate" data-date="${dates[dates.length - 1]}">${dates[dates.length - 1]}</span></p>
-      <table class="factTable revTbl text"><thead><tr><th data-ko="번호">No.</th><th data-ko="카드">Card</th><th data-ko="레어도 · 종류 · 색">Rarity · type · color</th><th data-ko="공개일">Revealed</th></tr></thead><tbody>
+      <table class="factTable revTbl text"><thead><tr><th data-ko="번호">No.</th><th data-ko="카드">Card</th><th data-ko="종류 · 색">Type · color</th><th data-ko="공개일">Revealed</th></tr></thead><tbody>
           ${rows.join("\n          ")}
       </tbody></table>
       <p class="sourceNoteA">${page.revealedCardsSourceHtml}</p>`;

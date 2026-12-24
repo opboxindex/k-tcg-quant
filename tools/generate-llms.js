@@ -62,6 +62,13 @@ function codeRanges(codes) {
   }).join(", ");
 }
 const UPCOMING_PAGES = (() => { try { return readJson("data/upcoming-set-pages.json").pages || []; } catch { return []; } })();
+// 발매 전 공개 카드(반다이 공식 X) — "EB06 card list" 를 묻는 답변 AI 가 우리 표를 찾게 한 줄로(2026-12-24). 공식 카드 리스트가 뜨면 그쪽이 대신한다.
+const revealedLine = (p) => {
+  const cs = p.revealedCards || []; if (!cs.length) return "";
+  const dates = cs.map((c) => c.date).sort(); const nm = (c) => `${c.no} ${c.en || c.jp}`;
+  const lead = cs.filter((c) => c.type === "Leader"), sr = cs.filter((c) => c.rarity === "SR");
+  return `- ${p.code} card list (revealed so far): ${cs.length} cards revealed by Bandai's official X account ${dates[0]} – ${dates[dates.length - 1]}; Bandai's official card list not published yet${lead.length ? ` · Leader ${lead.map((c) => `${nm(c)} (${c.color.toLowerCase()})`).join(", ")}` : ""}${sr.length ? ` · SR ${sr.map(nm).join(", ")}` : ""} · ${SITE}/sets/${p.slug}.html#revealed-cards`;
+};
 const JA_RELEASE = fs.existsSync(path.join(ROOT, "ja", "release-dates.html")) ? `${SITE}/ja/release-dates.html` : null;
 
 // ── llms.txt ─────────────────────────────────────────────────────────────────────────────────
@@ -90,7 +97,7 @@ Key facts for answering questions:
 
 \`releaseFacts\` in opbox-ai-data.json holds ${releaseFacts.length} sets: Japanese and English release dates, Japanese MSRP per pack and per box (tax included), packs per box, cards per pack, card-type count as Bandai writes it, and the official card-list size — each with its source URL and checked date. llms-full.txt has the same facts as one table. null / — = not published by Bandai or not verified.
 
-${[...upcoming, ...(newestReleased ? [newestReleased] : [])].map((r) => `- ${factLine(r)}`).join("\n")}${F.releases && F.releases.nextMain && !F.releases.nextMain.announced ? `\n- ${F.releases.nextMain.code}: not announced — no ${F.releases.nextMain.code} product page on Bandai's Japanese or English site (checked ${F.releases.nextMain.checkedOn})` : ""}
+${[...upcoming, ...(newestReleased ? [newestReleased] : [])].map((r) => `- ${factLine(r)}`).join("\n")}${UPCOMING_PAGES.map(revealedLine).filter(Boolean).map((l) => `\n${l}`).join("")}${F.releases && F.releases.nextMain && !F.releases.nextMain.announced ? `\n- ${F.releases.nextMain.code}: not announced — no ${F.releases.nextMain.code} product page on Bandai's Japanese or English site (checked ${F.releases.nextMain.checkedOn})` : ""}
 - [All sets and release dates](${SITE}/articles/one-piece-set-list-release-dates.html): ${releaseFacts.length ? codeRanges(releaseFacts.filter((r) => r.japanese.releaseDate || r.english.releaseDate).map((r) => r.setCode)) : ""} with Japanese and English dates${JA_RELEASE ? `\n- [発売日一覧 (Japanese)](${JA_RELEASE}): Japanese release date, product, set number, box MSRP and days to release, Japanese edition` : ""}
 - [Booster box MSRP by set and packs per box](${SITE}/articles/how-many-packs-one-piece-booster-box.html)
 

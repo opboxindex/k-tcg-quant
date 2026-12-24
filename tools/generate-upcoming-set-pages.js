@@ -81,6 +81,7 @@ function validatePage(page) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(c.date || "") || c.date > page.modified) throw new Error(`${where}: 공개일`);
     if (!/^https:\/\/(?:x\.com\/ONEPIECE_tcg(?:_EN)?\/status\/\d+|one-piece\.com\/news\/|(?:www|en)\.onepiece-cardgame\.com\/)/.test(c.source || "")) throw new Error(`${where}: 공식 출처가 아니다 — ${c.source}`);
     if (c.version && !c.versionKo) throw new Error(`${where}: version 에 versionKo(한↔영 토글) 가 없다`);
+    if (c.rarity && !/^(?:L|C|UC|R|SR|SEC|SP|TR|P)$/.test(c.rarity)) throw new Error(`${where}: 레어도 ${c.rarity}`);
   }
   if (page.revealedCards && !page.revealedCardsSourceHtml) throw new Error(`${page.slug}: 공개 카드 표에 출처 줄이 없다`);
 }
@@ -252,13 +253,13 @@ function revealedTable(page) {
     // 390px 에 5열이 안 들어가 마지막 열(공개일)이 잘렸다(실측) — 종류·색은 한 칸 두 줄로.
     const colorKo = c.color.split("/").map((x) => REVEAL_COLORS[x]).join("/");
     const sub = [c.en ? `<small>${escapeHtml(c.en)}</small>` : "", c.version ? `<small data-ko="${escapeHtml(c.versionKo)}">${escapeHtml(c.version)}</small>` : ""].join("");
-    return `<tr><td><a href="${escapeHtml(c.source)}" target="_blank" rel="noopener noreferrer">${escapeHtml(c.no)}</a></td><td><span lang="ja">${escapeHtml(c.jp)}</span>${sub}</td><td><span data-ko="${REVEAL_TYPES[c.type]}">${escapeHtml(c.type)}</span><small data-ko="${colorKo}">${escapeHtml(c.color.split("/").join(" / "))}</small></td><td><time datetime="${c.date}">${c.date.slice(5)}</time></td></tr>`;
+    return `<tr><td><a href="${escapeHtml(c.source)}" target="_blank" rel="noopener noreferrer">${escapeHtml(c.no)}</a></td><td><span lang="ja">${escapeHtml(c.jp)}</span>${sub}</td><td>${c.rarity ? `<b>${escapeHtml(c.rarity)}</b> ` : ""}<span data-ko="${REVEAL_TYPES[c.type]}">${escapeHtml(c.type)}</span><small data-ko="${colorKo}">${escapeHtml(c.color.split("/").join(" / "))}</small></td><td><span class="relDate" data-date="${c.date}">${c.date.slice(5)}</span></td></tr>`;
   });
   const dates = cards.map((c) => c.date).sort();
   return `
-      <h2 id="revealed-cards" data-ko="${escapeHtml(page.code)} 공개 카드(공식)">${escapeHtml(page.code)} revealed cards (official)</h2>
-      <p class="revCount"><b>${cards.length}</b> <span data-ko="장">cards</span> · <time datetime="${dates[0]}">${dates[0]}</time> – <time datetime="${dates[dates.length - 1]}">${dates[dates.length - 1]}</time></p>
-      <table class="factTable revTbl text"><thead><tr><th data-ko="번호">No.</th><th data-ko="카드">Card</th><th data-ko="종류 · 색">Type · color</th><th data-ko="공개일">Revealed</th></tr></thead><tbody>
+      <h2 id="revealed-cards" data-ko="${escapeHtml(page.code)} 카드 리스트 — 공개 카드(공식)">${escapeHtml(page.code)} card list — revealed cards (official)</h2>
+      <p class="revCount"><b>${cards.length}</b> <span data-ko="장">cards</span> · <span class="relDate" data-date="${dates[0]}">${dates[0]}</span> – <span class="relDate" data-date="${dates[dates.length - 1]}">${dates[dates.length - 1]}</span></p>
+      <table class="factTable revTbl text"><thead><tr><th data-ko="번호">No.</th><th data-ko="카드">Card</th><th data-ko="레어도 · 종류 · 색">Rarity · type · color</th><th data-ko="공개일">Revealed</th></tr></thead><tbody>
           ${rows.join("\n          ")}
       </tbody></table>
       <p class="sourceNoteA">${page.revealedCardsSourceHtml}</p>`;
@@ -298,7 +299,10 @@ function seoDescription(page) {
   if (!/release/i.test(question)) throw new Error(`${page.slug}: faq[0] 은 발매일 질문이어야 한다(검색 설명의 원문)`);
   const lead = `${page.code} ${seoName(page)}: `;
   const sentences = answer.split(/(?<=\.)\s+/);
-  return fit(sentences.map((_, i) => lead + sentences.slice(0, sentences.length - i).join(" ")), DESC_MAX, page.slug);
+  const cands = sentences.map((_, i) => lead + sentences.slice(0, sentences.length - i).join(" "));
+  const n = (page.revealedCards || []).length;
+  const withCards = n ? cands.map((c) => `${c} ${page.code.replace("-", "")} card list: ${n} cards revealed.`) : [];
+  return fit([...withCards, ...cands], DESC_MAX, page.slug);
 }
 
 function renderPage(page) {

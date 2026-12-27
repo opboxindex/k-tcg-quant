@@ -659,7 +659,7 @@ ${cardRows}
       @media (max-width: 640px) { .koBoard th, .koBoard td { padding: 8px 6px; } }   /* 390px 에서 표가 2px 넘쳐 가로 스크롤됐다(2026-10-13 QA) */
       .koBoard td.num { text-align: right; white-space: nowrap; }
       .koBoard td.code { color: #adaaa3; font-size: 12.5px; }
-      .koBoard td small { display: block; font-size: 11.5px; color: var(--muted); font-weight: 400; }
+      .koBoard td small { display: block; font-size: 12px; color: var(--muted); font-weight: 400; }   /* 11.5px → 12px(2026-12-27 — 390px 에서 본문 54% 가 12px 미만) */
       .koBoard td.thumb { width: 52px; padding: 6px 8px; }
       .koBoard td.thumb img { width: 40px; height: 56px; object-fit: cover; border-radius: 4px; display: block; background: #282725; }
       .koFacts { margin: 14px 0; padding: 12px 16px 12px 34px; border: 1px solid rgba(var(--accent-rgb), .28); background: rgba(var(--accent-rgb), .05); border-radius: 12px; max-width: 760px; font-size: 14px; line-height: 1.8; }

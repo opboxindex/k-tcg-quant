@@ -78,6 +78,8 @@
       .bodyPage .kfTable th { width: 40%; color: var(--muted); font-size: 13px; font-weight: 600; }
       .bodyPage .kfTable th a { color: var(--accent); font-weight: 700; }
       .bodyPage .kfTable td b { color: var(--ink); font-weight: 700; }
+      .bodyPage .kfTable td a.kfBuy { color: var(--accent); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+      .bodyPage .kfTable td a.kfBuy b { color: inherit; }
       .bodyPage .kfTable td small { color: var(--muted); font-size: 12px; }
       .kfSrc { margin: 4px 0 0; max-width: 640px; color: var(--muted); font-size: 12px; line-height: 1.55; }
       .kfSrc a { color: var(--muted); text-decoration: underline; text-underline-offset: 2px; }
@@ -87,17 +89,17 @@
       .affNote { margin-top: 16px; color: var(--muted); font-size: 11.5px; }
       /* EPN 제휴 고지 — 접힘선 위. 푸터 고지(11px)만으로는 눈에 안 띈다는 지적을 받았다(2026-08-10).
          작게 줄이거나 opacity 를 낮추지 말 것. */
-      .affTop { display: block; margin: 12px 0 0; padding: 0 0 0 10px; border-left: 2px solid var(--line); color: var(--muted); font-size: 14px; line-height: 1.55; max-width: 760px; }
+      .affTop { display: block; margin: 12px 0 10px; padding: 0 0 0 10px; border-left: 2px solid var(--line); color: var(--muted); font-size: 14px; line-height: 1.55; max-width: 760px; }
       .affTop b { color: inherit; font-weight: 600; }
       .pageUpdated { margin: 6px 0 0; color: var(--muted); font-size: 12.5px; }
       /* 세트 지표 격자 — 2026-08-20. 숫자 하나만 주면 그게 높은지 낮은지 알 수 없다.
          모든 값 아래에 21세트 중앙값을 기준선으로 붙이고, 그 대비 방향을 화살표로 준다. */
       .statGloss { margin: 8px 0 0; max-width: 760px; font-size: 12.5px; color: var(--muted, #adaaa3); }
-      .statGloss > summary { cursor: pointer; color: var(--muted, #adaaa3); }
+      .statGloss > summary { cursor: pointer; color: var(--muted, #adaaa3); padding: 4px 0; }   /* 휴대폰 누르는 높이 24px 이상(2026-12-27 점검 19px) */
       .statGloss dl { margin: 8px 0 0; display: grid; gap: 6px 14px; grid-template-columns: max-content 1fr; }
       .statGloss dt { font-weight: 700; color: var(--fg, #e3e2e0); }
       .statGloss dd { margin: 0; line-height: 1.5; }
-      .keyFactsBox > summary { cursor: pointer; color: var(--muted, #adaaa3); font-size: 13px; }
+      .keyFactsBox > summary { cursor: pointer; color: var(--muted, #adaaa3); font-size: 13px; padding: 4px 0; }
       @media (max-width: 640px) { .statGloss dl { grid-template-columns: 1fr; } .statGloss dd { margin-bottom: 4px; } }
       .gradeTrio { font-size: 12px; white-space: nowrap; }
       .statGrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(148px, 1fr)); gap: 10px; margin: 16px 0 6px; max-width: 760px; }
@@ -155,6 +157,7 @@
     </header>
     <main id="main-content" class="bodyPage">
       <p class="eyebrow">Set Guide</p>
+      <p class="affTop"><b>Paid Link:</b> As an eBay Partner Network affiliate, we earn from qualifying purchases.</p>
       <div class="setHero">
         <img src="/card-img/box/hero/OP-17.webp" alt="OP-17 The World's Strongest Warriors Japanese booster box" width="132" height="132" loading="eager" fetchpriority="high" decoding="async" />
         <div>
@@ -162,7 +165,7 @@
           
           <table class="kfTable text" id="key-facts-table" aria-label="OP-17 key facts"><caption><span data-ko="OP-17 일본판 부스터 박스 시세">OP-17 Japanese booster box price</span> · <time datetime="2026-12-26">2026-12-26</time></caption><tbody>
             <tr data-k="sold"><th scope="row"><span data-ko="판매 중앙값 (일본판 박스)">Sold median (Japanese box)</span></th><td><b>$79</b> <small><span data-ko="59건">59 sales</span> · <span data-ko="28일 · 기준일">28 days to</span> <time datetime="2026-12-26">2026-12-26</time></small></td></tr>
-            <tr data-k="ask"><th scope="row"><span data-ko="최저 매물가 (일본판 박스)">Lowest live ask (Japanese box)</span></th><td><b>$73</b> <small><span data-ko="이베이 · 배송비 포함">eBay, incl. shipping</span> · <span data-ko="매물 28건">28 listings</span> · <time datetime="2026-12-26">2026-12-26</time></small></td></tr>
+            <tr data-k="ask"><th scope="row"><span data-ko="최저 매물가 (일본판 박스)">Lowest live ask (Japanese box)</span></th><td><a class="kfBuy" href="https://www.ebay.com/itm/318538324708?_skw=One+Piece+Card+Game+OP-17+The+World%27s+Strongest+Warriors+Booster+Box+Japanese+sealed&amp;hash=item4a2a5d1ae4%3Ag%3AQd8AAeSw9AFrEYU8&amp;amdata=enc%3AAQAMAAABMDjpraP0y%2FlFjxwOn%2FEnhiJfa3IIze3M6%2FV3xjrfdWr%2BX9B9TEu2j5jIxS8oYGybPhNHfoO0wdjLGsBi5dStJJgcVBWy9X1xHVwFqDIDmq1boNGCdPUDN1WOb1vO3ENqLXpsMwKzfLfMhUPDZ5os181LAUFmsg7bfdBygjql2lHZgPl436DC4HewFh5QQRH6i7lPQyammPMsnz8XW24ZEd0yFMLoo3ffel3zJvyq1PMVhoQh%2BgkHlH9Z6UH0K6d1jmVyEemqMXUoBhOmR1m2H8GU6JEI4JRoFcPwbXagTqoAvffGEBCkOHHf%2BJwixUMOrGMpQJccoztJp56LVyE3%2FcxeI7BYbnCILzhnuJHTlD1yIGL7Wn7AyaQvb4euV4sy7%2ByWGullibkkV4rK%2FSneiHg%3D&amp;customid=set-op-17-jp-kf&amp;mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339163744&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="noopener noreferrer sponsored"><b>$73</b>&#8599;</a> <small><span data-ko="이베이 · 배송비 포함">eBay, incl. shipping</span> · <span data-ko="매물 28건">28 listings</span> · <time datetime="2026-12-26">2026-12-26</time></small></td></tr>
             <tr data-k="release"><th scope="row"><span data-ko="발매일">Release date</span></th><td><span data-ko="일본판">JP</span> <time datetime="2026-08-22">2026-08-22</time> · <span data-ko="영문판">EN</span> <time datetime="2026-08-28">2026-08-28</time></td></tr>
             <tr data-k="msrp"><th scope="row"><span data-ko="정가">MSRP</span></th><td><span data-ko="일본판">JP</span> ¥5,760 <span data-ko="/ 박스">/ box</span> <small>(24 × ¥240 · <span data-ko="박스 구성 공식 미기재">box size not stated by Bandai</span>)</small> · ¥240 <span data-ko="/ 팩">/ pack</span> · <span data-ko="영문판">EN</span> $4.99 <span data-ko="/ 팩">/ pack</span></td></tr>
             <tr data-k="packs"><th scope="row"><span data-ko="박스당 팩 수">Packs per box</span></th><td><b>24</b> <small><span data-ko="일본판 박스">JP box</span> · <span data-ko="표준 구성 · 공식 미기재">standard box, not stated by Bandai</span> · <span data-ko="팩당 6장">6 cards per pack</span></small></td></tr>
@@ -176,7 +179,6 @@
           <p class="pageUpdated">Data updated <time datetime="2026-12-27">2026-12-27</time> · refreshed daily</p>
         </div>
       </div>
-      <p class="affTop"><b>Paid Link:</b> As an eBay Partner Network affiliate, we earn from qualifying purchases.</p>
       
       <div class="ctaRow">
         <a class="buyNow" href="https://www.ebay.com/itm/318538324708?_skw=One+Piece+Card+Game+OP-17+The+World%27s+Strongest+Warriors+Booster+Box+Japanese+sealed&amp;hash=item4a2a5d1ae4%3Ag%3AQd8AAeSw9AFrEYU8&amp;amdata=enc%3AAQAMAAABMDjpraP0y%2FlFjxwOn%2FEnhiJfa3IIze3M6%2FV3xjrfdWr%2BX9B9TEu2j5jIxS8oYGybPhNHfoO0wdjLGsBi5dStJJgcVBWy9X1xHVwFqDIDmq1boNGCdPUDN1WOb1vO3ENqLXpsMwKzfLfMhUPDZ5os181LAUFmsg7bfdBygjql2lHZgPl436DC4HewFh5QQRH6i7lPQyammPMsnz8XW24ZEd0yFMLoo3ffel3zJvyq1PMVhoQh%2BgkHlH9Z6UH0K6d1jmVyEemqMXUoBhOmR1m2H8GU6JEI4JRoFcPwbXagTqoAvffGEBCkOHHf%2BJwixUMOrGMpQJccoztJp56LVyE3%2FcxeI7BYbnCILzhnuJHTlD1yIGL7Wn7AyaQvb4euV4sy7%2ByWGullibkkV4rK%2FSneiHg%3D&amp;customid=set-op-17-jp&amp;mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339163744&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="noopener noreferrer sponsored"><span class="buyLine">Cheapest sealed OP-17 Japanese box <b>$73</b><span class="buyArrow">&#8599;</span></span><em class="buyOff">19% under mid ask</em><em class="buyAsOf">as of 2026-12-26</em></a>

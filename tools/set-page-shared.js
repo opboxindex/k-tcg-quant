@@ -232,7 +232,10 @@ function dataDesc(m, nameEn, extras = [], max = 155, min = 120) {
 
 // 표 그리기. lang = "en"(영어 페이지 — data-ko 로 제자리 번역) | "ko"(정적 한국어 페이지).
 // 행마다 data-k 를 단다 — 가드 KF1 이 행을 집어 원천과 대조한다.
-function keyFactsHtml(m, { lang = "en", usdKrw = null } = {}) {
+// buySpot — 2026-12-27: 주면 '최저 매물가' 값 자체가 그 매물로 가는 제휴 링크가 된다(customid = buySpot). 값·URL 은 구매 버튼(buyCta)과 같은 사실 파일 ask.
+//   GA4 4주(11/30~12/26): 표 안 가격이 링크인 발매일 글은 조회 326 → 이베이 클릭 22(6.7%), 일본판 세트 페이지는 364 → 7(1.9%) — 첫 링크가 휴대폰 첫 화면 밖(약 1,130px)이었다.
+//   링크를 다는 페이지는 고지(AFF_TOP)가 이 표보다 앞에 있어야 한다(가드 E1). 한국어 페이지는 고지가 표 뒤라 주지 않는다.
+function keyFactsHtml(m, { lang = "en", usdKrw = null, buySpot = null } = {}) {
   const ko = lang === "ko";
   const t = (enText, koText) => (ko ? esc(koText) : `<span data-ko="${esc(koText)}">${esc(enText)}</span>`);
   const time = (iso) => `<time datetime="${esc(iso)}">${esc(iso)}</time>`;
@@ -246,8 +249,10 @@ function keyFactsHtml(m, { lang = "en", usdKrw = null } = {}) {
   row("sold", `Sold median (${edEn} box)`, `판매 중앙값 (${edKo} 박스)`, sd
     ? `<b>${usd(sd.median)}</b> <small>${ko && usdKrw ? `${esc(Math.round(sd.median * usdKrw).toLocaleString("ko-KR"))}원 · ` : ""}${sd.reprint ? t("reprint (White)", "재판(화이트)") + " · " : ""}${sd.n != null ? `${t(`${sd.n} sales`, `${sd.n}건`)} · ` : ""}${t(sd.windowDays ? `${sd.windowDays} days to` : "to", sd.windowDays ? `${sd.windowDays}일 · 기준일` : "기준일")} ${time(sd.d)}</small>`
     : m.soldReleased ? `${dash} <small>${t("no median dated within 28 days", "28일 안에 날짜가 찍힌 중앙값 없음")}</small>` : dash);
+  const askHref = buySpot && m.ask && m.ask.url ? epnUrl(withSpot(m.ask.url, buySpot)) : "";
+  const askVal = m.ask ? (askHref ? `<a class="kfBuy" href="${esc(askHref)}" target="_blank" rel="noopener noreferrer sponsored"><b>${usd(m.ask.total)}</b>&#8599;</a>` : `<b>${usd(m.ask.total)}</b>`) : "";
   row("ask", `Lowest live ask (${edEn} box)`, `최저 매물가 (${edKo} 박스)`, m.ask
-    ? `<b>${usd(m.ask.total)}</b> <small>${t("eBay, incl. shipping", "이베이 · 배송비 포함")}${m.ask.listings != null ? ` · ${t(`${m.ask.listings} listings`, `매물 ${m.ask.listings}건`)}` : ""}${m.ask.updated ? ` · ${time(m.ask.updated)}` : ""}</small>`
+    ? `${askVal} <small>${t("eBay, incl. shipping", "이베이 · 배송비 포함")}${m.ask.listings != null ? ` · ${t(`${m.ask.listings} listings`, `매물 ${m.ask.listings}건`)}` : ""}${m.ask.updated ? ` · ${time(m.ask.updated)}` : ""}</small>`
     : dash);
   row("release", "Release date", "발매일", m.jpRelease || m.enRelease
     ? [m.jpRelease ? `${t("JP", "일본판")} ${time(m.jpRelease)}` : `${t("JP", "일본판")} ${dash}`, m.enRelease ? `${t("EN", "영문판")} ${time(m.enRelease)}` : `${t("EN", "영문판")} ${dash}`].join(" · ")
@@ -297,6 +302,8 @@ const KF_CSS = `      .bodyPage table.kfTable { width: 100%; max-width: 640px; m
       .bodyPage .kfTable th { width: 40%; color: var(--muted); font-size: 13px; font-weight: 600; }
       .bodyPage .kfTable th a { color: var(--accent); font-weight: 700; }
       .bodyPage .kfTable td b { color: var(--ink); font-weight: 700; }
+      .bodyPage .kfTable td a.kfBuy { color: var(--accent); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+      .bodyPage .kfTable td a.kfBuy b { color: inherit; }
       .bodyPage .kfTable td small { color: var(--muted); font-size: 12px; }
       .kfSrc { margin: 4px 0 0; max-width: 640px; color: var(--muted); font-size: 12px; line-height: 1.55; }
       .kfSrc a { color: var(--muted); text-decoration: underline; text-underline-offset: 2px; }

@@ -261,7 +261,9 @@ function run() {
       if (want !== has) errors.push(`KF4: ${f} 박스 차트 ${want ? "가 있어야 하는데 없다" : "가 없어야 하는데 있다"} — 페이지가 data/box-sold-series.json 과 어긋난다(생성기 회귀 또는 재생성 누락)`);
     }
     const tbl = html.slice(at, html.indexOf("</table>", at));
-    if (/ebay\.com/i.test(tbl)) errors.push(`KF1: ${f} Key facts 표에 eBay 링크 — 제휴 고지(affTop)보다 앞이라 제휴 링크를 두지 않는다`);
+    // 표 안 eBay 링크(최저 매물가 값 — 2026-12-27)는 고지(affTop)가 표보다 앞일 때만 — 고지보다 앞선 제휴 링크는 EPN I.G. 위반
+    const affAt = html.indexOf('class="affTop"');
+    if (/ebay\.com/i.test(tbl) && !(affAt >= 0 && affAt < at)) errors.push(`KF1: ${f} Key facts 표에 eBay 링크가 있는데 제휴 고지(affTop)가 표보다 뒤다 — 고지를 표 앞(머리)으로`);
     for (const k of ["sold", "ask", "release", "msrp", "packs", "cardlist"]) if (!tbl.includes(`<tr data-k="${k}">`)) errors.push(`KF1: ${f} Key facts 에 ${k} 행이 없다`);
     if (!f.startsWith("ko/")) {
       const mm = bodyText(html).match(/\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) \d{4}\b/);

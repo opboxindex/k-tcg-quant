@@ -50,7 +50,8 @@ function setPage(code, ed, f, lang) {
     cmp(id, f, "Key facts sold", dollars(r.sold.td), k.sold ? k.sold.median : null);
     if (k.sold) { cmp(id, f, "sold 기준일", times(r.sold.td)[0], k.sold.d); cmp(id, f, "sold 건수", first(r.sold.td, ko ? /(\d+)건/ : /(\d+) sales/), k.sold.n); if (ko) cmp("KO1", f, "sold 원화", first(r.sold.td, /([\d,]+)원/), krw(k.sold.median)); }
   }
-  if (r.ask) { cmp(id, f, "Key facts ask", dollars(r.ask.td), k.ask ? k.ask.total : null); if (k.ask) { cmp(id, f, "ask 매물 수", first(r.ask.td, ko ? /매물 (\d+)건/ : /(\d+) listings/), k.ask.listings); cmp(id, f, "ask 기준일", times(r.ask.td)[0], k.ask.updated); } }
+  // ask 칸은 이베이 링크일 수 있다(2026-12-27) — href 안 글자가 아니라 화면 글자에서 첫 달러를 읽는다
+  if (r.ask) { cmp(id, f, "Key facts ask", dollars(strip(r.ask.td)), k.ask ? k.ask.total : null); if (k.ask) { cmp(id, f, "ask 매물 수", first(r.ask.td, ko ? /매물 (\d+)건/ : /(\d+) listings/), k.ask.listings); cmp(id, f, "ask 기준일", times(r.ask.td)[0], k.ask.updated); } }
   if (r.release) { const t = times(r.release.td); if (k.jpRelease) cmp(id, f, "JP 발매일", t[0], k.jpRelease); if (k.enRelease) cmp(id, f, "EN 발매일", t[t.length - 1], k.enRelease); }
   if (r.msrp) { const yen = [...r.msrp.td.matchAll(/¥([\d,]+)/g)].map((m) => m[1]); if (k.msrp.jpBox) cmp(id, f, "JP 박스 정가", yen[0], k.msrp.jpBox); if (k.msrp.jpPack) cmp(id, f, "JP 팩 정가", yen[yen.length - 1], k.msrp.jpPack); cmp(id, f, "EN 팩 정가", first(r.msrp.td, /\$([\d.]+)/), k.msrp.enPack); }
   if (r.packs) cmp(id, f, "박스당 팩 수", first(r.packs.td, /<b>([^<]*)<\/b>/), k.packsPerBox);

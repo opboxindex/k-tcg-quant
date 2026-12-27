@@ -139,7 +139,7 @@
       .introMore[open] summary { margin-bottom: 6px; }
 
       /* 홈 하단 긴 섹션 접기 — 내용은 DOM 유지(SEO/AI 그대로), 화면만 짧게 */
-      .homeCollapse > summary { display: flex; align-items: center; gap: 8px; cursor: pointer; list-style: none; }
+      .homeCollapse > summary { display: flex; align-items: center; gap: 8px; cursor: pointer; list-style: none; min-height: 32px; }
       .homeCollapse > summary::-webkit-details-marker { display: none; }
       .homeCollapse > summary::before { content: "▸"; color: var(--accent); transition: transform .15s ease; }
       .homeCollapse[open] > summary::before { transform: rotate(90deg); }
@@ -1179,6 +1179,8 @@
       .kfTable th { width: 40%; color: var(--muted); font-size: 13px; font-weight: 600; }
       .kfTable th a { color: var(--accent); font-weight: 700; }
       .kfTable td b { color: var(--ink); font-weight: 700; }
+      .kfTable td a.kfBuy { color: var(--accent); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+      .kfTable td a.kfBuy b { color: inherit; }
       .kfTable td small { color: var(--muted); font-size: 12px; }
       .kfSrc { margin: 4px 0 0; max-width: 640px; color: var(--muted); font-size: 12px; line-height: 1.55; }
       .kfSrc a { color: var(--muted); text-decoration: underline; text-underline-offset: 2px; }

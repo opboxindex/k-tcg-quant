@@ -150,17 +150,17 @@ ${KF_CSS}
       .affNote { margin-top: 16px; color: var(--muted); font-size: 11.5px; }
       /* EPN 제휴 고지 — 접힘선 위. 푸터 고지(11px)만으로는 눈에 안 띈다는 지적을 받았다(2026-08-10).
          작게 줄이거나 opacity 를 낮추지 말 것. */
-      .affTop { display: block; margin: 12px 0 0; padding: 0 0 0 10px; border-left: 2px solid var(--line); color: var(--muted); font-size: 14px; line-height: 1.55; max-width: 760px; }
+      .affTop { display: block; margin: 12px 0 10px; padding: 0 0 0 10px; border-left: 2px solid var(--line); color: var(--muted); font-size: 14px; line-height: 1.55; max-width: 760px; }
       .affTop b { color: inherit; font-weight: 600; }
       .pageUpdated { margin: 6px 0 0; color: var(--muted); font-size: 12.5px; }
       /* 세트 지표 격자 — 2026-08-20. 숫자 하나만 주면 그게 높은지 낮은지 알 수 없다.
          모든 값 아래에 21세트 중앙값을 기준선으로 붙이고, 그 대비 방향을 화살표로 준다. */
       .statGloss { margin: 8px 0 0; max-width: 760px; font-size: 12.5px; color: var(--muted, #adaaa3); }
-      .statGloss > summary { cursor: pointer; color: var(--muted, #adaaa3); }
+      .statGloss > summary { cursor: pointer; color: var(--muted, #adaaa3); padding: 4px 0; }   /* 휴대폰 누르는 높이 24px 이상(2026-12-27 점검 19px) */
       .statGloss dl { margin: 8px 0 0; display: grid; gap: 6px 14px; grid-template-columns: max-content 1fr; }
       .statGloss dt { font-weight: 700; color: var(--fg, #e3e2e0); }
       .statGloss dd { margin: 0; line-height: 1.5; }
-      .keyFactsBox > summary { cursor: pointer; color: var(--muted, #adaaa3); font-size: 13px; }
+      .keyFactsBox > summary { cursor: pointer; color: var(--muted, #adaaa3); font-size: 13px; padding: 4px 0; }
       @media (max-width: 640px) { .statGloss dl { grid-template-columns: 1fr; } .statGloss dd { margin-bottom: 4px; } }
       .gradeTrio { font-size: 12px; white-space: nowrap; }
       .statGrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(148px, 1fr)); gap: 10px; margin: 16px 0 6px; max-width: 760px; }
@@ -709,20 +709,21 @@ function setPage(code, prev, next) {
 
   return `${head({ title, desc, canonical, koHref, extraLd: faqLd(code, nameEn, title, pageDate) + cardsLd + productLd(code, nameEn, s) })}
       <p class="eyebrow">Set Guide</p>
+      ${AFF_TOP}
       <div class="setHero">
         ${s.box ? `<img src="${esc((variant(s.box, "hero") || { src: s.box }).src)}" alt="${esc(`${code} ${nameEn} Japanese booster box`)}" width="132" height="132" loading="eager" fetchpriority="high" decoding="async" />` : ""}
         <div>
           <h1>One Piece ${code} ${esc(nameEn)} — Japanese booster box price${relHeading ? " &amp; release date" : `${prioritySeo ? ", reprints" : ""} &amp; chase cards`}</h1>
           ${/* Key facts 표 — H1 바로 아래(2026-10-14, W5a). 판매 중앙값·최저 매물가·발매일·정가·팩 수·카드 종류·카드 리스트.
               영문판·한국어 페이지와 같은 값(사실 파일 keyFacts.jp — build-site-facts.keyFactsModel)에서 나온다. 가드 KF1 이 원천과 대조한다. */ ""}
-          ${keyFactsHtml(s.keyFacts.jp)}
+          ${keyFactsHtml(s.keyFacts.jp, { buySpot: `set-${code.toLowerCase()}-jp-kf` })}
           ${/* 갱신일을 정적 HTML 로 — 기존 "Updated" 는 JS 로만 찍혀서 크롤러에겐 날짜 없는
               페이지였다(2026-08-28 외부감사). 페이지는 매일 재생성되므로 이 날짜는 항상 사실. */ ""}
           <p class="pageUpdated">Data updated <time datetime="${pageDate}">${pageDate}</time> · refreshed daily</p>
         </div>
       </div>
-      ${AFF_TOP}
-      ${/* 구매 버튼은 박스 시세 바로 아래 — 2026-10-07. 종전엔 차트(약 100KB 인라인 SVG)·라이브 위젯 뒤에 있어
+      ${/* 고지(AFF_TOP)는 2026-12-27 부터 머리(eyebrow 바로 뒤) — Key facts 표의 최저 매물가가 링크라서 표보다 앞이어야 하고(가드 E1·KF1), 표는 H1 바로 아래를 지킨다(KF1).
+            구매 버튼은 박스 시세 바로 아래 — 2026-10-07. 종전엔 차트(약 100KB 인라인 SVG)·라이브 위젯 뒤에 있어
             첫 eBay 링크가 문서 13만 자 지점이었다. ChatGPT 착지 1위(op-16)가 13초 만에 나가는데 가격 옆에 살 길이 없었다.
             2026-10-14(W5a): 박스 시세(판매 중앙값·최저 매물가)가 H1 아래 Key facts 표로 올라와, 버튼도 지표 격자 앞(표·고지 바로 뒤)으로.
             순서: 최저 실매물 → 전체 매물 → 트래커 → 영문판. 검색 링크는 실매물 버튼이 없을 때만 강조(영문판 생성기와 같은 규칙). */ ""}

@@ -420,6 +420,18 @@ for (const { code, set: s, card: c } of cands) {
     <style>
       .cardHero { display: flex; gap: 22px; flex-wrap: wrap; align-items: flex-start; margin: 14px 0 6px; }
       .cardHero img { width: 200px; height: auto; border-radius: 12px; border: 1px solid rgba(255,255,255,.1); }
+      /* 2026-12-27: 390px 에서 그림이 한 줄을 통째로 써 첫 이베이 링크가 1,010px(첫 화면 844px 밖) — GA4 4주 카드 페이지 조회 134 · 이베이 클릭 0.
+         휴대폰에선 그림을 왼쪽 작은 칸, 가격 칸을 오른쪽에 두고 세트 줄·구매 버튼은 아래 전폭으로(값·순서 그대로, 배치만). */
+      @media (max-width: 560px) {
+        .cardHero:has(> img) { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 10px 12px; }
+        .cardHero:has(> img) > div { display: contents; }
+        .cardHero:has(> img) > img { width: 112px; grid-column: 1; grid-row: 1; }
+        .cardHero:has(> img) .priceCards { grid-column: 2; grid-row: 1; grid-template-columns: 1fr; gap: 8px; margin: 0; }
+        .cardHero:has(> img) .pc { padding: 9px 11px; }
+        .cardHero:has(> img) .pc b { font-size: 19px; }
+        .cardHero:has(> img) > div > p, .cardHero:has(> img) .ctaRow { grid-column: 1 / -1; }
+        .cardHero:has(> img) .ctaRow { margin: 4px 0 0; }
+      }
       .priceCards { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin: 12px 0; max-width: 560px; }
       .pc { border: 1px solid rgba(255,255,255,.1); border-radius: 12px; padding: 12px 14px; background: rgba(40,39,38,.6); }
       .pc span { display: block; color: var(--muted); font-size: 12px; margin-bottom: 3px; }

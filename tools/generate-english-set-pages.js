@@ -322,15 +322,15 @@ ${BUY_CTA_CSS}
 ${KF_CSS}
       .setNavLinks { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 22px; color: var(--muted); font-size: 14px; }
       .affNote { margin-top: 16px; color: var(--muted); font-size: 11.5px; }
-      .affTop { display: block; margin: 12px 0 0; padding: 0 0 0 10px; border-left: 2px solid var(--line); color: var(--muted); font-size: 14px; line-height: 1.55; max-width: 760px; }
+      .affTop { display: block; margin: 12px 0 10px; padding: 0 0 0 10px; border-left: 2px solid var(--line); color: var(--muted); font-size: 14px; line-height: 1.55; max-width: 760px; }
       .affTop b { color: inherit; font-weight: 600; }
       .pageUpdated { margin: 6px 0 0; color: var(--muted); font-size: 12.5px; }
       .statGloss { margin: 8px 0 0; max-width: 760px; font-size: 12.5px; color: var(--muted, #adaaa3); }
-      .statGloss > summary { cursor: pointer; color: var(--muted, #adaaa3); }
+      .statGloss > summary { cursor: pointer; color: var(--muted, #adaaa3); padding: 4px 0; }   /* 휴대폰 누르는 높이 24px 이상(2026-12-27 점검 19px) */
       .statGloss dl { margin: 8px 0 0; display: grid; gap: 6px 14px; grid-template-columns: max-content 1fr; }
       .statGloss dt { font-weight: 700; color: var(--fg, #e3e2e0); }
       .statGloss dd { margin: 0; line-height: 1.5; }
-      .keyFactsBox > summary { cursor: pointer; color: var(--muted, #adaaa3); font-size: 13px; }
+      .keyFactsBox > summary { cursor: pointer; color: var(--muted, #adaaa3); font-size: 13px; padding: 4px 0; }
       @media (max-width: 640px) { .statGloss dl { grid-template-columns: 1fr; } .statGloss dd { margin-bottom: 4px; } }
       .statGrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(148px, 1fr)); gap: 10px; margin: 16px 0 6px; max-width: 760px; }
       .statCard { padding: 12px 14px; border: 1px solid rgba(255,255,255,.10); border-radius: 12px; background: rgba(255,255,255,.02); }
@@ -382,16 +382,17 @@ function englishPage(code, prev, next) {
   // chart:false — 박스 차트 CSS 는 차트 바로 앞(withChartCss)에 둔다. 머리를 가볍게 해 Key facts 표를 HTML 앞쪽에(2026-10-14, W5a).
   return `${pageHead({ title, desc, canonical, extraLd: jsonLd(code, nameEn, m, s, items, canonical, title, pageDate), extraCss: PAGE_CSS, chart: false })}
       <p class="eyebrow">Set Guide · English edition</p>
+      ${AFF_TOP}
       <div class="setHero">
         <div>
           <h1>One Piece ${code} ${esc(nameEn)} — English booster box price${rel ? " &amp; release date" : ""}</h1>
-          ${keyFactsHtml(s.keyFacts.en)}
+          ${keyFactsHtml(s.keyFacts.en, { buySpot: `set-${code.toLowerCase()}-en-kf` })}
           <p class="eyebrow"><span data-ko="영문판">English edition</span> · <a href="${slug(code)}.html" data-ko="일본판 박스 가이드">Japanese box guide</a></p>
           <p class="pageUpdated">Data updated <time datetime="${pageDate}">${pageDate}</time> · refreshed daily</p>
         </div>
       </div>
-      ${AFF_TOP}
-      ${/* 구매 버튼은 박스 시세 바로 아래 — 2026-10-07(일본판 생성기와 같은 이유: 차트 뒤에 두면 첫 화면에 살 길이 없다).
+      ${/* 고지(AFF_TOP)는 2026-12-27 부터 머리(eyebrow 바로 뒤) — Key facts 표의 최저 매물가가 링크라서 표보다 앞이어야 하고(가드 E1·KF1), 표는 H1 바로 아래를 지킨다(KF1).
+            구매 버튼은 박스 시세 바로 아래 — 2026-10-07(일본판 생성기와 같은 이유: 차트 뒤에 두면 첫 화면에 살 길이 없다).
             2026-10-14(W5a): 박스 시세가 H1 아래 Key facts 표로 올라와, 버튼도 지표 격자 앞(표·고지 바로 뒤)으로. */ ""}
       <div class="ctaRow">
         ${enBuy}

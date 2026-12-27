@@ -141,7 +141,7 @@
       .introMore[open] summary { margin-bottom: 6px; }
 
       /* 홈 하단 긴 섹션 접기 — 내용은 DOM 유지(SEO/AI 그대로), 화면만 짧게 */
-      .homeCollapse > summary { display: flex; align-items: center; gap: 8px; cursor: pointer; list-style: none; }
+      .homeCollapse > summary { display: flex; align-items: center; gap: 8px; cursor: pointer; list-style: none; min-height: 32px; }
       .homeCollapse > summary::-webkit-details-marker { display: none; }
       .homeCollapse > summary::before { content: "▸"; color: var(--accent); transition: transform .15s ease; }
       .homeCollapse[open] > summary::before { transform: rotate(90deg); }

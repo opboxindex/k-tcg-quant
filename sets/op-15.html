@@ -78,6 +78,8 @@
       .bodyPage .kfTable th { width: 40%; color: var(--muted); font-size: 13px; font-weight: 600; }
       .bodyPage .kfTable th a { color: var(--accent); font-weight: 700; }
       .bodyPage .kfTable td b { color: var(--ink); font-weight: 700; }
+      .bodyPage .kfTable td a.kfBuy { color: var(--accent); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+      .bodyPage .kfTable td a.kfBuy b { color: inherit; }
       .bodyPage .kfTable td small { color: var(--muted); font-size: 12px; }
       .kfSrc { margin: 4px 0 0; max-width: 640px; color: var(--muted); font-size: 12px; line-height: 1.55; }
       .kfSrc a { color: var(--muted); text-decoration: underline; text-underline-offset: 2px; }
@@ -87,17 +89,17 @@
       .affNote { margin-top: 16px; color: var(--muted); font-size: 11.5px; }
       /* EPN 제휴 고지 — 접힘선 위. 푸터 고지(11px)만으로는 눈에 안 띈다는 지적을 받았다(2026-08-10).
          작게 줄이거나 opacity 를 낮추지 말 것. */
-      .affTop { display: block; margin: 12px 0 0; padding: 0 0 0 10px; border-left: 2px solid var(--line); color: var(--muted); font-size: 14px; line-height: 1.55; max-width: 760px; }
+      .affTop { display: block; margin: 12px 0 10px; padding: 0 0 0 10px; border-left: 2px solid var(--line); color: var(--muted); font-size: 14px; line-height: 1.55; max-width: 760px; }
       .affTop b { color: inherit; font-weight: 600; }
       .pageUpdated { margin: 6px 0 0; color: var(--muted); font-size: 12.5px; }
       /* 세트 지표 격자 — 2026-08-20. 숫자 하나만 주면 그게 높은지 낮은지 알 수 없다.
          모든 값 아래에 21세트 중앙값을 기준선으로 붙이고, 그 대비 방향을 화살표로 준다. */
       .statGloss { margin: 8px 0 0; max-width: 760px; font-size: 12.5px; color: var(--muted, #adaaa3); }
-      .statGloss > summary { cursor: pointer; color: var(--muted, #adaaa3); }
+      .statGloss > summary { cursor: pointer; color: var(--muted, #adaaa3); padding: 4px 0; }   /* 휴대폰 누르는 높이 24px 이상(2026-12-27 점검 19px) */
       .statGloss dl { margin: 8px 0 0; display: grid; gap: 6px 14px; grid-template-columns: max-content 1fr; }
       .statGloss dt { font-weight: 700; color: var(--fg, #e3e2e0); }
       .statGloss dd { margin: 0; line-height: 1.5; }
-      .keyFactsBox > summary { cursor: pointer; color: var(--muted, #adaaa3); font-size: 13px; }
+      .keyFactsBox > summary { cursor: pointer; color: var(--muted, #adaaa3); font-size: 13px; padding: 4px 0; }
       @media (max-width: 640px) { .statGloss dl { grid-template-columns: 1fr; } .statGloss dd { margin-bottom: 4px; } }
       .gradeTrio { font-size: 12px; white-space: nowrap; }
       .statGrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(148px, 1fr)); gap: 10px; margin: 16px 0 6px; max-width: 760px; }
@@ -155,6 +157,7 @@
     </header>
     <main id="main-content" class="bodyPage">
       <p class="eyebrow">Set Guide</p>
+      <p class="affTop"><b>Paid Link:</b> As an eBay Partner Network affiliate, we earn from qualifying purchases.</p>
       <div class="setHero">
         <img src="/card-img/box/hero/OP-15.webp" alt="OP-15 Adventure on Kami's Island Japanese booster box" width="132" height="132" loading="eager" fetchpriority="high" decoding="async" />
         <div>
@@ -162,7 +165,7 @@
           
           <table class="kfTable text" id="key-facts-table" aria-label="OP-15 key facts"><caption><span data-ko="OP-15 일본판 부스터 박스 시세">OP-15 Japanese booster box price</span> · <time datetime="2026-12-26">2026-12-26</time></caption><tbody>
             <tr data-k="sold"><th scope="row"><span data-ko="판매 중앙값 (일본판 박스)">Sold median (Japanese box)</span></th><td><b>$84</b> <small><span data-ko="8건">8 sales</span> · <span data-ko="56일 · 기준일">56 days to</span> <time datetime="2026-12-26">2026-12-26</time></small></td></tr>
-            <tr data-k="ask"><th scope="row"><span data-ko="최저 매물가 (일본판 박스)">Lowest live ask (Japanese box)</span></th><td><b>$77</b> <small><span data-ko="이베이 · 배송비 포함">eBay, incl. shipping</span> · <span data-ko="매물 17건">17 listings</span> · <time datetime="2026-12-26">2026-12-26</time></small></td></tr>
+            <tr data-k="ask"><th scope="row"><span data-ko="최저 매물가 (일본판 박스)">Lowest live ask (Japanese box)</span></th><td><a class="kfBuy" href="https://www.ebay.com/itm/267875794926?_skw=One+Piece+Card+Game+OP-15+Adventure+on+Kami%27s+Island+Booster+Box+Japanese+sealed&amp;hash=item3e5ea43fee%3Ag%3ASk0AAeSwDiRrJRRd&amp;customid=set-op-15-jp-kf&amp;mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339163744&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="noopener noreferrer sponsored"><b>$77</b>&#8599;</a> <small><span data-ko="이베이 · 배송비 포함">eBay, incl. shipping</span> · <span data-ko="매물 17건">17 listings</span> · <time datetime="2026-12-26">2026-12-26</time></small></td></tr>
             <tr data-k="release"><th scope="row"><span data-ko="발매일">Release date</span></th><td><span data-ko="일본판">JP</span> <time datetime="2026-02-28">2026-02-28</time> · <span data-ko="영문판">EN</span> <time datetime="2026-04-03">2026-04-03</time></td></tr>
             <tr data-k="msrp"><th scope="row"><span data-ko="정가">MSRP</span></th><td><span data-ko="일본판">JP</span> ¥5,280 <span data-ko="/ 박스">/ box</span> · ¥220 <span data-ko="/ 팩">/ pack</span> · <span data-ko="영문판">EN</span> —</td></tr>
             <tr data-k="packs"><th scope="row"><span data-ko="박스당 팩 수">Packs per box</span></th><td><b>24</b> <small><span data-ko="일본판 박스">JP box</span></small></td></tr>
@@ -174,7 +177,6 @@
           <p class="pageUpdated">Data updated <time datetime="2026-12-27">2026-12-27</time> · refreshed daily</p>
         </div>
       </div>
-      <p class="affTop"><b>Paid Link:</b> As an eBay Partner Network affiliate, we earn from qualifying purchases.</p>
       
       <div class="ctaRow">
         <a class="buyNow" href="https://www.ebay.com/itm/267875794926?_skw=One+Piece+Card+Game+OP-15+Adventure+on+Kami%27s+Island+Booster+Box+Japanese+sealed&amp;hash=item3e5ea43fee%3Ag%3ASk0AAeSwDiRrJRRd&amp;customid=set-op-15-jp&amp;mkcid=1&amp;mkrid=711-53200-19255-0&amp;siteid=0&amp;campid=5339163744&amp;toolid=10001&amp;mkevt=1" target="_blank" rel="noopener noreferrer sponsored"><span class="buyLine">Cheapest sealed OP-15 Japanese box <b>$77</b><span class="buyArrow">&#8599;</span></span><em class="buyOff">23% under mid ask</em><em class="buyAsOf">as of 2026-12-26</em></a>

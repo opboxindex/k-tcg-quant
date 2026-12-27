@@ -321,7 +321,7 @@ const PAGE_CSS = `      .setHero { display: flex; gap: 18px; align-items: flex-s
 ${BUY_CTA_CSS}
 ${KF_CSS}
       .setNavLinks { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 22px; color: var(--muted); font-size: 14px; }
-      .affNote { margin-top: 16px; color: var(--muted); font-size: 11.5px; opacity: .8; }
+      .affNote { margin-top: 16px; color: var(--muted); font-size: 11.5px; }
       .affTop { display: block; margin: 12px 0 0; padding: 0 0 0 10px; border-left: 2px solid var(--line); color: var(--muted); font-size: 14px; line-height: 1.55; max-width: 760px; }
       .affTop b { color: inherit; font-weight: 600; }
       .pageUpdated { margin: 6px 0 0; color: var(--muted); font-size: 12.5px; }

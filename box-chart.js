@@ -864,7 +864,7 @@
     ".opbcCmpAlt{flex-basis:100%;padding-top:9px;border-top:1px solid var(--line,#383734);font-size:12px}",
     ".opbcCmpAlt b{font-size:16px}",
     ".opbcCmpAlt small{color:var(--muted,#a09c94);font-size:11.5px;margin-left:5px}",
-    ".opbcBadge{font-size:11.5px;font-weight:700;padding:2px 7px;border-radius:5px;background:rgba(255,255,255,.07);color:var(--muted,#a09c94);white-space:nowrap}",
+    ".opbcBadge{font-size:11.5px;font-weight:700;padding:2px 7px;border-radius:5px;background:rgba(255,255,255,.05);color:var(--muted,#a09c94);white-space:nowrap}",
     ".opbcTabs{display:inline-flex;gap:2px;padding:2px;border:1px solid var(--line,#383734);border-radius:9px;background:var(--paper,#272625)}",
     ".opbcTab{appearance:none;border:0;background:transparent;color:var(--muted,#a09c94);font:inherit;font-size:12px;font-weight:700;padding:5px 12px;border-radius:7px;cursor:pointer}",
     ".opbcTab:hover{color:var(--ink,#e6e5e3)}",

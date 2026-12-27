@@ -357,6 +357,25 @@ function summaryTables() {
       cmp("DL1", f, `딜 ${code} ${ed} 기준 라벨`, String(/2주|2-week/.test(m[4])), String(r14 != null));
     }
   }
+  // GR1 — 홈 세트 격자 칸의 금액 = 사실. 일본판 칸은 시세판(board.nowUsd), 영문판 칸(일본판 현재가가 없을 때만, packs.js fillPackSparks
+  //   2026-12-27)은 keyFacts.en.sold.median. 격자는 packs.js 가 그려 프리렌더된다(사실을 안 거친다) — 딜(DL1)과 같은 이유로 여기서 막는다.
+  {
+    const B = boardOf();
+    for (const f of ["index.html", "packs.html"].filter(exists)) {
+      const h = read(f);
+      let seen = 0;
+      for (const m of h.matchAll(/<span class="packTrend[^"]*" data-code="((?:OP|EB|PRB)-\d{2})"[^>]*>(?:(?!<\/span><\/span>)[\s\S])*?<span class="packNow"><i class="packEd">(JP|EN)<\/i>([^<]*)<\/span>/g)) {
+        const code = m[1], ed = m[2].toLowerCase(), b = B[code] || {}, sold = (((F.sets[code] || {}).keyFacts || {}).en || {}).sold;
+        if (ed === "jp") cmp("GR1", f, `격자 ${code} 일본판`, dollars(m[3]), b.nowUsd != null ? b.nowUsd : null);
+        else {
+          cmp("GR1", f, `격자 ${code} 영문판은 일본판 현재가가 없을 때만`, String(b.nowUsd == null), "true");
+          cmp("GR1", f, `격자 ${code} 영문판`, dollars(m[3]), sold && sold.median != null ? Math.round(sold.median) : null);
+        }
+        seen++;
+      }
+      cmp("GR1", f, "격자 금액 칸을 다 읽었나", String(seen), String((h.match(/class="packNow"/g) || []).length));   // 정규식이 어긋나 0칸 비교로 통과하지 않게
+    }
+  }
   // 홈(packs.js)이 packs.json 에서 직접 읽는 두 판정이 사실과 같은가 — 2026-12-11.
   //   · boxMarket.<판>.ebaySold.current(홈 딜·"박스 시세 vs 매물"의 실거래 자격) = 사실에 현재 중앙값이 있는가
   //   · packs.js verifiedBest 의 제목 규칙·표본 문턱 = build-site-facts lowestAsk(세트 페이지 "Lowest live ask")

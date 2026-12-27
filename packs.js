@@ -203,7 +203,7 @@ const DATA_URLS = [
   "https://opboxindex.com/data/onepiece-packs.json",
 ];
 const SITE_BASE = "https://opboxindex.com";
-const DATA_VERSION = "20261222e";
+const DATA_VERSION = "20261227a";
 
 // 경매 중계기(Cloudflare Worker) 주소. 정적 호스팅이라 실시간 경매는 이 중계기를 통해서만 온다.
 // 비어 있으면 경매 섹션은 통째로 숨는다 — 빈 상자를 띄워 레이아웃만 밀어내지 않기 위함.
@@ -1327,15 +1327,20 @@ function fillPackSparks() {
     if (el.dataset.done) return;
     const code = el.dataset.code;
     const b = board[code];
-    const pts = (((soldSeries.sets || {})[code] || {}).jp || []).filter((p) => p && p.median != null).slice(-12);
     const hasNow = b && b.nowUsd != null;
-    if (pts.length < 3 && !hasNow) { el.dataset.done = "1"; return; }
+    // 2026-12-27: 일본판 실거래가 창 안에 표본(MIN_N)이 안 모인 세트는 칸에 날짜만 남아 홈 격자 18칸 중 10칸이 빈 칸처럼 보였다
+    //   (OP-02~08·11·12·14 — 이베이 일본판 판매가 28일에 1~4건). 그 칸은 영문판 현재 실거래(boxMarket.en.ebaySold, current)로 채우고
+    //   선도 영문판 주간 점으로 그린다 — 딜 카드·영문판 세트 페이지와 같은 값(가드 GR1). 일본판 현재가가 있으면 그대로 일본판.
+    const enSold = hasNow ? null : ((state.data.sets || {})[code] || {}).boxMarket?.en?.ebaySold;
+    const useEn = !!(enSold && enSold.current === true && enSold.median != null);
+    const pts = (((soldSeries.sets || {})[code] || {})[useEn ? "en" : "jp"] || []).filter((p) => p && p.median != null).slice(-12);
+    if (pts.length < 3 && !hasNow && !useEn) { el.dataset.done = "1"; return; }
     // 마지막 점이 데이터 기준일보다 28일 넘게 묵었으면 흐리게 + 'MM/DD', 등락은 숨긴다 — 4주 등락 띠(renderTickerBoard)와 같은 규칙.
     // 28일 넘게 거래가 없으면 "4주 등락"의 기준점이 없다(2026-10-14, 종전엔 49일 묵은 OP-06 이 +19% 로 칩에 떴다).
     const dataT = Date.parse(state.data.updated || "") || Date.now();
-    const lastD = pts.length ? pts[pts.length - 1].d : (b && b.nowDate) || null;
+    const lastD = pts.length ? pts[pts.length - 1].d : useEn ? enSold.updated || null : (b && b.nowDate) || null;
     const stale = !!lastD && dataT - Date.parse(lastD) > 28 * 864e5;
-    const sign = !stale && b && b.changePct != null ? Math.sign(b.changePct) : 0;
+    const sign = !stale && !useEn && b && b.changePct != null ? Math.sign(b.changePct) : 0;   // 4주 등락(board)은 일본판 값 — 영문판 칸엔 안 쓴다
     const color = sign > 0 ? "#86c294" : sign < 0 ? "#e38a84" : "#a09c94";   // --green / --red / --muted (styles.css 와 같은 값)
     let svg = "";
     if (pts.length >= 3) {
@@ -1362,11 +1367,16 @@ function fillPackSparks() {
       const area = segs.filter((s) => s.length >= 2).map((s) => "M" + s[0][0].toFixed(1) + " " + H + s.map(([x, yy]) => "L" + x.toFixed(1) + " " + yy.toFixed(1)).join("") + "L" + s[s.length - 1][0].toFixed(1) + " " + H + "Z").join("");
       svg = `<svg class="packSpark" viewBox="0 0 ${W} ${H}" aria-hidden="true">${area ? `<path class="packArea" d="${area}" fill="${color}" fill-opacity=".14" stroke="none"/>` : ""}${gapLines}<path d="${d}" fill="none" stroke="${color}" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${lx.toFixed(1)}" cy="${ly.toFixed(1)}" r="2.4" fill="${color}"/></svg>`;
     }
-    const now = hasNow ? `<span class="packNow"><i class="packEd">JP</i>$${b.nowUsd}</span>` : "";
+    const now = hasNow ? `<span class="packNow"><i class="packEd">JP</i>$${b.nowUsd}</span>`
+      : useEn ? `<span class="packNow"><i class="packEd">EN</i>${fmtUsd(Math.round(enSold.median))}</span>` : "";
     const chg = stale ? (lastD ? `<small class="packAsOf">${lastD.slice(5).replace("-", "/")}</small>` : "")
       : b && b.changePct != null
         ? `<b class="packChg ${sign > 0 ? "up" : sign < 0 ? "down" : "flat"}">${b.changePct > 0 ? "+" : ""}${b.changePct.toFixed(1)}%</b>` : "";
-    if (hasNow) {
+    if (useEn) {
+      el.title = t(
+        `일본판은 최근 실거래가 적어 영문판 박스 실거래 중앙값 ${fmtUsd(Math.round(enSold.median))} (${enSold.sampleSize}건, ${enSold.updated} 기준)${pts.length >= 3 ? ` · 선은 영문판 최근 ${pts.length}점` : ""}`,
+        `Too few recent Japanese sales — English box sold median ${fmtUsd(Math.round(enSold.median))} (${enSold.sampleSize} sales, as of ${enSold.updated})${pts.length >= 3 ? ` · line = last ${pts.length} English points` : ""}`);
+    } else if (hasNow) {
       el.title = t(
         `일본판 박스 실거래 중앙값 $${b.nowUsd} (${b.nowDate} 주)${!stale && b.changePct != null ? ` · 4주 등락 ${b.changePct > 0 ? "+" : ""}${b.changePct}% (${b.changeBasis} 대비)` : ""}${pts.length >= 3 ? ` · 선은 최근 ${pts.length}점` : ""}`,
         `JP box sold median $${b.nowUsd} (week of ${b.nowDate})${!stale && b.changePct != null ? ` · 4-week change ${b.changePct > 0 ? "+" : ""}${b.changePct}% vs ${b.changeBasis}` : ""}${pts.length >= 3 ? ` · line = last ${pts.length} points` : ""}`);

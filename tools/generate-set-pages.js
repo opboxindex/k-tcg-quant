@@ -147,7 +147,7 @@ const SET_PAGE_CSS = `      /* 제목 블록이 폭을 100% 잡고 있어 박스
 ${BUY_CTA_CSS}
 ${KF_CSS}
       .setNavLinks { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 22px; color: var(--muted); font-size: 14px; }
-      .affNote { margin-top: 16px; color: var(--muted); font-size: 11.5px; opacity: .8; }
+      .affNote { margin-top: 16px; color: var(--muted); font-size: 11.5px; }
       /* EPN 제휴 고지 — 접힘선 위. 푸터 고지(11px)만으로는 눈에 안 띈다는 지적을 받았다(2026-08-10).
          작게 줄이거나 opacity 를 낮추지 말 것. */
       .affTop { display: block; margin: 12px 0 0; padding: 0 0 0 10px; border-left: 2px solid var(--line); color: var(--muted); font-size: 14px; line-height: 1.55; max-width: 760px; }
@@ -1057,7 +1057,7 @@ ${list.map((r, i) => rowHtml(r, i + offset)).join("\n")}
       .faqItem { border-bottom: 1px solid rgba(255,255,255,.08); padding: 2px 0; }
       .faqItem summary { cursor: pointer; font-weight: 700; padding: 8px 0; font-size: 14px; }
       .faqItem p { font-size: 13.5px; margin: 4px 0 10px; color: var(--muted); line-height: 1.6; }
-      .rankWrap .affNote { margin-top: 16px; color: var(--muted); font-size: 11.5px; opacity: .8; }
+      .rankWrap .affNote { margin-top: 16px; color: var(--muted); font-size: 11.5px; }
       @media (max-width: 640px) {
         .statRow { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
         .stat { padding: 12px; }

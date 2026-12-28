@@ -855,6 +855,7 @@ function hubPage() {
       <ul class="chaseList">
         <li><a href="card-lists.html"><strong data-ko="원피스 카드 리스트 — 전 ${lists.length}세트 한 표">One Piece card list — all ${lists.length} sets in one table</strong></a></li>
         ${li}
+        ${require("./card-list-shared").revealLists().map((p) => `<li><a href="${p.slug}-card-list.html"><strong>${p.code}</strong></a> — <span data-ko="공개 카드 ${p.cards}장">${p.cards} cards revealed so far</span></li>`).join("\n        ")}
       </ul>`;
       })()}
       <h2>Upcoming sets</h2>

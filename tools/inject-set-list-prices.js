@@ -170,7 +170,7 @@ const preReleaseOf = (code) => (F.upcoming && F.upcoming[code] && F.upcoming[cod
     const labels = [];
     const rc = f.jpRarityCounts;
     if (rc) labels.push(`<span data-ko="일본판 레어리티:">Japanese rarity:</span> ${RARITY.filter(([k]) => rc[k] != null).map(([k, en]) => `${en} ${rc[k]}`).join(" · ")}`);
-    if (up && (up.revealedCards || []).length) labels.push(`<span data-ko="공개 카드(공식):">Revealed cards (official):</span> <a href="../sets/${slug}.html#revealed-cards">${up.revealedCards.length}</a>`);
+    if (up && (up.revealedCards || []).length) labels.push(`<span data-ko="공개 카드(공식):">Revealed cards (official):</span> <a href="../sets/${CL_PATH.hasRevealList(code) ? `${slug}-card-list.html` : `${slug}.html#revealed-cards`}">${code} card list — ${up.revealedCards.length} cards</a>`);
     if (code === spanCode) labels.push(`<span data-ko="일본판 박스:">JP box:</span> <span data-newest-box>—</span>`);
     const pages = [`<a href="../sets/${slug}.html">${code} page</a>`];
     if (fileExists(`sets/${slug}-english.html`)) pages.push(`<a href="../sets/${slug}-english.html">${code} English page</a>`);

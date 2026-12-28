@@ -5,7 +5,7 @@
  */
 const fs = require("fs");
 const { navHtml, navHtmlKo } = require("./site-nav");
-const { AFF_TOP, epnUrl } = require("./set-page-shared");
+const { AFF_TOP, epnUrl, pageHead, foot } = require("./set-page-shared");
 const { detailRobotsMeta } = require("./adsense-review-gate");
 const { addUrls } = require("./sitemap-detail-urls");
 // 공식 카드리스트가 뜬 날(OP-18·EB-05) 이 페이지에서 바로 그 목록으로 — 2026-10-14(W7). 데이터 기준이라 생성 순서와 무관.
@@ -105,10 +105,10 @@ const weekday = (iso) => new Intl.DateTimeFormat("en-US", { weekday: "short", ti
 const TODAY = new Date().toISOString().slice(0, 10);
 // 상단 발매일 상자: 이른 날짜가 위. 정적 글자는 "upcoming"/"today"/"released"(매일 바뀌지 않게), 남은 날수는 스크립트가 센다.
 function staticLeft(iso) { return iso > TODAY ? "upcoming" : iso === TODAY ? "today" : "released"; }
-function releaseBox(page) {
+function releaseBox(page, spot = `rel-${page.slug}`) {
   const rows = [["English", page.releaseEn], ["Japan", page.releaseJp]].sort((x, y) => x[1].localeCompare(y[1]));
   const rowHtml = rows.map(([where, iso]) => `<div class="relRow"><span class="relWhere">${where}</span><b><time datetime="${iso}">${displayDate(iso)}</time> <small>${weekday(iso)}</small></b><span class="relLeft" data-release="${iso}">${staticLeft(iso)}</span></div>`).join("\n        ");
-  const ebay = epnUrl(`https://www.ebay.com/sch/i.html?_nkw=${encodeURIComponent(`One Piece ${page.code} booster box`)}&_sop=10&customid=rel-${page.slug}`);
+  const ebay = epnUrl(`https://www.ebay.com/sch/i.html?_nkw=${encodeURIComponent(`One Piece ${page.code} booster box`)}&_sop=10&customid=${spot}`);
   return `<section class="relBox" aria-label="${escapeHtml(page.code)} release dates">
         ${rowHtml}
         ${AFF_TOP}
@@ -246,19 +246,25 @@ function productSchemas(page, canonical) {
 }
 
 // 공개 카드(공식) 표 — OP-18 등 카드리스트 공개 전 세트. 숫자·라벨만, 링크는 첫 칸(번호 → 공식 게시물).
-function revealedTable(page) {
-  const cards = page.revealedCards || [];
+// full = 전체 표(공개 카드 리스트 페이지·한국어 세트 페이지). 영문 세트 페이지는 리더·SR 만 + 전체 목록 링크(card-list-shared.revealKeyCards).
+function revealedTable(page, { full = false, enFirst = false } = {}) {
+  const cards = full ? page.revealedCards || [] : CARD_LIST.revealKeyCards(page), total = (page.revealedCards || []).length;
   if (!cards.length) return "";
   const rows = [...cards].sort((x, y) => x.no.localeCompare(y.no)).map((c) => {
     // 390px 에 5열이 안 들어가 마지막 열(공개일)이 잘렸다(실측) — 종류·색은 한 칸 두 줄로.
     const colorKo = c.color.split("/").map((x) => REVEAL_COLORS[x]).join("/");
-    const sub = [c.en ? `<small>${escapeHtml(c.en)}</small>` : "", c.version ? `<small data-ko="${escapeHtml(c.versionKo)}">${escapeHtml(c.version)}</small>` : ""].join("");
-    return `<tr><td><a href="${escapeHtml(c.source)}" target="_blank" rel="noopener noreferrer">${escapeHtml(c.no)}</a></td><td><span lang="ja">${escapeHtml(c.jp)}</span>${sub}</td><td>${c.rarity ? `<b>${escapeHtml(c.rarity)}</b> ` : ""}<span data-ko="${REVEAL_TYPES[c.type]}">${escapeHtml(c.type)}</span><small data-ko="${colorKo}">${escapeHtml(c.color.split("/").join(" / "))}</small></td><td><span class="relDate" data-date="${c.date}">${c.date.slice(5)}</span></td></tr>`;
+    const ja = `<span lang="ja">${escapeHtml(c.jp)}</span>`, swap = enFirst && c.en;   // 영문 카드 리스트 페이지는 다른 카드 리스트처럼 영어 이름이 먼저
+    const sub = [swap ? `<small>${ja}</small>` : c.en ? `<small>${escapeHtml(c.en)}</small>` : "", c.version ? `<small data-ko="${escapeHtml(c.versionKo)}">${escapeHtml(c.version)}</small>` : ""].join("");
+    return `<tr${full ? ` id="${c.no.toLowerCase()}"` : ""}><td><a href="${escapeHtml(c.source)}" target="_blank" rel="noopener noreferrer">${escapeHtml(c.no)}</a></td><td>${swap ? `<b>${escapeHtml(c.en)}</b>` : ja}${sub}</td><td>${c.rarity ? `<b>${escapeHtml(c.rarity)}</b> ` : ""}<span data-ko="${REVEAL_TYPES[c.type]}">${escapeHtml(c.type)}</span><small data-ko="${colorKo}">${escapeHtml(c.color.split("/").join(" / "))}</small></td><td><span class="relDate" data-date="${c.date}">${c.date.slice(5)}</span></td></tr>`;
   });
-  const dates = cards.map((c) => c.date).sort();
+  const dates = (page.revealedCards || []).map((c) => c.date).sort();
+  const head = full || cards.length === total
+    ? `<h2 id="revealed-cards" data-ko="${escapeHtml(page.code)} 카드 리스트 — 공개 카드(공식)">${escapeHtml(page.code)} card list — revealed cards (official)</h2>`
+    : `<h2 id="revealed-cards" data-ko="${escapeHtml(page.code)} 공개 카드 — 리더·SR">${escapeHtml(page.code)} revealed cards — Leader and SR</h2>`;
+  const all = !full && CARD_LIST.hasRevealList(page.code) ? `<a href="${escapeHtml(page.slug)}-card-list.html" data-ko="${escapeHtml(page.code)} 카드 리스트 — 공개 카드 ${total}장 전체">${escapeHtml(page.code)} card list — all ${total} revealed cards</a>` : `<b>${cards.length}</b> <span data-ko="장">cards</span>`;
   return `
-      <h2 id="revealed-cards" data-ko="${escapeHtml(page.code)} 카드 리스트 — 공개 카드(공식)">${escapeHtml(page.code)} card list — revealed cards (official)</h2>
-      <p class="revCount"><b>${cards.length}</b> <span data-ko="장">cards</span> · <span class="relDate" data-date="${dates[0]}">${dates[0]}</span> – <span class="relDate" data-date="${dates[dates.length - 1]}">${dates[dates.length - 1]}</span></p>
+      ${head}
+      <p class="revCount">${all} · <span class="relDate" data-date="${dates[0]}">${dates[0]}</span> – <span class="relDate" data-date="${dates[dates.length - 1]}">${dates[dates.length - 1]}</span></p>
       <table class="factTable revTbl text"><thead><tr><th data-ko="번호">No.</th><th data-ko="카드">Card</th><th data-ko="종류 · 색">Type · color</th><th data-ko="공개일">Revealed</th></tr></thead><tbody>
           ${rows.join("\n          ")}
       </tbody></table>
@@ -304,6 +310,33 @@ function seoDescription(page) {
   const withCards = n ? cands.map((c) => `${c} ${page.code.replace("-", "")} card list: ${n} cards revealed.`) : [];
   return fit([...withCards, ...cands], DESC_MAX, page.slug);
 }
+
+const PAGE_CSS = `      .factTable{width:100%;max-width:720px;border-collapse:collapse;margin:16px 0}.bodyPage table.factTable{width:100%;max-width:720px;min-width:0;font-size:14px}.bodyPage .factTable td{text-align:left;word-break:keep-all;overflow-wrap:break-word}.preTbl td small{display:block;color:var(--muted);font-size:11.5px;margin-top:2px}.preTbl td:first-child{white-space:nowrap}.factTable th,.factTable td{padding:9px 10px;border-bottom:1px solid rgba(255,255,255,.08);text-align:left;vertical-align:top}.factTable th{width:36%;color:#adaaa3;font-weight:600}.sourceNoteA{max-width:760px;color:#adaaa3;font-size:13px;line-height:1.65}.setFaq{max-width:760px}.setFaq details{border-bottom:1px solid rgba(255,255,255,.08);padding:8px 0}.setFaq summary{cursor:pointer;font-weight:700}
+      .relBox{max-width:720px;margin:14px 0 18px;padding:12px 16px 14px;border:1px solid var(--accent-line);border-radius:12px;background:var(--accent-dim)}
+      .relRow{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.08)}
+      .relWhere{flex:0 0 64px;color:var(--muted);font-size:13px;font-weight:600}
+      .relRow b{flex:1 1 auto;font-family:var(--font-display);font-size:19px;line-height:1.25;color:var(--ink)}
+      .relRow b small{font-family:inherit;font-size:13px;font-weight:600;color:var(--muted);margin-left:4px}
+      .relLeft{color:var(--accent);font-size:14px;font-weight:700;white-space:nowrap}
+      .relBox .affTop{margin:10px 0 0}
+      .relBuy{margin:10px 0 0}
+      .relBtn{display:inline-block;padding:9px 14px;border-radius:9px;background:var(--accent);color:#282726;font-weight:700;font-size:14px;text-decoration:none}
+      .relBtn:hover,.relBtn:focus-visible{filter:brightness(1.08);text-decoration:underline}
+      @media (max-width:420px){.relWhere{flex-basis:100%}.relRow b{font-size:18px}}
+      .revTbl{font-size:14px}.revTbl th{width:auto}.revTbl th,.revTbl td{padding:7px 6px}.revTbl td:first-child{white-space:nowrap}.revTbl td small{display:block;color:var(--muted);font-size:12px;margin-top:2px}.revTbl td:last-child{white-space:nowrap}
+      .revCount{margin:4px 0 0;color:var(--muted);font-size:13px}.revCount b{color:var(--ink);font-family:var(--font-display);font-size:17px}
+      @media (max-width:720px){.bodyPage table.factTable,.revTbl{display:table;width:100%;-webkit-mask-image:none;mask-image:none}}
+      @media (max-width:420px){.revTbl{font-size:13px}.revTbl th,.revTbl td{padding:6px 4px}}`;
+const COUNTDOWN = `    <script>
+      // 남은 날수를 방문자 날짜로 센다(정적 글자는 upcoming/today/released).
+      (function () {
+        var now = new Date(), today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+        document.querySelectorAll(".relLeft[data-release]").forEach(function (el) {
+          var p = el.getAttribute("data-release").split("-"), d = Math.round((Date.UTC(+p[0], +p[1] - 1, +p[2]) - today) / 86400000);
+          el.textContent = d > 1 ? "in " + d + " days" : d === 1 ? "tomorrow" : d === 0 ? "today" : "released";
+        });
+      })();
+    </script>`;
 
 function renderPage(page) {
   validatePage(page);
@@ -389,22 +422,7 @@ function renderPage(page) {
     <script defer src="../lang-toggle.js?v=${CSS_VERSION}"></script>
     <meta name="theme-color" content="#201f1e" />
     <style>
-      .factTable{width:100%;max-width:720px;border-collapse:collapse;margin:16px 0}.bodyPage table.factTable{width:100%;max-width:720px;min-width:0;font-size:14px}.bodyPage .factTable td{text-align:left;word-break:keep-all;overflow-wrap:break-word}.preTbl td small{display:block;color:var(--muted);font-size:11.5px;margin-top:2px}.preTbl td:first-child{white-space:nowrap}.factTable th,.factTable td{padding:9px 10px;border-bottom:1px solid rgba(255,255,255,.08);text-align:left;vertical-align:top}.factTable th{width:36%;color:#adaaa3;font-weight:600}.sourceNoteA{max-width:760px;color:#adaaa3;font-size:13px;line-height:1.65}.setFaq{max-width:760px}.setFaq details{border-bottom:1px solid rgba(255,255,255,.08);padding:8px 0}.setFaq summary{cursor:pointer;font-weight:700}
-      .relBox{max-width:720px;margin:14px 0 18px;padding:12px 16px 14px;border:1px solid var(--accent-line);border-radius:12px;background:var(--accent-dim)}
-      .relRow{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.08)}
-      .relWhere{flex:0 0 64px;color:var(--muted);font-size:13px;font-weight:600}
-      .relRow b{flex:1 1 auto;font-family:var(--font-display);font-size:19px;line-height:1.25;color:var(--ink)}
-      .relRow b small{font-family:inherit;font-size:13px;font-weight:600;color:var(--muted);margin-left:4px}
-      .relLeft{color:var(--accent);font-size:14px;font-weight:700;white-space:nowrap}
-      .relBox .affTop{margin:10px 0 0}
-      .relBuy{margin:10px 0 0}
-      .relBtn{display:inline-block;padding:9px 14px;border-radius:9px;background:var(--accent);color:#282726;font-weight:700;font-size:14px;text-decoration:none}
-      .relBtn:hover,.relBtn:focus-visible{filter:brightness(1.08);text-decoration:underline}
-      @media (max-width:420px){.relWhere{flex-basis:100%}.relRow b{font-size:18px}}
-      .revTbl{font-size:14px}.revTbl th{width:auto}.revTbl th,.revTbl td{padding:7px 6px}.revTbl td:first-child{white-space:nowrap}.revTbl td small{display:block;color:var(--muted);font-size:11.5px;margin-top:2px}.revTbl td:last-child{white-space:nowrap}
-      .revCount{margin:4px 0 0;color:var(--muted);font-size:13px}.revCount b{color:var(--ink);font-family:var(--font-display);font-size:17px}
-      @media (max-width:720px){.bodyPage table.factTable,.revTbl{display:table;width:100%;-webkit-mask-image:none;mask-image:none}}
-      @media (max-width:420px){.revTbl{font-size:13px}.revTbl th,.revTbl td{padding:6px 4px}}
+${PAGE_CSS}
     </style>
   </head>
   <body>
@@ -442,19 +460,55 @@ function renderPage(page) {
       </nav>
       <p class="affNote">OP Box Index is a data research site, not investment advice.</p>
     </footer>
-    <script>
-      // 남은 날수를 방문자 날짜로 센다(정적 글자는 upcoming/today/released).
-      (function () {
-        var now = new Date(), today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
-        document.querySelectorAll(".relLeft[data-release]").forEach(function (el) {
-          var p = el.getAttribute("data-release").split("-"), d = Math.round((Date.UTC(+p[0], +p[1] - 1, +p[2]) - today) / 86400000);
-          el.textContent = d > 1 ? "in " + d + " days" : d === 1 ? "tomorrow" : d === 0 ? "today" : "released";
-        });
-      })();
-    </script>
+${COUNTDOWN}
   </body>
 </html>
 `;
+}
+
+// ── 공개 카드 리스트 sets/<slug>-card-list.html — 2026-12-28. 언제·왜는 card-list-shared.revealLists 머리말.
+//    제목·H1 은 generate-card-list-pages.pageEn 과 같은 꼴(공식 목록이 떠서 넘겨줄 때 노출 제목이 안 바뀐다). 숫자·표·라벨만, 가격 없음.
+//    shortcut: 한국어 짝은 없다(hreflang 도 없음) — 공식 목록이 뜨면 generate-card-list-pages 가 ko 판까지 만든다. 그때까지 전체 표는 ko/<slug>.html 에 있다.
+function renderRevealList(page) {
+  const name = seoName(page), label = `${page.code} ${name}`, cards = page.revealedCards;
+  const canonical = `https://opboxindex.com/${CARD_LIST.pagePath(page.code)}`;
+  const h1 = `${label} — Card List`;
+  const title = fit([`One Piece ${label} Card List & Set List`, `${label} Card List & Set List`, `${label} Card List`], TITLE_MAX, `${page.slug} card list`);
+  if (seenTitles.has(title)) throw new Error(`타이틀 중복: ${title}`);
+  seenTitles.add(title);
+  const labelNh = label.replace(page.code, `${page.code} (${page.code.replace("-", "")})`);
+  const desc = fit([
+    `${labelNh} card list: ${cards.length} cards revealed by Bandai so far — number, name, rarity, type, color and the official post for each card.`,
+    `${labelNh} card list: ${cards.length} cards revealed by Bandai so far — number, name, rarity, type and color.`,
+  ], DESC_MAX, `${page.slug} card list`);
+  const sorted = [...cards].sort((x, y) => x.no.localeCompare(y.no));
+  const crumb = { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [
+    { "@type": "ListItem", position: 1, name: "OP Box Index", item: "https://opboxindex.com/" },
+    { "@type": "ListItem", position: 2, name: "Set Guides", item: "https://opboxindex.com/sets/index.html" },
+    { "@type": "ListItem", position: 3, name: `${page.code} Guide`, item: `https://opboxindex.com/sets/${page.slug}.html` },
+    { "@type": "ListItem", position: 4, name: `${page.code} Card List`, item: canonical },
+  ] };
+  const ld = { "@context": "https://schema.org", "@type": "CollectionPage", name: h1, url: canonical, inLanguage: "en", dateModified: page.modified,
+    isPartOf: { "@type": "WebSite", name: "OP Box Index", url: "https://opboxindex.com/" },
+    mainEntity: { "@type": "ItemList", name: `${label} revealed cards`, numberOfItems: sorted.length,
+      itemListElement: sorted.map((c, i) => ({ "@type": "ListItem", position: i + 1, name: `${c.no} ${c.en || c.jp}`, url: `${canonical}#${c.no.toLowerCase()}` })) } };
+  const count = (keys, of) => keys.map((k) => [k, cards.filter((c) => of(c, k)).length]).filter(([, n]) => n);
+  const rar = count(["L", "SEC", "SR", "R", "UC", "C", "SP", "TR", "P"], (c, k) => c.rarity === k).map(([k, n]) => `${k} <b>${n}</b>`).join(" · ");
+  const col = count(Object.keys(REVEAL_COLORS), (c, k) => c.color === k).map(([k, n]) => `<span data-ko="${REVEAL_COLORS[k]}">${k}</span> <b>${n}</b>`);
+  const multi = cards.filter((c) => c.color.includes("/")).length;
+  if (multi) col.push(`<span data-ko="두 색">Two-color</span> <b>${multi}</b>`);
+  const types = (page.facts.find(([l]) => l === "Total card types") || [])[1];
+  const row = (en, ko, html) => `<tr><th scope="row" data-ko="${ko}">${en}</th><td>${html}</td></tr>`;
+  return `${pageHead({ title, desc, canonical, extraLd: `<script type="application/ld+json">${JSON.stringify(crumb)}</script>\n    <script type="application/ld+json">${JSON.stringify(ld)}</script>`, extraCss: `${PAGE_CSS}\n      .clLinks{display:flex;flex-wrap:wrap;gap:6px 16px;margin:10px 0 0;font-size:14px}`, chart: false })}
+      <p class="eyebrow"><span data-ko="지금까지 공개된 카드 · 공식 카드 리스트 미공개">Revealed cards so far · official card list not published</span> · <span data-ko="확인">checked</span> ${escapeHtml(displayDate(page.modified))}</p>
+      <h1>${escapeHtml(h1)}</h1>
+      <p class="clLinks"><a href="${page.slug}.html" data-ko="${page.code} 발매일·팩 가격">${page.code} release date &amp; pack price</a><a href="card-lists.html" data-ko="전체 카드 리스트">All card lists</a><a href="../articles/one-piece-set-list-release-dates.html" data-ko="발매일 일정">Release dates</a></p>
+      <table class="factTable text"><tbody>
+          ${[row("Revealed", "공개", `<b>${cards.length}</b>${types ? ` · <span data-ko="세트 카드 종류">card types in the set</span> ${escapeHtml(types)}` : ""}`), row("Rarity", "레어도", rar), row("Color", "색", col.join(" · "))].join("\n          ")}
+      </tbody></table>${revealedTable(page, { full: true, enFirst: true })}
+      ${releaseBox(page, `cl-${page.slug}-pre`)}
+${COUNTDOWN}
+${foot({ chart: false, affiliate: false })}`;
 }
 
 // ── 한국어판 ko/<slug>.html — 2026-10-16. sets/op-18·eb-05 는 ko 짝이 없어 hreflang 이 0 이었다(세트 가이드는 ko 짝이 있을 때만 hreflang 을 낸다).
@@ -555,7 +609,7 @@ function renderPageKo(page) {
       .relBtn{display:inline-block;padding:9px 14px;border-radius:9px;background:var(--accent);color:#282726;font-weight:700;font-size:14px;text-decoration:none}
       .relBtn:hover,.relBtn:focus-visible{filter:brightness(1.08);text-decoration:underline}
       @media (max-width:420px){.relWhere{flex-basis:100%}.relRow b{font-size:18px}}
-      .revTbl{font-size:14px}.revTbl th{width:auto}.revTbl th,.revTbl td{padding:7px 6px}.revTbl td:first-child{white-space:nowrap}.revTbl td small{display:block;color:var(--muted);font-size:11.5px;margin-top:2px}.revTbl td:last-child{white-space:nowrap}
+      .revTbl{font-size:14px}.revTbl th{width:auto}.revTbl th,.revTbl td{padding:7px 6px}.revTbl td:first-child{white-space:nowrap}.revTbl td small{display:block;color:var(--muted);font-size:12px;margin-top:2px}.revTbl td:last-child{white-space:nowrap}
       .revCount{margin:4px 0 0;color:var(--muted);font-size:13px}.revCount b{color:var(--ink);font-family:var(--font-display);font-size:17px}
       @media (max-width:720px){.bodyPage table.factTable,.revTbl{display:table;width:100%;-webkit-mask-image:none;mask-image:none}}
       @media (max-width:420px){.revTbl{font-size:13px}.revTbl th,.revTbl td{padding:6px 4px}}
@@ -579,7 +633,7 @@ function renderPageKo(page) {
       </tbody></table>
       <p class="sourceNoteA">${page.sourceHtml}</p>
       ${preorderTable(page, true)}
-      <p class="articleMeta">데이터: <a href="../about.html">OP Box Index</a> · 갱신 <time datetime="${modified}">${modified}</time> · <a href="../methodology.html">출처·집계 방법</a></p>${koify(revealedTable(page))}${cardListHtml}
+      <p class="articleMeta">데이터: <a href="../about.html">OP Box Index</a> · 갱신 <time datetime="${modified}">${modified}</time> · <a href="../methodology.html">출처·집계 방법</a></p>${koify(revealedTable(page, { full: true }))}${cardListHtml}
       <div class="koCta">
         <a class="primary" href="./">전 세트 시세표 →</a>
         <a class="ghost" href="../sets/${escapeHtml(page.slug)}.html">영문 상세 →</a>
@@ -615,4 +669,8 @@ for (const page of source.pages) {
 //   EB-06 을 넣은 날 영문 페이지만 사이트맵에 빠졌다(세트 가이드와 같은 우선순위 0.9).
 const smEn = addUrls(path.join(ROOT, "sitemap.xml"), source.pages.map((p) => ({ loc: `https://opboxindex.com/sets/${p.slug}.html`, changed: false })), { priority: "0.9" });
 const sm = addUrls(path.join(ROOT, "sitemap.xml"), source.pages.map((p) => ({ loc: koCanonicalOf(p), changed: false })));
-console.log(JSON.stringify({ pagesWritten: source.pages.length, koPagesWritten: source.pages.length, sitemapAdded: smEn.added + sm.added, sourceUpdated: source.updated }));
+// 공개 카드 리스트 — 공식 목록이 아직 없는 세트만(있으면 generate-card-list-pages 가 이미 구웠다)
+const reveal = source.pages.filter((p) => CARD_LIST.hasRevealList(p.code));
+for (const p of reveal) fs.writeFileSync(path.join(ROOT, CARD_LIST.pagePath(p.code)), renderRevealList(p), "utf8");
+const smReveal = addUrls(path.join(ROOT, "sitemap.xml"), reveal.map((p) => ({ loc: `https://opboxindex.com/${CARD_LIST.pagePath(p.code)}`, changed: false })), { priority: "0.7" });
+console.log(JSON.stringify({ pagesWritten: source.pages.length, koPagesWritten: source.pages.length, revealLists: reveal.map((p) => `${p.code}:${p.revealedCards.length}`), sitemapAdded: smEn.added + sm.added + smReveal.added, sourceUpdated: source.updated }));

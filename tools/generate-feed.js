@@ -39,7 +39,7 @@ try {
   }
 } catch {}
 { const it = pageItem("weekly.html", `${SITE}/weekly.html`); if (it) items.push(it); }
-for (const p of require("./card-list-shared").products()) {
+for (const p of [...require("./card-list-shared").products(), ...require("./card-list-shared").revealLists()]) {
   const rel = require("./card-list-shared").pagePath(p.code);
   const it = pageItem(rel, `${SITE}/${rel}`);
   if (it) items.push(it);

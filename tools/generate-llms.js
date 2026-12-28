@@ -67,7 +67,7 @@ const revealedLine = (p) => {
   const cs = p.revealedCards || []; if (!cs.length) return "";
   const dates = cs.map((c) => c.date).sort(); const nm = (c) => `${c.no} ${c.en || c.jp}`;
   const lead = cs.filter((c) => c.type === "Leader"), sr = cs.filter((c) => c.rarity === "SR");
-  return `- ${p.code} card list (revealed so far): ${cs.length} cards revealed by Bandai's official X account ${dates[0]} – ${dates[dates.length - 1]}; Bandai's official card list not published yet${lead.length ? ` · Leader ${lead.map((c) => `${nm(c)} (${c.color.toLowerCase()})`).join(", ")}` : ""}${sr.length ? ` · SR ${sr.map(nm).join(", ")}` : ""} · ${SITE}/sets/${p.slug}.html#revealed-cards`;
+  return `- ${p.code} card list (revealed so far): ${cs.length} cards revealed by Bandai's official X account ${dates[0]} – ${dates[dates.length - 1]}; Bandai's official card list not published yet${lead.length ? ` · Leader ${lead.map((c) => `${nm(c)} (${c.color.toLowerCase()})`).join(", ")}` : ""}${sr.length ? ` · SR ${sr.map(nm).join(", ")}` : ""} · ${CL.hasRevealList(p.code) ? `${SITE}/${CL.pagePath(p.code)}` : `${SITE}/sets/${p.slug}.html#revealed-cards`}`;
 };
 const JA_RELEASE = fs.existsSync(path.join(ROOT, "ja", "release-dates.html")) ? `${SITE}/ja/release-dates.html` : null;
 

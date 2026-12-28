@@ -528,8 +528,9 @@ function pageHub(list) {
     + `<td class="num">${x.n.cards}</td><td class="num wide">${x.n.numbers}</td><td class="num wide">${t(x.jp)}</td><td class="num wide">${t(x.en)}</td>`
     + `<td class="num wide">${rar(x.n, "L")}</td><td class="num wide">${rar(x.n, "SEC")}</td><td class="num wide">${rar(x.n, "SR")}</td><td class="num wide">${rar(x.n, "R")}</td><td class="num wide">${rar(x.n, "UC")}</td><td class="num wide">${rar(x.n, "C")}</td>`
     + `<td class="num wide">${x.n.parallel || "—"}</td><td class="num wide">${x.n.sp || "—"}</td><td class="num">${search(x)}</td></tr>`).join("\n          ");
+  const reveal = Object.fromEntries(CL.revealLists().map((r) => [r.code, r.cards]));   // 공개 카드 리스트 페이지가 있는 발매 전 세트
   const up = upcoming.map((u) => `<tr><td class="cn"><a href="${esc(u.slug)}.html"><b>${esc(u.code)}</b>${u.nameEn ? ` ${esc(u.nameEn)}` : ""}</a></td><td class="num">${t(u.jp)}</td><td class="num">${t(u.en)}</td>`
-    + `<td>${u.checked ? `<span data-ko="미공개 · 반다이 카드 리스트 확인">Not published · Bandai card list checked</span> ${t(u.checked)}` : `<span data-ko="미공개">Not published</span>`}</td></tr>`).join("\n          ");
+    + `<td>${reveal[u.code] ? `<a href="${esc(u.slug)}-card-list.html" data-ko="공개 카드 ${reveal[u.code]}장">${reveal[u.code]} revealed cards</a> · ` : ""}${u.checked ? `<span data-ko="미공개 · 반다이 카드 리스트 확인">Not published · Bandai card list checked</span> ${t(u.checked)}` : `<span data-ko="미공개">Not published</span>`}</td></tr>`).join("\n          ");
   return `${pageHead({ title, desc, canonical, extraLd, extraCss: CSS, chart: false })}
       <p class="eyebrow" data-ko="공식 카드 리스트 · 일본판">Official card lists · Japanese edition</p>
       <h1 data-ko="원피스 카드 리스트 — 전 ${n}세트">${esc(h1)}</h1>

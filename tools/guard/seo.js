@@ -305,9 +305,15 @@ function run() {
     // 2026-12-14: 최초 게시일을 내지 않는다(Bing 스니펫 날짜 = datePublished — sync-article-dates.js 머리말).
     if (!/Updated <time datetime="\d{4}-\d{2}-\d{2}">[^<]*<\/time>/.test(html) || /Published <time|article:published_time|"datePublished"/.test(html)) errors.push(`UP1: ${f} 바이라인은 "Updated …" 만 — 최초 게시일(Published·article:published_time·datePublished)을 내지 않는다`);
     if ((p.revealedCards || []).length) {
-      const tbl = html.match(/<table class="factTable revTbl[^"]*">[\s\S]*?<\/table>/);
-      const rows = tbl ? [...tbl[0].matchAll(/<tr><td><a href="([^"]+)"[^>]*>([^<]+)<\/a><\/td>/g)] : [];
-      if (rows.length !== p.revealedCards.length) errors.push(`UP1: ${f} 공개 카드 표 ${rows.length}행 ≠ 데이터 ${p.revealedCards.length}장`);
+      // 세트 페이지 = 리더·SR 만, 공개 카드 리스트 페이지(공식 목록 전) = 전부(2026-12-28)
+      const nos = (h) => { const tbl = h.match(/<table class="factTable revTbl[^"]*">[\s\S]*?<\/table>/); return tbl ? [...tbl[0].matchAll(/<tr[^>]*><td><a href="[^"]+"[^>]*>([^<]+)<\/a><\/td>/g)].map((m) => m[1]).sort().join(",") : ""; };
+      const RL = require("../card-list-shared"), want = (cs) => cs.map((c) => c.no).sort().join(",");
+      if (nos(html) !== want(RL.revealKeyCards(p))) errors.push(`UP1: ${f} 공개 카드 표(리더·SR) ≠ 데이터`);
+      if (RL.hasRevealList(p.code)) {
+        const lf = RL.pagePath(p.code);
+        if (!exists(lf)) errors.push(`UP1: ${lf} 가 없다(공개 카드 리스트)`);
+        else if (nos(read(lf)) !== want(p.revealedCards)) errors.push(`UP1: ${lf} 공개 카드 표 ≠ 데이터 ${p.revealedCards.length}장`);
+      }
     }
   }
 }

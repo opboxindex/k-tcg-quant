@@ -97,7 +97,7 @@ function apply() {
   const dates = all.map((c) => c.date).sort(), lead = all.filter((c) => c.type === "Leader"), sr = all.filter((c) => c.rarity === "SR");
   p.revealedCardsSourceHtml = p.revealedCardsSourceHtml.replace(/posts, [A-Z][a-z]+ \d{1,2}(?:, \d{4})? – [A-Z][a-z]+ \d{1,2}, \d{4}/, `posts, ${long(dates[0]).replace(/, \d{4}$/, dates[0].slice(0, 4) === dates.at(-1).slice(0, 4) ? "" : "$&")} – ${long(dates.at(-1))}`);
   const q = `Is the ${CODE} card list out?`;
-  const a = `Bandai's official ${CODE} card list is not published yet (checked ${newLong}). Bandai's official X account has revealed ${all.length} ${CODE} cards between ${long(dates[0]).replace(/, \d{4}$/, "")} and ${long(dates.at(-1))}${lead.length ? ` — the leader ${lead.map((c) => `${c.no} ${c.en || c.jp} (${c.color.toLowerCase()})`).join(", ")}` : ""}${sr.length ? ` and ${sr.length} SR characters: ${sr.map((c) => c.en || c.jp).join(", ")}` : ""}. All ${all.length} are in the revealed-cards table on this page.`;
+  const a = `Bandai's official ${CODE} card list is not published yet (checked ${newLong}). Bandai's official X account has revealed ${all.length} ${CODE} cards between ${long(dates[0]).replace(/, \d{4}$/, "")} and ${long(dates.at(-1))}${lead.length ? ` — the leader ${lead.map((c) => `${c.no} ${c.en || c.jp} (${c.color.toLowerCase()})`).join(", ")}` : ""}${sr.length ? ` and ${sr.length} SR characters: ${sr.map((c) => c.en || c.jp).join(", ")}` : ""}. All ${all.length} are on the ${CODE} card list page.`;
   const at = p.faq.findIndex(([x]) => x === q);
   if (at >= 0) p.faq[at] = [q, a]; else p.faq.splice(1, 0, [q, a]);
   p.revealedCards = all; j.updated = checked;

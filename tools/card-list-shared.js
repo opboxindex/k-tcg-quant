@@ -88,11 +88,15 @@ function enProductsFor(code) {
 // 세트 영문 이름 — 추적 세트(onepiece-packs.json) → 예정 세트(upcoming-set-pages.json 제목의 코드 뒤 이름) →
 // 공식 상품명에서 상품 종류 말을 뗀 라틴 문자 이름(EB-04 "EGGHEAD CRISIS"). 일본어만 남으면 "" (페이지는 코드만 쓴다).
 let NAMES = null;
-function nameEnOf(code) {
+function names() {
   if (!NAMES) {
     const read = (rel) => { try { return JSON.parse(fs.readFileSync(path.join(ROOT, rel), "utf8")); } catch { return null; } };
     NAMES = { packs: (read("data/onepiece-packs.json") || {}).sets || {}, upcoming: (read("data/upcoming-set-pages.json") || {}).pages || [] };
   }
+  return NAMES;
+}
+function nameEnOf(code) {
+  names();
   const s = NAMES.packs[code];
   // PRB-01·PRB-02 는 추적 데이터 이름이 둘 다 "Premium Booster" 라 AI 공급(llms·ai-data)·카드리스트에서 구분이 안 됐다(2026-10-14 QA).
   // 공식 상품명(ONE PIECE CARD THE BEST [vol.N])에서 부제를 붙인다 — 표기는 공식 그대로(vol 소문자).
@@ -111,6 +115,14 @@ function nameEnOf(code) {
   const n = String((p && p.name) || "").replace(/^(ブースターパック|エクストラブースター|プレミアムブースター)\s*/, "").trim();
   return /^[\x20-\x7e’]+$/.test(n) ? n : "";
 }
+
+// 발매 전 세트의 공개 카드 리스트(sets/<code>-card-list.html) — 2026-12-28. 빙 "eb06 card list" 1쪽 10곳이 거의 다 제목에 'card list' 가 든
+// 전용 페이지였고 우리는 sets/eb-06.html(발매일 제목) 하나뿐이라 없었다. 공식 목록이 뜨기 전에만 generate-upcoming-set-pages 가 굽고,
+// 공식 목록이 뜬 날부터는 generate-card-list-pages 가 같은 주소를 이어받는다(제목·H1 이 같은 꼴이라 노출 제목이 안 바뀐다).
+const revealLists = () => names().upcoming.filter((p) => (p.revealedCards || []).length && !has(p.code)).map((p) => ({ code: p.code, slug: slugOf(p.code), cards: p.revealedCards.length }));
+const hasRevealList = (code) => revealLists().some((p) => p.code === code);
+// 세트 페이지에 남기는 공개 카드 = 리더·SR·SEC(하나도 없으면 전부). 전체 표는 카드 리스트 페이지 한 곳 — 두 주소가 같은 검색어를 두고 겨루지 않게(2026-10-14 OP-17 전례).
+const revealKeyCards = (page) => { const all = page.revealedCards || [], key = all.filter((c) => /^(?:L|SR|SEC)$/.test(c.rarity || "")); return key.length ? key : all; };
 
 // 표 행 순서 — 그 세트 번호(OP-17 → "OP17-")가 먼저, 다른 세트 번호는 뒤(각각 공식 목록 순서). 생성기·가드가 같이 쓴다.
 function orderIds(code, ids) {
@@ -147,4 +159,4 @@ function rarityCode(code, card) {
 const RARITY_EN = { L: "Leader", SEC: "Secret Rare", SR: "Super Rare", R: "Rare", UC: "Uncommon", C: "Common", SP: "SP Card", TR: "Treasure Rare", P: "Promo" };
 const rarityEn = (r) => RARITY_EN[r] || r || "";
 
-module.exports = { orderIds, FILE, SITE, doc, products, has, productOf, enProductsFor, countsOf, kindOf, nameEnOf, slugOf, pagePath, koPath, csvPath, jsonPath, naturalCode, rarityShow, rarityCode, RARITY_EN, rarityEn };
+module.exports = { revealLists, hasRevealList, revealKeyCards, orderIds, FILE, SITE, doc, products, has, productOf, enProductsFor, countsOf, kindOf, nameEnOf, slugOf, pagePath, koPath, csvPath, jsonPath, naturalCode, rarityShow, rarityCode, RARITY_EN, rarityEn };

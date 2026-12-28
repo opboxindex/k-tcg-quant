@@ -8,7 +8,7 @@ const { errors, read, exists, PUBLIC_HTML, ldOf, shownText, strip, json, facts, 
 
 const checks = ["PM1", "S1", "S4", "VN1", "D18", "DF1", "DF2", "DF3", "NP1", "CX1", "NC1", "UP2", "UP3", "E1", "EP1", "AN1", "EQ1", "EL1", "R2", "KO1", "KO2", "KO3", "SP1", "FQ1", "CL1"];
 // compare.html·market-2026.html 은 2026-10-19 에 더했다 — compare 하단 "Where the numbers come from" 문단에 업체명(Yuyu-tei)과 해설이 남아 있었다.
-const DATA_PAGES = ["index.html", "packs.html", "box-prices.html", "weekly.html", "free-data.html", "auction.html", "tcg-auction.html", "compare.html", "market-2026.html"];
+const DATA_PAGES = ["index.html", "packs.html", "box-prices.html", "weekly.html", "free-data.html", "auction.html", "tcg-auction.html", "compare.html", "market-2026.html", "price-drops.html"];
 const visible = (h) => h.replace(/<!--[\s\S]*?-->/g, " ").replace(/<script[\s\S]*?<\/script>/g, " ").replace(/<style[\s\S]*?<\/style>/g, " ");
 // 금지 문구 목록을 파일 묶음에 적용(파일당 첫 매치만)
 const ban = (id, files, list, text = (h) => h, note = "") => {

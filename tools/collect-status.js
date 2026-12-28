@@ -329,6 +329,7 @@ const PACKS_TRACKED = [
   /\.graders\.(cgc|tag)\.(jp|en)\.(from|to)$/,             // 등급사 관측창(파생)
   /\.englishNmEbay\.updated$/,                             // 영문판 NM 시세 (자동)
   /^\.marketIndex\.board\.\d+\.(nowDate|changeBasis)$/,    // 지수 보드 기준일(파생)
+  /^\.marketIndex\.movers\.\d+\.(d|basis)$/,             // 두 판 4주 등락 띠 기준일(파생)
   /^\.marketIndex\.updated$/,
   /\.release(Ja)?$/,                                       // 세트 발매일(고정 사실)
   /^\.marketIndex\.reprints\./,                            // 재판 기록(수동 편집)

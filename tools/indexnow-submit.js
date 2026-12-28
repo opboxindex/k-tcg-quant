@@ -19,7 +19,7 @@ const SITE = `https://${HOST}`;
 const RECENT_DAYS = 2;
 const WINDOW_BEFORE = 31, WINDOW_AFTER = 5;
 // 가격만 바뀌는 AI 인용 데이터 페이지 — 주 1회 전체(경로 끝이 같은 사이트맵 URL)
-const WEEKLY_FIXED = ["/", "/box-prices.html", "/compare.html", "/psa-grading.html", "/psa10-ranking.html", "/market-2026.html", "/sets/index.html", "/cards/", "/ko/", "/ko/cards.html",
+const WEEKLY_FIXED = ["/", "/box-prices.html", "/compare.html", "/psa-grading.html", "/psa10-ranking.html", "/market-2026.html", "/price-drops.html", "/sets/index.html", "/cards/", "/ko/", "/ko/cards.html",
   "/articles/one-piece-booster-box-price-guide.html", "/articles/one-piece-booster-box-prices-sea.html", "/articles/japan-vs-english.html", "/articles/japanese-vs-english-box-price-data-2026.html"];
 const WEEKLY_SET = /^\/sets\/(?:op|eb|prb)-\d+(?:-english)?\.html$/;   // 세트 22 + 영문판 22 (발매 전 페이지는 아래에서 뺀다)
 

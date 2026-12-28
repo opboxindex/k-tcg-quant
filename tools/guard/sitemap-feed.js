@@ -41,7 +41,7 @@ function run() {
     }
     const links = new Set(it.map((i) => i.link));
     const F = facts();
-    const must = ["https://opboxindex.com/weekly.html", ...Object.values(F.upcoming).map((u) => `https://opboxindex.com/sets/${u.slug}.html`), ...F.cardLists.map((c) => `https://opboxindex.com/sets/${c.slug}-card-list.html`), ...require("../card-list-shared").revealLists().map((c) => `https://opboxindex.com/sets/${c.slug}-card-list.html`)];
+    const must = ["https://opboxindex.com/weekly.html", "https://opboxindex.com/price-drops.html", ...Object.values(F.upcoming).map((u) => `https://opboxindex.com/sets/${u.slug}.html`), ...F.cardLists.map((c) => `https://opboxindex.com/sets/${c.slug}-card-list.html`), ...require("../card-list-shared").revealLists().map((c) => `https://opboxindex.com/sets/${c.slug}-card-list.html`)];
     for (const u of must) if (exists(u.replace("https://opboxindex.com/", "")) && !links.has(u)) fd(`feed.xml 에 ${u} 가 없다`);
     // 카드리스트 두 페이지는 사이트맵에, 영문 페이지는 llms.txt 에(CL1 e)
     const llms = exists("llms.txt") ? read("llms.txt") : "";

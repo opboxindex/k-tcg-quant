@@ -35,6 +35,8 @@ const out = {
   updated: d.updated || F.series.updated || todayIso,
   method: "Per-set current price: the latest rolling median of completed eBay sales of sealed Japanese booster boxes (our own ledger) when that median point is dated within 28 days of the series asOf, otherwise null. n = sales inside that point's rolling window (windowDays, 28-56 days). 4-week change: that median vs the median point 28 days earlier.",
   board,
+  // 홈 띠·격자의 두 판 4주 등락(2026-12-28) — 사실 파일 boxTrend 에서 4주 기준점이 있는 행만. 종전 띠는 일본판(board)만 읽어 영문판 하락이 빠졌다.
+  movers: F.boxTrend.rows.filter((r) => r.w4).map((r) => ({ code: r.code, ed: r.ed, usd: r.usd, d: r.d, n: r.n, pct: r.w4.pct, basis: r.w4.basis })),
   reprints: { bandaiAnnounces: FACTS.bandaiAnnouncesReprints === true, bySet: FACTS.sets || {} },
 };
 // 메인 JSON에 통합(단일 소스·단일 버전 — 별도 파일의 버전 엇갈림 사고 방지)

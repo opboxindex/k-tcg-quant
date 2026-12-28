@@ -220,6 +220,16 @@ function boxChange28(points, cur) {
   return prior ? { pct: Math.round((cur.median / prior.median - 1) * 1000) / 10, basis: prior.d } : null;
 }
 
+// 박스 N주 변동률(8·13주) — 2026-12-28, 하락 페이지(price-drops.html). boxChange28 과 같은 셈이되 기준점이 목표일보다 28일 넘게 더 앞서면
+// null("—") — 주가 빈 세트의 석 달 전 값을 "8주 전"이라고 부르지 않는다. 4주는 세트 페이지·홈과 같은 값이어야 해서 boxChange28 을 그대로 쓴다.
+function boxChangeWeeks(points, cur, weeks) {
+  if (!cur || !isPositive(cur.median) || !isDate(cur.d)) return null;
+  const cut = Date.parse(cur.d) - weeks * 7 * 86400000;
+  const prior = (points || []).filter((p) => p && isPositive(p.median) && isDate(p.d) && Date.parse(p.d) <= cut).pop() || null;
+  if (!prior || cut - Date.parse(prior.d) > 28 * 86400000) return null;
+  return { pct: Math.round((cur.median / prior.median - 1) * 1000) / 10, basis: prior.d };
+}
+
 // ── 아래 함수들은 2026-10-15 에 set-page-shared.js·ai-data-model.js·ai-data-extras.js 에서 옮겨 왔다.
 //    이 파일의 함수는 순수 함수이고, 부르는 곳은 tools/build-site-facts.js(사실 빌더) 하나다 — 생성기는 data/derived/site-facts.json 을 읽는다.
 
@@ -343,4 +353,4 @@ function psa10AskRejections({ packs, setFacts, officialCardlist, audit } = {}) {
   return ED.psa10ListingRejections({ packs, index: ED.buildEditionIndex({ packs, setFacts, officialCardlist }), audit });
 }
 
-module.exports = { SITE, ageDays, buildBoxMarket, isDate, isPositive, stockStatus, toUsd, fxAt, psa10Usd, nmUsable, nmUsd, rawPrice, tcgSpikes, rawValues, priciest, countedValues, boxChange28, latestDate, EPN, epnUrl, splitReprints, enIsReprint, rawNmAsk, psa10Sold, psaPopulation, withUsd, psa10AskRejections };
+module.exports = { SITE, ageDays, buildBoxMarket, isDate, isPositive, stockStatus, toUsd, fxAt, psa10Usd, nmUsable, nmUsd, rawPrice, tcgSpikes, rawValues, priciest, countedValues, boxChange28, boxChangeWeeks, latestDate, EPN, epnUrl, splitReprints, enIsReprint, rawNmAsk, psa10Sold, psaPopulation, withUsd, psa10AskRejections };

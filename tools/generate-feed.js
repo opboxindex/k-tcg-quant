@@ -10,7 +10,7 @@ const SITE = "https://opboxindex.com";
 //  · 제목·설명은 HTML 에서 이미 이스케이프된 글자(&amp;)라, 한 번 풀고 다시 이스케이프한다 — 종전엔 "&amp;amp;" 로 두 번 나갔다.
 //  · noindex 페이지는 넣지 않는다(검색에서 뺀 주소를 피드로 다시 알릴 이유가 없다).
 //  · 항목 날짜는 본문이 마지막으로 바뀐 날(dateModified, 없으면 datePublished), 정렬도 그 날짜 최신순 — "새 글과 갱신된 글" 피드다.
-//  · 글 외에 발매 예정 세트 페이지(upcoming-set-pages.json)·주간 표(weekly.html)·세트별 공식 카드리스트(card-list-shared)를 싣는다.
+//  · 글 외에 발매 예정 세트 페이지(upcoming-set-pages.json)·주간 표(weekly.html)·하락 표(price-drops.html)·세트별 공식 카드리스트(card-list-shared)를 싣는다.
 const decode = (s) => String(s).replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, "&");
 const isNoindex = (html) => /<meta name="robots" content="[^"]*noindex/i.test(html);
 function pageItem(rel, url) {
@@ -38,7 +38,7 @@ try {
     if (it) items.push(it);
   }
 } catch {}
-{ const it = pageItem("weekly.html", `${SITE}/weekly.html`); if (it) items.push(it); }
+for (const f of ["weekly.html", "price-drops.html"]) { const it = pageItem(f, `${SITE}/${f}`); if (it) items.push(it); }
 for (const p of [...require("./card-list-shared").products(), ...require("./card-list-shared").revealLists()]) {
   const rel = require("./card-list-shared").pagePath(p.code);
   const it = pageItem(rel, `${SITE}/${rel}`);

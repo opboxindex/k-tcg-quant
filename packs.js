@@ -203,7 +203,7 @@ const DATA_URLS = [
   "https://opboxindex.com/data/onepiece-packs.json",
 ];
 const SITE_BASE = "https://opboxindex.com";
-const DATA_VERSION = "20261227a";
+const DATA_VERSION = "20261228a";
 
 // 경매 중계기(Cloudflare Worker) 주소. 정적 호스팅이라 실시간 경매는 이 중계기를 통해서만 온다.
 // 비어 있으면 경매 섹션은 통째로 숨는다 — 빈 상자를 띄워 레이아웃만 밀어내지 않기 위함.
@@ -1043,33 +1043,22 @@ function renderSinceLastVisit() {
   trackEvent("since_last_visit", { prev_date: prev.d, movers: top.length });
 }
 
-// 등락 시세판 — 주식 시세판처럼 "지금 뭐가 오르고 내리나"를 첫 화면에서. (2026-08-27)
-// marketIndex.board 는 build-market-index.js 가 매일 만들면서 여태 화면에 안 쓰이던 데이터다.
-// changePct = 각 세트 4주 전 주간 중앙값 대비 — 시장 전체 수치는 그 중앙값 하나만 싣는다.
+// 등락 띠 — 두 판의 4주 등락을 움직인 폭이 큰 순서로. marketIndex.movers 는 build-market-index.js 가 사실 파일 boxTrend 에서 옮긴 값.
+// 2026-12-28: 종전엔 일본판만, 오른 세트부터라 영문판 24세트 중 21세트가 내린 시장에서 첫 칸이 +6.4% 였다. 칩은 그 판 세트 페이지로 간다.
+// 판매 10건 미만(얇은 표본)은 띠에 올리지 않는다 — 사실 boxTrend.thin 과 같은 문턱(가드 DR1).
+// 합성 지수(중앙값·평균)는 싣지 않는다 — 지수 화면을 신뢰 문제로 없앤 소유자 결정(2026-08-27).
 function renderTickerBoard() {
   const el = document.querySelector("#tickerBoard");
-  const board = state.data?.marketIndex?.board;
   if (!el) return;
-  if (!Array.isArray(board)) { el.hidden = true; return; }
-  // 28일 넘게 거래 없는 세트는 "4주 등락"의 기준점이 없다 — 값은 보이되 날짜를 붙이고 흐리게, 뒤로 보낸다(2026-09-24).
-  const STALE = 28 * 864e5;
-  const dataT = Date.parse(state.data.updated || "") || Date.now();
-  const isStale = (b) => b.nowDate && dataT - Date.parse(b.nowDate) > STALE;
-  const rows = board.filter((b) => b.changePct != null && b.nowUsd != null)
-    .sort((x, y) => (isStale(x) ? 1 : 0) - (isStale(y) ? 1 : 0) || y.changePct - x.changePct);
+  const rows = (state.data?.marketIndex?.movers || []).filter((r) => r.n >= 10).sort((x, y) => Math.abs(y.pct) - Math.abs(x.pct)).slice(0, 12);
   if (rows.length < 5) { el.hidden = true; return; }
-  // 합성 지수(중앙값·평균)는 싣지 않는다 — 지수 화면을 신뢰 문제로 없앤 소유자 결정(2026-08-27).
-  // 여기 있는 건 전부 세트별 실판매 원장 수치라 각자 세트 페이지에서 검증된다.
-  const f = (p) => `${p >= 0 ? "+" : ""}${p.toFixed(1)}%`;
-  const cls = (p) => (p > 0 ? "up" : p < 0 ? "down" : "flat");
-  const chips = rows.map((b) =>
-    `<button class="tbChip${isStale(b) ? " stale" : ""}" data-key="${b.code}" title="${t(`일본판 박스 실거래 중앙값 ${b.nowDate || ""} 주${b.n != null ? ` · ${b.n}건` : ""}${isStale(b) ? " · 28일 넘게 거래 없음" : ""}`, `JP box sold median, week of ${b.nowDate || ""}${b.n != null ? ` · n=${b.n}` : ""}${isStale(b) ? " · no sales in 28+ days" : ""}`)}"><span class="tbCode">${b.code}</span><span class="tbPrice">$${b.nowUsd}</span>${isStale(b) ? "" : `<b class="${cls(b.changePct)}">${f(b.changePct)}</b>`}<small class="tbDate">${b.nowDate ? b.nowDate.slice(5) : ""}</small></button>`).join("");
-  el.innerHTML = `<span class="tbHead">${t("4주 등락", "4-week movers")} <a class="tbWeekly" href="weekly.html">${t("이번 주 →", "This week →")}</a></span><div class="tbScroll"><div class="tbTrack">${chips}</div></div>`;
+  const dataT = Date.parse(state.data.updated || "") || Date.now();
+  const chips = rows.map((r) => {
+    const en = r.ed === "en", old = dataT - Date.parse(r.d) > 14 * 864e5;   // 2주 넘게 묵은 중앙값만 날짜를 겉에 적는다
+    return `<a class="tbChip" href="sets/${r.code.toLowerCase()}${en ? "-english" : ""}.html" title="${t(`${en ? "영문판" : "일본판"} 박스 실거래 중앙값 ${r.d} · ${r.n}건 · ${r.basis} 대비`, `${en ? "English" : "Japanese"} box sold median ${r.d} · n=${r.n} · vs ${r.basis}`)}"><span class="tbCode">${r.code}</span><i class="packEd">${en ? "EN" : "JP"}</i><span class="tbPrice">$${r.usd.toLocaleString("en-US")}</span><b class="${r.pct > 0 ? "up" : r.pct < 0 ? "down" : "flat"}">${r.pct > 0 ? "+" : ""}${r.pct.toFixed(1)}%</b>${old ? `<small class="tbDate">${r.d.slice(5)}</small>` : ""}</a>`;
+  }).join("");
+  el.innerHTML = `<span class="tbHead">${t("4주 등락", "4-week movers")} <a class="tbWeekly" href="price-drops.html">${t("하락 폭 전체 →", "All price drops →")}</a></span><div class="tbScroll"><div class="tbTrack">${chips}</div></div>`;
   el.hidden = false;
-  el.querySelectorAll(".tbChip").forEach((btn) => btn.addEventListener("click", () => {
-    trackEvent("ticker_click", { pack_code: btn.dataset.key });
-    selectPack(btn.dataset.key);
-  }));
 }
 
 
@@ -1323,6 +1312,8 @@ function fillPackSparks() {
   if (!soldSeries || !state.data) return;
   const board = {};
   for (const b of state.data.marketIndex?.board || []) board[b.code] = b;
+  const enChg = {};   // 영문판 칸의 4주 등락(2026-12-28 — 종전엔 영문판 칸에 등락이 비어 있었다)
+  for (const m of state.data.marketIndex?.movers || []) if (m.ed === "en") enChg[m.code] = m;
   document.querySelectorAll(".packTrend[data-code]").forEach((el) => {
     if (el.dataset.done) return;
     const code = el.dataset.code;
@@ -1340,7 +1331,8 @@ function fillPackSparks() {
     const dataT = Date.parse(state.data.updated || "") || Date.now();
     const lastD = pts.length ? pts[pts.length - 1].d : useEn ? enSold.updated || null : (b && b.nowDate) || null;
     const stale = !!lastD && dataT - Date.parse(lastD) > 28 * 864e5;
-    const sign = !stale && !useEn && b && b.changePct != null ? Math.sign(b.changePct) : 0;   // 4주 등락(board)은 일본판 값 — 영문판 칸엔 안 쓴다
+    const pct = useEn ? (enChg[code] ? enChg[code].pct : null) : b ? b.changePct : null;   // 칸에 보이는 판의 4주 등락
+    const sign = !stale && pct != null ? Math.sign(pct) : 0;
     const color = sign > 0 ? "#86c294" : sign < 0 ? "#e38a84" : "#a09c94";   // --green / --red / --muted (styles.css 와 같은 값)
     let svg = "";
     if (pts.length >= 3) {
@@ -1370,12 +1362,12 @@ function fillPackSparks() {
     const now = hasNow ? `<span class="packNow"><i class="packEd">JP</i>$${b.nowUsd}</span>`
       : useEn ? `<span class="packNow"><i class="packEd">EN</i>${fmtUsd(Math.round(enSold.median))}</span>` : "";
     const chg = stale ? (lastD ? `<small class="packAsOf">${lastD.slice(5).replace("-", "/")}</small>` : "")
-      : b && b.changePct != null
-        ? `<b class="packChg ${sign > 0 ? "up" : sign < 0 ? "down" : "flat"}">${b.changePct > 0 ? "+" : ""}${b.changePct.toFixed(1)}%</b>` : "";
+      : pct != null
+        ? `<b class="packChg ${sign > 0 ? "up" : sign < 0 ? "down" : "flat"}">${pct > 0 ? "+" : ""}${pct.toFixed(1)}%</b>` : "";
     if (useEn) {
       el.title = t(
-        `일본판은 최근 실거래가 적어 영문판 박스 실거래 중앙값 ${fmtUsd(Math.round(enSold.median))} (${enSold.sampleSize}건, ${enSold.updated} 기준)${pts.length >= 3 ? ` · 선은 영문판 최근 ${pts.length}점` : ""}`,
-        `Too few recent Japanese sales — English box sold median ${fmtUsd(Math.round(enSold.median))} (${enSold.sampleSize} sales, as of ${enSold.updated})${pts.length >= 3 ? ` · line = last ${pts.length} English points` : ""}`);
+        `일본판은 최근 실거래가 적어 영문판 박스 실거래 중앙값 ${fmtUsd(Math.round(enSold.median))} (${enSold.sampleSize}건, ${enSold.updated} 기준)${!stale && pct != null ? ` · 4주 등락 ${pct > 0 ? "+" : ""}${pct}% (${enChg[code].basis} 대비)` : ""}${pts.length >= 3 ? ` · 선은 영문판 최근 ${pts.length}점` : ""}`,
+        `Too few recent Japanese sales — English box sold median ${fmtUsd(Math.round(enSold.median))} (${enSold.sampleSize} sales, as of ${enSold.updated})${!stale && pct != null ? ` · 4-week change ${pct > 0 ? "+" : ""}${pct}% vs ${enChg[code].basis}` : ""}${pts.length >= 3 ? ` · line = last ${pts.length} English points` : ""}`);
     } else if (hasNow) {
       el.title = t(
         `일본판 박스 실거래 중앙값 $${b.nowUsd} (${b.nowDate} 주)${!stale && b.changePct != null ? ` · 4주 등락 ${b.changePct > 0 ? "+" : ""}${b.changePct}% (${b.changeBasis} 대비)` : ""}${pts.length >= 3 ? ` · 선은 최근 ${pts.length}점` : ""}`,

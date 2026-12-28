@@ -35,7 +35,7 @@ const dollars = (h) => (String(h ?? "").match(/\$[\d,]+(?:\.\d+)?/) || [])[0] ||
 const times = (h) => [...String(h ?? "").matchAll(/<(?:time datetime|span class="relDate" data-date)="(\d{4}-\d{2}-\d{2})"/g)].map((m) => m[1]);
 const cells = (tr) => [...tr.matchAll(/<t[dh](?:\s[^>]*)?>([\s\S]*?)<\/t[dh]>/g)].map((m) => m[1]);
 const rows = (tbl) => [...String(tbl ?? "").matchAll(/<tr(?:\s[^>]*)?>[\s\S]*?<\/tr>/g)].map((m) => m[0]);
-const kfRows = (h) => Object.fromEntries([...h.matchAll(/<tr data-k="(\w+)"><th scope="row">([\s\S]*?)<\/th><td>([\s\S]*?)<\/td><\/tr>/g)].map((m) => [m[1], { th: m[2], td: m[3] }]));
+const kfRows = (h) => Object.fromEntries([...h.matchAll(/<tr data-k="([\w-]+)"><th scope="row">([\s\S]*?)<\/th><td>([\s\S]*?)<\/td><\/tr>/g)].map((m) => [m[1], { th: m[2], td: m[3] }]));
 const grid = (h) => Object.fromEntries([...h.matchAll(/<div class="statLabel">([\s\S]*?)<\/div><div class="statValue">([\s\S]*?)<\/div>(?:<div class="statBase">([\s\S]*?)<\/div>)?/g)].map((m) => [strip(m[1]), { v: strip(m[2]), base: strip(m[3] || "") }]));
 const faqOf = (h) => (ldOf(h).find((j) => j["@type"] === "FAQPage") || {}).mainEntity || [];
 const ans = (faq, re) => { const q = faq.find((x) => re.test(x.name || "")); return q ? String((q.acceptedAnswer || {}).text || "") : null; };
@@ -49,6 +49,7 @@ function setPage(code, ed, f, lang) {
   if (r.sold) {
     cmp(id, f, "Key facts sold", dollars(r.sold.td), k.sold ? k.sold.median : null);
     if (k.sold) { cmp(id, f, "sold 기준일", times(r.sold.td)[0], k.sold.d); cmp(id, f, "sold 건수", first(r.sold.td, ko ? /(\d+)건/ : /(\d+) sales/), k.sold.n); if (ko) cmp("KO1", f, "sold 원화", first(r.sold.td, /([\d,]+)원/), krw(k.sold.median)); }
+    cmp("CW1", f, "Key facts 4주 등락", first(r.sold.td, /<span class="kfChg[^"]*">([+-]?[\d.]+%)/), k.sold && s.change28[ed] ? s.change28[ed].pct : null);
   }
   // ask 칸은 이베이 링크일 수 있다(2026-12-27) — href 안 글자가 아니라 화면 글자에서 첫 달러를 읽는다
   if (r.ask) { cmp(id, f, "Key facts ask", dollars(strip(r.ask.td)), k.ask ? k.ask.total : null); if (k.ask) { cmp(id, f, "ask 매물 수", first(r.ask.td, ko ? /매물 (\d+)건/ : /(\d+) listings/), k.ask.listings); cmp(id, f, "ask 기준일", times(r.ask.td)[0], k.ask.updated); } }
@@ -372,6 +373,9 @@ function summaryTables() {
           cmp("GR1", f, `격자 ${code} 영문판은 일본판 현재가가 없을 때만`, String(b.nowUsd == null), "true");
           cmp("GR1", f, `격자 ${code} 영문판`, dollars(m[3]), sold && sold.median != null ? Math.round(sold.median) : null);
         }
+        // 등락 칸(2026-12-28 — 영문판 칸에도 단다): 값이 보이면 그 판의 4주 등락이어야 한다. 묵은 칸은 등락 대신 날짜가 나온다.
+        const chg = first(h.slice(m.index + m[0].length, m.index + m[0].length + 80), /^<b class="packChg[^"]*">([^<]*)<\/b>/), c28 = (F.sets[code] || {}).change28 || {};
+        if (chg != null) cmp("GR1", f, `격자 ${code} ${ed} 4주`, chg, c28[ed] ? c28[ed].pct : null);
         seen++;
       }
       cmp("GR1", f, "격자 금액 칸을 다 읽었나", String(seen), String((h.match(/class="packNow"/g) || []).length));   // 정규식이 어긋나 0칸 비교로 통과하지 않게
@@ -454,6 +458,50 @@ function weekly() {
   const iv = F.psaWeekly.gradeTo ? F.psaWeekly.intervals.find((x) => x.d === F.psaWeekly.gradeTo) : null;
   cmp("WK1", "weekly.html", "PSA 구간", first(h, /population snapshots (\d{4}-\d{2}-\d{2} → \d{4}-\d{2}-\d{2} \(\d+ days?\))<\/h2>/), iv ? `${iv.f} → ${iv.d} (${iv.days} day${iv.days === 1 ? "" : "s"})` : null);
   const ds = ldFlat(h).find((j) => j["@type"] === "Dataset"); if (ds) cmp("DS1", "weekly.html", "Dataset 기간", ds.temporalCoverage, `${W.weekStart}/${W.weekEnd}`);
+}
+// DR1 — 하락 표(price-drops.html)·홈 4주 등락 띠·홈 Key facts 의 두 판 등락 = 사실 boxTrend. 2026-12-28.
+function priceDrops() {
+  const T = F.boxTrend, by = Object.fromEntries(T.rows.map((r) => [`${r.code}|${r.ed}`, r])), C = T.count;
+  if (exists("price-drops.html")) {
+    const f = "price-drops.html", h = read(f), k = kfRows(h), seen = [];
+    for (const tr of h.matchAll(/<tr data-code="([A-Z]+-\d+)" data-ed="(jp|en)">[\s\S]*?<\/tr>/g)) {
+      const r = by[`${tr[1]}|${tr[2]}`], w = `${f} ${tr[1]} ${tr[2]}`, cs = cells(tr[0]), ask = S[tr[1]].ask[tr[2]];
+      seen.push(`${tr[1]}|${tr[2]}`);
+      if (!r) { cmp("DR1", w, "행", "있음", null); continue; }
+      cmp("DR1", w, "링크", first(cs[0], /href="([^"]+)"/), `sets/${r.code.toLowerCase()}${r.ed === "en" ? "-english" : ""}.html`);
+      cmp("DR1", w, "판매 중앙값", dollars(cs[1]), r.usd); cmp("DR1", w, "기준일", first(cs[1], /<small>(\d{2}-\d{2}) ·/), r.d.slice(5)); cmp("DR1", w, "n", first(cs[1], /n=(\d+)/), r.n);
+      cmp("DR1", w, "최저 이후", first(cs[1], /lowest since<\/span> (\d{2}-\d{2})/), r.low ? r.low.since.slice(5) : null);
+      cmp("DR1", w, "4주", cs[2], S[r.code].change28[r.ed] ? S[r.code].change28[r.ed].pct : null); cmp("DR1", w, "8주", cs[3], r.w8 ? r.w8.pct : null); cmp("DR1", w, "13주", cs[4], r.w13 ? r.w13.pct : null);
+      cmp("DR1", w, "최저 매물", dollars(strip(cs[5])), ask ? ask.total : null);
+    }
+    cmp("DR1", f, "행 순서", seen.join(","), T.rows.map((r) => `${r.code}|${r.ed}`).join(","));
+    for (const ed of ["en", "jp"]) {
+      const td = strip((k[`down-${ed}`] || {}).td || ""), top = T.rows.find((r) => r.ed === ed && !r.thin && r.w4 && r.w4.pct < 0), fall = (k[`fall-${ed}`] || {}).td;
+      cmp("DR1", f, `${ed} 하락 수`, first(td, /^(\d+)/), C[ed].down); cmp("DR1", f, `${ed} 모수`, first(td, /of (\d+)/), C[ed].n); cmp("DR1", f, `${ed} 상승 수`, first(td, /(\d+) up/), C[ed].up);
+      cmp("DR1", f, `${ed} 최대 하락`, fall ? `${first(fall, /([+-][\d.]+%)/)} ${first(fall, />([A-Z]+-\d+)</)} ${dollars(fall)}` : null, top ? `${top.w4.pct.toFixed(1)}% ${top.code} $${top.usd.toLocaleString("en-US")}` : null);
+    }
+    const low = strip((k.low || {}).td || "");
+    cmp("DR1", f, "최저 수 영문판", first(low, /^(\d+)/), C.en.low); cmp("DR1", f, "최저 수 일본판", first(low, /(\d+) Japanese/), C.jp.low);
+    cmp("DR1", f, "일본판 집계 = 홈", `${C.jp.n} ${C.jp.up} ${C.jp.down}`, `${F.home.withChg} ${F.home.nUp} ${F.home.nDn}`);
+    cmp("DR1", f, "설명문", first(descOf(h), /(\d+ of \d+ English and \d+ of \d+ Japanese)/), `${C.en.down} of ${C.en.n} English and ${C.jp.down} of ${C.jp.n} Japanese`);
+  }
+  for (const f of ["index.html", "packs.html"].filter(exists)) {
+    const h = read(f), want = T.rows.filter((r) => r.w4 && !r.thin).sort((a, b) => Math.abs(b.w4.pct) - Math.abs(a.w4.pct)).slice(0, 12);
+    if (!h.includes('id="tickerBoard"')) continue;
+    const got = [...h.matchAll(/<a class="tbChip" href="sets\/([a-z]+-\d+)(-english)?\.html"[^>]*>[\s\S]*?<span class="tbPrice">([^<]*)<\/span><b class="[a-z]+">([^<]*)<\/b>/g)];
+    if (!got.length) continue;   // 크롬이 없어 선렌더를 건너뛴 빌드 — 칸이 비어 있다(prerender-home MONEY)
+    cmp("DR1", f, "띠 칸 수", String(got.length), String(want.length));
+    got.forEach((m, i) => { const r = by[`${m[1].toUpperCase()}|${m[2] ? "en" : "jp"}`], w = `띠 ${m[1]}${m[2] || ""}`; cmp("DR1", f, `${w} 값`, m[3], r ? r.usd : null); cmp("DR1", f, `${w} 4주`, m[4], r && r.w4 ? r.w4.pct : null); if (want[i]) cmp("DR1", f, `${w} 순서(폭)`, String(Math.abs(numOf(m[4]).v)), String(Math.abs(want[i].w4.pct))); });
+  }
+  if (exists("index.html")) {
+    const h = read("index.html"), k = kfRows(first(h, /<table class="kfTable[^"]*" id="home-key-facts"[\s\S]*?<\/table>/, 0) || "");
+    for (const ed of ["en", "jp"]) {
+      const s = strip(first((k.change || {}).td || "", new RegExp(`<span data-ed="${ed}">([\\s\\S]*?of \\d+)`)) || "");
+      cmp("DR1", "index.html", `Key facts ${ed} 등락`, `${first(s, /(\d+) down/)} ${first(s, /(\d+) up/)} ${first(s, /of (\d+)/)}`, `${C[ed].down} ${C[ed].up} ${C[ed].n}`);
+      const td = strip((k[ed === "en" ? "range-en" : "range"] || {}).td || ""), R = T.range[ed];
+      cmp("DR1", "index.html", `Key facts ${ed} 범위`, first(td, /^(\$[\d,]+–\$[\d,]+)/), R ? `$${R.min.usd.toLocaleString("en-US")}–$${R.max.usd.toLocaleString("en-US")}` : null);
+    }
+  }
 }
 function articles() {
   const RF = Object.fromEntries(F.releaseFacts.map((r) => [r.setCode, r]));
@@ -745,7 +793,7 @@ function oneValue() {
   const nSets = F.board.length, nCards = F.cardPages.length;
   const kfB = (h, k) => { const r = kfRows(h)[k]; return r ? first(r.td, /<b>(\d+)<\/b>/) : null; };
   const kfT = (h, k) => { const r = kfRows(h)[k]; return r ? first(r.td, /<time datetime="(\d{4}-\d{2}-\d{2})"/) : null; };
-  for (const [f, k] of [["sets/index.html", "sets"], ["compare.html", "sets"], ["index.html", "sets"]]) if (exists(f)) cmp("OV1", f, "세트 수", kfB(read(f), k), nSets);
+  for (const [f, k] of [["sets/index.html", "sets"], ["compare.html", "sets"]]) if (exists(f)) cmp("OV1", f, "세트 수", kfB(read(f), k), nSets);
   if (exists("box-prices.html")) cmp("OV1", "box-prices.html", "H1 세트 수", first(read("box-prices.html"), /<h1>[^<]*all (\d+) sets<\/h1>/), nSets);
   if (exists("llms.txt")) {
     const t = read("llms.txt");
@@ -758,7 +806,7 @@ function oneValue() {
   if (exists("compare.html")) for (const m of read("compare.html").matchAll(/<th scope="row" class="ctSet"><a href="\/sets\/[^"]+"><b>([A-Z]+-\d+)<\/b><span>([^<]*)<\/span>/g)) if (S[m[1]] && !S[m[1]].unreleased) cmp("OV1", `compare.html ${m[1]}`, "세트 이름", unH(m[2]), nameOf(m[1]));
   for (const f of ["box-prices.html", "index.html"]) if (exists(f)) for (const m of read(f).matchAll(/<td class="code"><a href="sets\/[^"]+">([A-Z]+-\d+)<\/a><\/td><td class="name">([^<]*)/g)) cmp("OV1", `${f} ${m[1]}`, "세트 이름", unH(m[2]), nameOf(m[1]));
 }
-const MIN = { oneValue: 60, sets: 3000, cards: 3500, summary: 300, compare: 230, weekly: 180, articles: 300, upcoming: 30, cardLists: 25000, ai: 1100 };   // 실측(2026-10-15) sets 6,286 · cards 7,210 · summary 603 · compare 474 · weekly 377 · articles 654 · upcoming 72 · cardLists 52,969 · ai 2,285
+const MIN = { oneValue: 60, sets: 3000, cards: 3500, summary: 300, compare: 230, weekly: 180, priceDrops: 200, articles: 300, upcoming: 30, cardLists: 25000, ai: 1100 };   // 실측(2026-10-15) sets 6,286 · cards 7,210 · summary 603 · compare 474 · weekly 377 · articles 654 · upcoming 72 · cardLists 52,969 · ai 2,285
 // upcoming 은 발매 예정 세트 수에 따라 준다 — 2026-10-15 실측 72건은 예정 2개(OP-18·EB-05), 2026-11-27 OP-18 승격 뒤 EB-06 하나로 28건.
 //   세트당 하한 14(실측의 절반쯤). 예정 세트가 0이면 하한도 0.
 const minOf = (name) => name === "upcoming" ? 14 * Object.keys(F.upcoming || {}).length : MIN[name];
@@ -767,7 +815,7 @@ function run() {
   F = facts(); S = F.sets; counts = new Map(); compared = 0;
   const AREAS = [
     ["sets", () => { for (const code of F.order.setPages) { const f = `sets/${S[code].slug}.html`; if (exists(f)) setPage(code, "jp", f, "en"); } for (const code of F.order.englishPages) { const f = `sets/${S[code].slug}-english.html`; if (exists(f)) setPage(code, "en", f, "en"); } for (const code of F.order.setPages) { const f = `ko/${S[code].slug}.html`; if (exists(f)) setPage(code, "jp", f, "ko"); } }],
-    ["cards", cardPages], ["summary", summaryTables], ["compare", compareTables], ["weekly", weekly], ["articles", articles], ["upcoming", upcoming], ["cardLists", cardLists], ["ai", aiFiles], ["oneValue", oneValue],
+    ["cards", cardPages], ["summary", summaryTables], ["compare", compareTables], ["weekly", weekly], ["priceDrops", priceDrops], ["articles", articles], ["upcoming", upcoming], ["cardLists", cardLists], ["ai", aiFiles], ["oneValue", oneValue],
   ];
   const byArea = {};
   for (const [name, fn] of AREAS) { const before = compared; fn(); byArea[name] = compared - before; if (byArea[name] < minOf(name)) errors.push(`PAGES-VS-FACTS: ${name} 영역 대조 ${byArea[name]}건 < 하한 ${minOf(name)} — 표·칸 구조가 바뀌어 읽지 못했으면 이 검사도 같이 고칠 것`); }

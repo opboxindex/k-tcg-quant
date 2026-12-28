@@ -116,6 +116,7 @@ How to answer:
 
 - [Live box price tracker](${SITE}/): every tracked set, Japanese vs English box prices, daily updates
 - [All box prices in one table](${SITE}/box-prices.html): every tracked Japanese set — latest rolling completed-sale median with the date of that median, sales inside its 28–56-day window, 4-week change; — when no median is dated within 28 days; the cheapest boxes listed first
+- [Price drops](${SITE}/price-drops.html): every booster box with a current median, Japanese and English, against 4, 8 and 13 weeks earlier — largest fall first, with the lowest verified eBay ask
 - [This week](${SITE}/weekly.html): week-over-week box price changes and completed-sale counts, Japanese and English
 - [Market 2026](${SITE}/market-2026.html): monthly Japanese and English box medians, sets up/down over 4 weeks, PSA additions and auction sales in 2026
 - [One Piece auction results](${SITE}/auction.html): settled eBay auctions read after close — daily sell-through, winning-bid medians, by category (box / graded / raw / pack / lot) and printing

@@ -117,6 +117,8 @@ function keyFactsModel(src, code, ed) {
     code, ed,
     // recent14 = 최근 2주 중앙값(이상치 제외·4건 이상) — 홈 딜이 현재가보다 낮으면 이 값으로 할인폭을 잰다(packs.js dealRef, 2026-12-22).
     sold: last ? { median: last.median, n: last.n ?? null, d: last.d, windowDays: (ser.windowDays || {})[ed] || null, reprint: ed === "en" && N.enIsReprint(ser), recent14: (ser.recent14 && ser.recent14[ed]) || null } : null,
+    // chg = 4주 등락(세트 페이지 "4-week change"·홈·하락 페이지와 같은 boxChange28) — 판매 중앙값 줄에 붙어 첫 화면에 뜬다(2026-12-28).
+    chg: last ? N.boxChange28(ser[ed] || [], last) : null,
     soldReleased: !!(ser.release && ser.release[ed] && (!sold.asOf || ser.release[ed] <= sold.asOf)),
     boxConfigStated: sf.boxConfig ? sf.boxConfig.stated !== false : null,
     ask: lowestAsk(src, s, ed),
@@ -826,6 +828,38 @@ function build(inputs) {
     cheapRowsEn: codes.map((c) => { const e = sold.sets[c] && sold.sets[c].current && sold.sets[c].current.en; return { code: c, usd: e && e.median != null ? Math.round(e.median) : null, d: e ? e.d : null }; })
       .filter((x) => x.usd != null && cheapFresh(x.d)).sort((a, b) => a.usd - b.usd || orderKey(a.code) - orderKey(b.code)).slice(0, 5).map((x) => x.code),
   };
+  // ── 박스 등락(두 판) — 2026-12-28. 홈 띠·홈 Key facts·price-drops.html 이 이 묶음 하나를 읽는다.
+  //   왜: 홈의 4주 등락은 일본판만 셌다(현재가 11세트). 영문판은 24세트 중 21세트가 내렸는데 홈 어디에도 없었다.
+  //   행 = 세트 × 판, 현재가(current)가 있는 것만. w4 = boxChange28(세트 페이지와 같은 값) · w8·w13 = boxChangeWeeks(기준점이 28일 넘게 더 앞서면 null).
+  //   low = 지금 값이 시계열(8주 이상)의 모든 앞 점보다 낮거나 같다(화면 금액 기준) — since 는 시계열 첫 점의 날짜. pts = 최근 13주 점(선 그래프).
+  const boxTrend = (() => {
+    const out = [];
+    for (const c of codes) for (const ed of ["jp", "en"]) {
+      const node = sold.sets[c] || {}, cur = (node.current && node.current[ed]) || null;
+      if (!cur || !N.isPositive(cur.median)) continue;
+      const pts = (node[ed] || []).filter((p) => p && N.isPositive(p.median) && N.isDate(p.d));
+      const prior = pts.filter((p) => p.d < cur.d), first = pts[0] || null;
+      const long = !!(first && Date.parse(cur.d) - Date.parse(first.d) >= 56 * DAY);
+      out.push({
+        code: c, ed, usd: Math.round(cur.median), d: cur.d, n: cur.n ?? null, windowDays: (node.windowDays || {})[ed] || null, reprint: ed === "en" && N.enIsReprint(node),
+        thin: !(cur.n >= 10),   // 창 안 판매 10건 미만 — 표에는 싣되 홈 띠·'가장 많이 내린 박스'에는 올리지 않는다(PRB-01 일본판 6건 -34.7%)
+        w4: N.boxChange28(pts, cur), w8: N.boxChangeWeeks(pts, cur, 8), w13: N.boxChangeWeeks(pts, cur, 13),
+        low: long && prior.length && prior.every((p) => Math.round(p.median) >= Math.round(cur.median)) ? { since: first.d } : null,
+        pts: pts.filter((p) => Date.parse(cur.d) - Date.parse(p.d) <= 91 * DAY).map((p) => ({ d: p.d, usd: Math.round(p.median) })),
+      });
+    }
+    const w = (r) => (r.w4 ? r.w4.pct : null);
+    // 내린 폭이 큰 순서. 4주 기준점이 없는 행은 맨 뒤.
+    out.sort((a, b) => (w(a) == null) - (w(b) == null) || (w(a) ?? 0) - (w(b) ?? 0) || orderKey(a.code) - orderKey(b.code) || (a.ed < b.ed ? 1 : -1));
+    const count = (ed) => { const xs = out.filter((r) => r.ed === ed && r.w4); return { n: xs.length, up: xs.filter((r) => r.w4.pct > 0).length, down: xs.filter((r) => r.w4.pct < 0).length, low: out.filter((r) => r.ed === ed && r.low).length }; };
+    const range = (ed) => {
+      const xs = out.filter((r) => r.ed === ed && cheapFresh(r.d)); if (!xs.length) return null;
+      const lo = Math.min(...xs.map((r) => r.usd)), all = out.filter((r) => r.ed === ed), hi = Math.max(...all.map((r) => r.usd));
+      const codesAt = (list, v) => list.filter((r) => r.usd === v).map((r) => r.code).sort((a, b) => orderKey(a) - orderKey(b));
+      return { min: { usd: lo, codes: codesAt(xs, lo) }, max: { usd: hi, codes: codesAt(all, hi) } };
+    };
+    return { asOf: N.latestDate(dataDate, sold.asOf), rows: out, count: { jp: count("jp"), en: count("en") }, range: { jp: range("jp"), en: range("en") } };
+  })();
   // 한국어 허브 — 최고·최저 박스(화면 원화 반올림 기준, 같은 금액이면 모두)와 급등·급락 최대 3개(등락 내림차순).
   //   급등은 오른 세트(> 0)만, 급락은 내린 세트(< 0)만 — 2026-12-11: 오른 세트가 2개뿐인 날 "급등" 3번째 줄에 OP-07 +0.0% 가 들어갔다.
   const krwOf = (b) => (b.nowUsd != null && fx.usdKrw ? Math.round(b.nowUsd * fx.usdKrw) : null);
@@ -1118,7 +1152,7 @@ function build(inputs) {
     // packSets = packs.sets 의 키 순서(원장 적재 순서 — 카드 상세 후보·허브 표가 같은 순서로 돈다; 동가 정렬이 이 순서를 따른다)
     order: { all: codes, setPages, englishPages, board: rows.map((b) => b.code), series: seriesCodes, packSets: Object.keys(packs.sets || {}) },
     latestSets: latestSets(facts, codes, dataDate),
-    board, home, koHub, baselines, psaWeekly,
+    board, home, boxTrend, koHub, baselines, psaWeekly,
     weekly: { weekEnd, weekStart: src.weekStart, dataDate: seriesDate },
     releases: { newestOp, nextUp, nextMain, bandaiAnnouncesReprints: facts.bandaiAnnouncesReprints === true },
     releaseFacts: buildReleaseFacts(src, datasetUpdatedOn),

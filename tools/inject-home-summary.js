@@ -305,7 +305,7 @@ ${trBox}
       </table>
       </div>
       ${boxFaqSection}
-      <p class="note">Updated ${esc(DATA_DATE)} · <a href="free-data.html">Data (JSON/CSV)</a> · <a href="psa-grading.html">Grading population</a> · <a href="auction.html">Auctions</a> · <a href="ko/">한국어</a></p>
+      <p class="note">Updated ${esc(DATA_DATE)} · <a href="price-drops.html" data-ko="하락 폭">Price drops</a> · <a href="free-data.html">Data (JSON/CSV)</a> · <a href="psa-grading.html">Grading population</a> · <a href="auction.html">Auctions</a> · <a href="ko/">한국어</a></p>
     </main>
     <footer class="footer">
       <p>OP Box Index is a data-driven research site, not investment advice.</p>
@@ -341,12 +341,15 @@ console.error("wrote box-prices.html");
 {
   const { KF_CSS_ANY, kfTableAny } = require("./set-page-shared");
   const H = F.home;
+  // 두 판을 따로 센다(2026-12-28) — 종전 "4-week change" 는 일본판 11세트만 세서 영문판 24세트 중 21세트가 내린 것이 첫 화면에 없었다.
+  const TR = F.boxTrend.range, TC = F.boxTrend.count;
+  const chgRow = (ed, en, ko) => `<span data-ed="${ed}"><span data-ko="${ko}">${en}</span> <b class="kfChg down">${TC[ed].down} <span data-ko="하락">down</span></b> · <b class="kfChg up">${TC[ed].up} <span data-ko="상승">up</span></b> <span data-ko="/ ${TC[ed].n}세트">of ${TC[ed].n}</span></span>`;
   const kf = kfTableAny([
     H.cheapest && H.priciest ? ["range", "Japanese box price range", "일본판 박스 시세 범위", `<b>${usd(H.cheapest.usd)}–${usd(H.priciest.usd)}</b> <small>${esc(H.cheapest.codes.join(", "))} · ${esc(H.priciest.code)}</small>`] : null,
-    ["sets", "Sets tracked", "추적 세트", `<b>${rows.length}</b> <small><span data-ko="일본판 박스 · 영문판 박스 페이지 · 공식 카드 리스트">Japanese boxes · English box pages · official card lists</span></small>`],
-    ["change", "4-week change", "4주 등락", `<b>${H.nUp} <span data-ko="상승">up</span> · ${H.nDn} <span data-ko="하락">down</span></b> <small><span data-ko="28일 전 중앙값이 있는 세트">of ${H.withChg} sets with a median 28 days earlier</span></small>`],
+    TR.en ? ["range-en", "English box price range", "영문판 박스 시세 범위", `<b>${usd(TR.en.min.usd)}–${usd(TR.en.max.usd)}</b> <small>${esc(TR.en.min.codes.join(", "))} · ${esc(TR.en.max.codes.join(", "))}</small>`] : null,
+    ["change", "4-week change", "4주 등락", `${chgRow("jp", "JP", "일본판")}<br />${chgRow("en", "EN", "영문판")}`],
     ["asof", "Data", "기준일", `<time datetime="${esc(DATA_DATE)}">${esc(DATA_DATE)}</time> <small><span data-ko="이베이 완료 거래 중앙값 · 매일">eBay completed-sale medians · daily</span></small>`],
-  ], { id: "home-key-facts", label: "Home key facts", caption: `<span data-ko="원피스 일본판 부스터 박스 시세">One Piece Japanese booster box prices</span> · <time datetime="${esc(DATA_DATE)}">${esc(DATA_DATE)}</time>` });
+  ], { id: "home-key-facts", label: "Home key facts", caption: `<span data-ko="원피스 부스터 박스 시세">One Piece booster box prices</span> · <time datetime="${esc(DATA_DATE)}">${esc(DATA_DATE)}</time>` });
   const KF_START = "<!-- HOME_KEY_FACTS:START -->", KF_END = "<!-- HOME_KEY_FACTS:END -->";
   const fp = path.join(ROOT, "index.html");
   let h = fs.readFileSync(fp, "utf8");

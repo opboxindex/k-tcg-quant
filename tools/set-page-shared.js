@@ -246,8 +246,10 @@ function keyFactsHtml(m, { lang = "en", usdKrw = null, buySpot = null } = {}) {
   const row = (k, labelEn, labelKo, value, labelHtml) => rows.push(`<tr data-k="${k}"><th scope="row">${labelHtml || t(labelEn, labelKo)}</th><td>${value}</td></tr>`);
 
   const sd = m.sold;
+  // 4주 등락 — 2026-12-28. 세트 페이지에서 등락은 한참 아래(폰 1300px)에만 있어 내린 박스인지 첫 화면에서 알 수 없었다. 값은 지표 격자 "4-week change"와 같은 change28.
+  const chg = sd && m.chg ? `<span class="kfChg ${m.chg.pct > 0 ? "up" : m.chg.pct < 0 ? "down" : "flat"}">${m.chg.pct > 0 ? "+" : ""}${m.chg.pct.toFixed(1)}% ${t("4 wk", "4주")}</span> ` : "";
   row("sold", `Sold median (${edEn} box)`, `판매 중앙값 (${edKo} 박스)`, sd
-    ? `<b>${usd(sd.median)}</b> <small>${ko && usdKrw ? `${esc(Math.round(sd.median * usdKrw).toLocaleString("ko-KR"))}원 · ` : ""}${sd.reprint ? t("reprint (White)", "재판(화이트)") + " · " : ""}${sd.n != null ? `${t(`${sd.n} sales`, `${sd.n}건`)} · ` : ""}${t(sd.windowDays ? `${sd.windowDays} days to` : "to", sd.windowDays ? `${sd.windowDays}일 · 기준일` : "기준일")} ${time(sd.d)}</small>`
+    ? `<b>${usd(sd.median)}</b> ${chg}<small>${ko && usdKrw ? `${esc(Math.round(sd.median * usdKrw).toLocaleString("ko-KR"))}원 · ` : ""}${sd.reprint ? t("reprint (White)", "재판(화이트)") + " · " : ""}${sd.n != null ? `${t(`${sd.n} sales`, `${sd.n}건`)} · ` : ""}${t(sd.windowDays ? `${sd.windowDays} days to` : "to", sd.windowDays ? `${sd.windowDays}일 · 기준일` : "기준일")} ${time(sd.d)}</small>`
     : m.soldReleased ? `${dash} <small>${t("no median dated within 28 days", "28일 안에 날짜가 찍힌 중앙값 없음")}</small>` : dash);
   const askHref = buySpot && m.ask && m.ask.url ? epnUrl(withSpot(m.ask.url, buySpot)) : "";
   const askVal = m.ask ? (askHref ? `<a class="kfBuy" href="${esc(askHref)}" target="_blank" rel="noopener noreferrer sponsored"><b>${usd(m.ask.total)}</b>&#8599;</a>` : `<b>${usd(m.ask.total)}</b>`) : "";
@@ -305,6 +307,9 @@ const KF_CSS = `      .bodyPage table.kfTable { width: 100%; max-width: 640px; m
       .bodyPage .kfTable td a.kfBuy { color: var(--accent); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
       .bodyPage .kfTable td a.kfBuy b { color: inherit; }
       .bodyPage .kfTable td small { color: var(--muted); font-size: 12px; }
+      .kfTable .kfChg { font-size: 13px; font-weight: 700; white-space: nowrap; color: var(--muted); }
+      .kfTable .kfChg.up { color: var(--green); }
+      .kfTable .kfChg.down { color: var(--red); }
       .kfSrc { margin: 4px 0 0; max-width: 640px; color: var(--muted); font-size: 12px; line-height: 1.55; }
       .kfSrc a { color: var(--muted); text-decoration: underline; text-underline-offset: 2px; }
       @media (max-width: 720px) { .bodyPage table.kfTable { display: table; overflow: visible; -webkit-mask-image: none; mask-image: none; } }

@@ -81,7 +81,8 @@ jobs:
           # 가드 T2 의 포맷 검사가 그걸 잡으므로, 이 파일을 건드린 워크플로는 끝에서 다시 압축한다.
           node tools/compact-series.js
           node tools/generate-ai-data.js
-          node tools/test-ai-data.js
+          # 등급 CSV 는 이 워크플로가 안 만든다 — 월요일 CGC 수집 뒤 다음 전체 빌드 전까지 원장보다 낡은 게 정상이다(2026-12-29).
+          node tools/test-ai-data.js --no-grading-csv
           node tools/audit-ai-discovery.js
           node tools/guard-invariants.js
 
@@ -116,7 +117,7 @@ jobs:
             fi
             node tools/compact-series.js
             node tools/generate-ai-data.js
-            node tools/test-ai-data.js
+            node tools/test-ai-data.js --no-grading-csv
             node tools/audit-ai-discovery.js
             node tools/guard-invariants.js
             git add data/fx.json data/fx-history.json data/onepiece-packs.json opbox-ai-data.json

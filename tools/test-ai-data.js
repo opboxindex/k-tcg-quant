@@ -7,6 +7,9 @@ const path = require("node:path");
 const { buildAiData } = require("./ai-data-model");
 
 const ROOT = path.resolve(__dirname, "..");
+// --no-grading-csv: 등급 CSV ↔ 등급 원장 대조만 뺀다(update-fx 전용, 2026-12-29). 월요일 collect-grading 은 원장만 커밋하고 CSV 는 다음 전체 빌드가
+// 만드는데, 그 사이 환율 갱신이 자기가 안 만드는 CSV 때문에 멈췄다(12-28 21:48·12-29 04:17 KST). 전체 빌드 관문(check.js --gate)은 옵션 없이 다 본다.
+const GRADING_CSV = !process.argv.includes("--no-grading-csv");
 const source = JSON.parse(fs.readFileSync(path.join(ROOT, "data", "onepiece-packs.json"), "utf8"));
 const actual = JSON.parse(fs.readFileSync(path.join(ROOT, "opbox-ai-data.json"), "utf8"));
 const expected = buildAiData(source);
@@ -114,7 +117,7 @@ const cgc = JSON.parse(fs.readFileSync(path.join(ROOT, "data", "cgc-grading-hist
 const tag = JSON.parse(fs.readFileSync(path.join(ROOT, "data", "tag-grading-history.json"), "utf8"));
 const gradeRows = parseCsv("opbox-grading-population.csv");
 assert.equal(new Set(gradeRows.map((row) => `${row.set_code}|${row.edition}`)).size, gradeRows.length);
-for (const row of gradeRows) {
+for (const row of GRADING_CSV ? gradeRows : []) {
   const edition = row.edition === "japanese" ? "jp" : "en";
   const set = source.sets[row.set_code];
   const psa = edition === "jp" ? set.psaFull : set.psaFullEn;

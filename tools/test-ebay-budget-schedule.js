@@ -89,6 +89,8 @@ console.log("eBay budget schedule tests passed");
     const gate = fs.readFileSync(path.join(repo, ".github", "workflows", "update-active-listings.yml"), "utf8").split("needs: gate")[0];
     assert.match(gate, /origin\/main:data\/supply-series\.json/, "예약 실행 게이트는 공급 시계열 도장을 본다");
     assert.doesNotMatch(gate, /require\('\/tmp\/active-listing-audit\.json'\)/, "게이트가 감사 파일 도장을 보지 않는다");
+    // 예약이 UTC 자정을 넘겨 늦게 와도 맡은 날로 판단한다 — 빼는 시간이 크론 시각과 같아야 한다(2026-12-29).
+    assert.equal(gate.match(/slot=\$\(date -u -d '(\d+) hours ago' \+%F\)/)?.[1], gate.match(/cron: "0 (\d+) \* \* \*"/)?.[1], "게이트 기준일 = 지금 − 크론 시각");
     assert.match(fs.readFileSync(path.join(__dirname, "self-heal-daily.js"), "utf8"), /activeListingsFresh: String\(readJson\("data\/supply-series\.json"\)/, "자가치유도 같은 도장");
     assert.match(fs.readFileSync(path.join(__dirname, "update-supply-series.js"), "utf8"), /series\.updatedAt = new Date\(\)\.toISOString\(\)/, "공급 시계열이 실행 시각을 적는다");
     for (const wf of ["update-market-data.yml", "collect-tcg.yml", "settle-auctions.yml", "collect-auction-market.yml"]) assert.doesNotMatch(fs.readFileSync(path.join(repo, ".github", "workflows", wf), "utf8"), /update-supply-series/, wf + " 는 이 도장을 찍지 않는다"); }

@@ -476,7 +476,7 @@ function setPageKo(b) {
         <p class="koNote">일본판 NM · ${nmSpan ? `관측일 ${esc(nmSpan)} · ` : ""}환율 ${esc(fx.date)} 기준</p>
         ${cardFacts.length ? `<ul class="koFacts">${cardFacts.map((f) => (typeof f === "string" ? `<li>${f}</li>` : `<li${f.stale ? ' class="stale"' : ""}>${f.html}</li>`)).join("")}</ul>` : ""}
         <div style="overflow-x:auto">
-        <table class="koBoard">
+        <table class="koBoard tblFit">
           <thead><tr>${hasThumb ? `<th class="l">이미지</th>` : ""}<th class="l">카드</th><th class="l">번호</th><th class="l">레어도</th><th>NM 시세</th></tr></thead>
           <tbody>
 ${cardRows}

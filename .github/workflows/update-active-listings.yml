@@ -20,7 +20,7 @@ concurrency:
 jobs:
   # 크론이 늦게 오면(18:00 예정 → 20:51 실측, 2026-09-07) 자가치유 dispatch(20:17) 와 겹쳐 하루 두 번 돈다.
   # 한 번에 eBay 콜 ~600 이라 두 번이면 창 잔여가 0 이 되고 그날 TCG 정산이 통째로 굶는다(9/7 TCG 38건).
-  # 예약 실행은 "오늘(UTC) 이미 갱신됐으면" 건너뛴다. 수동 실행(workflow_dispatch)은 항상 돈다.
+  # 예약 실행은 "그 예약이 맡은 날(UTC)에 이미 갱신됐으면" 건너뛴다. 수동 실행(workflow_dispatch)은 항상 돈다.
   gate:
     runs-on: ubuntu-latest
     outputs:
@@ -29,7 +29,9 @@ jobs:
       - uses: actions/checkout@v4
       - id: check
         run: |
-          today=$(date -u +%F)
+          # 예약이 맡은 날 = 지금 − 18시간(크론 18:00 UTC)의 날짜. 오늘 날짜로 보면 예약이 UTC 자정을 넘겨 늦게 올 때 같은 창에서 또 돈다
+          # (2026-12-22 00:16Z · 12-29 01:39Z: 5시간 전에 수동 실행이 끝났는데 다시 돌아 쿼터를 두 번 쓰고 커밋은 충돌로 실패).
+          slot=$(date -u -d '18 hours ago' +%F)
           # 예약 실행의 checkout 은 트리거 시점 커밋이라, 직전에 끝난 수동 실행의 결과를 못 본다
           # (2026-09-09 실제: 20:01 수동 실행 성공 → 20:06 예약 실행이 또 돌다 푸시 충돌로 실패). 최신 main 의 파일로 판단한다.
           # 도장은 이 워크플로만 쓰는 공급 시계열(update-supply-series.js)의 updated(UTC 날짜)다 — 2026-12-15. 종전 active-listing-audit.json 의
@@ -37,10 +39,10 @@ jobs:
           # 그날 공급 시계열·예약판매 호가·영문판 진행매물 점이 통째로 빠졌다(소급 불가).
           git fetch -q --depth=1 origin main && git show origin/main:data/supply-series.json > /tmp/supply-series.json 2>/dev/null || cp data/supply-series.json /tmp/supply-series.json
           updated=$(node -e "try{console.log(String(require('/tmp/supply-series.json').updated||'').slice(0,10))}catch(e){console.log('')}")
-          if [ "${{ github.event_name }}" = "schedule" ] && [ "$updated" = "$today" ]; then
-            echo "skip=true" >> "$GITHUB_OUTPUT"; echo "already updated today ($updated) — scheduled run skipped"
+          if [ "${{ github.event_name }}" = "schedule" ] && [[ "$updated" > "$slot" || "$updated" = "$slot" ]]; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"; echo "already updated for slot $slot ($updated) — scheduled run skipped"
           else
-            echo "skip=false" >> "$GITHUB_OUTPUT"; echo "proceed (event=${{ github.event_name }}, updated=$updated)"
+            echo "skip=false" >> "$GITHUB_OUTPUT"; echo "proceed (event=${{ github.event_name }}, slot=$slot, updated=$updated)"
           fi
 
   update:

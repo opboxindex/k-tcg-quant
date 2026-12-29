@@ -34,7 +34,7 @@ const AFF_TOP = `<p class="affTop"><b>Paid Link:</b> As an eBay Partner Network 
 // 레어도 = 반다이 공식 카드 리스트의 그 인쇄 레어도(사실 파일 cards[i].rarity — 세트·한국어·AI 피드와 같은 코드, 2026-10-15).
 // H1 의 작은 레어도 표기도 같은 코드 — 2026-10-15(3차): H1 은 원본 c.rarity(EB03-026 "· SR"), 같은 페이지 "Rarity label" 은 공식 SP 라 한 페이지에 두 값이었다.
 // <title> 과 H1 의 카드 이름은 그대로 둔다(SEO 민감 요소).
-const { buyCta, BUY_CTA_CSS, KF_CSS, kfTableAny } = require("./set-page-shared");
+const { buyCta, buyLink, BUY_CTA_CSS, KF_CSS, kfTableAny } = require("./set-page-shared");
 const usd = (n) => (n == null ? null : "$" + Math.round(n).toLocaleString("en-US"));
 const jpy = (n) => (n == null ? null : "¥" + Math.round(n).toLocaleString("en-US"));
 const intl = (n) => (n == null ? "" : Number(n).toLocaleString("en-US"));
@@ -220,6 +220,10 @@ for (const { code, set: s, card: c } of cands) {
     label: `PSA 10 ${c.number || c.name}`,
     spot: `card-${String(c.number || "").toLowerCase()}`,
   }) : "";
+  // 가격 칸 안 링크 — 2026-12-29. 휴대폰(390px)에서 구매 버튼이 801px 에 있어 첫 화면 밖이었다(GA4 11/30~12/26 카드 페이지 134뷰 · ebay_click 0).
+  // 값·URL 은 아래 버튼과 같다. customid 끝 -tile 로 위치별 클릭을 가른다. PSA 10 매물이 없는 카드는 원본 검색 링크만.
+  const psaTile = pa && pa.buy ? buyLink({ url: pa.url, price: pa.usd, spot: `card-${String(c.number || "").toLowerCase()}-tile`, label: "Cheapest" }) : "";
+  const rawTile = `<a class="rowBuy" href="${ebayRaw.replace("-raw&", "-rawtile&")}" target="_blank" rel="noopener noreferrer sponsored">Raw copies on eBay&#8599;</a>`;
 
   // 시리즈(가격 이력) 표 — 체크포인트가 2개 이상 쌓인 카드만 표시(1점짜리 무의미한 표 방지).
   // ※ 2026-07-14 이전 초기 수집은 변형매칭 미성숙으로 오염되어 폐기됨(그 이후부터 신뢰 축적).
@@ -438,6 +442,7 @@ for (const { code, set: s, card: c } of cands) {
       .pc b { font-size: 21px; color: #e6e5e3; font-variant-numeric: tabular-nums; }
       .pc small { display: block; color: var(--muted); font-size: 11.5px; margin-top: 3px; }
       .pc.hl b { color: var(--accent); }
+      .pc a.rowBuy { font-size: 13.5px; padding: 6px 0 2px; } .pc a.rowBuy b { font-size: inherit; color: inherit; }
       .pc.stale b, .dataTable td.carried, .dataTable td.stale { color: var(--stale-ink, #aba7a0); }   /* 낡은 값·이월 칸 — 세트 표 psaStale 과 같은 흐림(2026-11-05) */
       .dataTable td.carried small { display: block; color: var(--muted); font-size: 11.5px; }
       .dataTable { width: 100%; max-width: 560px; border-collapse: collapse; margin: 10px 0 6px; font-size: 14px; }
@@ -472,8 +477,8 @@ ${BUY_CTA_CSS}
                  한 줄에 통화가 둘이면 정작 비교해야 할 달러 값이 묻힌다. -->
             ${/* 낡은 값은 날짜를 붙인 채 흐린다(2026-11-05): NM 은 읽은 날이 28일 넘으면(사실 nm.stale), PSA 10 sold 는 35일 넘으면(psa10.stale) —
                  OP13-118 은 118일 된 3건 표본 $14,134 가 흐림 없이 머리 숫자로 나갔다. */ ""}
-            <div class="pc hl${nmUsd != null && c.nm.stale ? " stale" : ""}"${nmUsd != null && c.nm.stale ? ` title="NM observed ${esc(nmDate || "")} — older than ${F.staleDays.nm} days"` : ""}><span>Japanese NM (raw)</span><b>${nmUsd != null ? usd(nmUsd) : "—"}</b><small>Japanese retail${nmDate ? ` · as of ${esc(nmDate)}` : ""}</small></div>
-            ${p10 ? `<div class="pc${p10Stale ? " stale" : ""}"${p10Stale ? ` title="PSA 10 sales observed ${esc(p10.date || "")} — older than ${PSA10_STALE_DAYS} days"` : ""}><span>PSA 10 ${p10.kind === "sold" ? "(sold median)" : "(lowest listing)"}</span><b>${usd(p10.v)}</b><small>${p10.kind === "sold" ? `${p10.n} sales` : "ask, not a sale"} · ${esc(p10.date || "")}</small></div>` : ""}
+            <div class="pc hl${nmUsd != null && c.nm.stale ? " stale" : ""}"${nmUsd != null && c.nm.stale ? ` title="NM observed ${esc(nmDate || "")} — older than ${F.staleDays.nm} days"` : ""}><span>Japanese NM (raw)</span><b>${nmUsd != null ? usd(nmUsd) : "—"}</b><small>Japanese retail${nmDate ? ` · as of ${esc(nmDate)}` : ""}</small>${rawTile}</div>
+            ${p10 ? `<div class="pc${p10Stale ? " stale" : ""}"${p10Stale ? ` title="PSA 10 sales observed ${esc(p10.date || "")} — older than ${PSA10_STALE_DAYS} days"` : ""}><span>PSA 10 ${p10.kind === "sold" ? "(sold median)" : "(lowest listing)"}</span><b>${usd(p10.v)}</b><small>${p10.kind === "sold" ? `${p10.n} sales` : "ask, not a sale"} · ${esc(p10.date || "")}</small>${psaTile}</div>` : ""}
             ${pop ? `<div class="pc"><span>PSA population</span><b>${intl(pop.total)}</b><small>${intl(pop.psa10)} in PSA 10 · ${pop.gem}% gem rate</small></div>` : ""}
           </div>
           <p>Set: <a href="../sets/${setSlug}.html">${esc(`${code} ${s.nameEn || ""}`.trim())}</a>${CARD_LISTS[code] ? ` · <a href="../sets/${setSlug}-card-list.html">${esc(code)} card list</a>` : ""}${c.rankShown ? ` · chase rank <b>#${rank}</b>` : ""}${boxMult && boxMult > 0.8 ? ` · raw NM ÷ sealed ${esc(code)} JP box: <b>${boxMult >= 10 ? Math.round(boxMult) : boxMult.toFixed(1)}x</b> (${usd(boxUsd)} sold median, week of ${esc(boxAsOf)})` : ""}</p>

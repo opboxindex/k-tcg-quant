@@ -51,7 +51,9 @@ function nextLinksAt(html) {
 }
 function withNextLinks(html, rel, inKo) {
   if (NEXT_SKIP.has(rel)) return html;
-  const want = nextLinksHtml(inKo, rel);
+  // 카드 페이지는 본문의 "Set: <세트>" 링크에서 자기 세트를 읽는다(번호 앞글자로는 못 한다 — ST 번호 카드 12장은 OP-05~16 세트에 실려 있다).
+  const setSlug = rel.startsWith("cards/") ? (/<p>Set: <a href="\.\.\/sets\/([a-z0-9-]+)\.html">/.exec(html) || [])[1] || null : null;
+  const want = nextLinksHtml(inKo, rel, setSlug);
   // 있으면 지우고 정해진 자리에 다시 — 같은 입력이면 같은 결과(몇 번 돌려도 같다).
   const base = html.replace(new RegExp("\\n?[ \\t]*" + NEXT_RE.source), "");
   const at = nextLinksAt(base);

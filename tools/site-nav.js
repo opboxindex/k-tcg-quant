@@ -172,10 +172,34 @@ const KO_LABELS = ITEMS.map(([, ko]) => ko);
 // 세 링크를 둬 두 장째로 끌어온다(inject-nav 가 전 페이지에 넣는다). OP-18 문구는 발매·응모 상황에 따라 여기 한 곳만 바꾼다.
 // 2026-09-30: OP-18 발매일 페이지 링크 추가. 자기 자신을 가리키는 칸은 그 페이지에서 뺀다(current).
 // 2026-10-13: 영문 페이지 칩에 세 번째 칸(한국어 라벨)을 단다 — data-ko 가 없어 한국어로 바꿔도 칩만 영어로 남았다.
+// 2026-12-29: 손으로 바꾸던 OP-18 칩 둘을 없앴다(11-21 발매 뒤 한 달 넘게 "OP-18 release date"). 발매일 칩은 set-facts 의 다음 발매 세트에서 저절로 나온다.
+//   응모 칩 자리는 하락 표(price-drops) — 응모 페이지는 위 메뉴에 있다. 카드 페이지는 그 카드의 세트 시세·카드 리스트로 잇는다.
 // 화살표까지 라벨에 넣는다(lang-toggle.js·packs.js 가 textContent 를 통째로 갈아끼운다). ko/ 줄은 처음부터 한국어라 필요 없다.
-const NEXT_ITEMS = [["Live box prices", "/", "실시간 박스 시세"], ["OP-18 Amazon invite", "/amazon-lottery.html", "OP-18 아마존 응모"], ["OP-18 release date", "/sets/op-18.html", "OP-18 발매일"], ["All set guides", "/sets/index.html", "전체 세트 가이드"]];
-const NEXT_ITEMS_KO = [["실시간 박스 시세", "/ko/"], ["OP-18 아마존 응모", "/ko/amazon-lottery.html"], ["카드 시세", "/ko/cards.html"]];
-function nextLinksHtml(inKo = false, current = null) {
+const ROOT = path.resolve(__dirname, "..");
+const readData = (f) => JSON.parse(fs.readFileSync(path.join(ROOT, "data", f), "utf8"));
+/** 다음 발매 세트 코드 — 일본판·영문판이 모두 나온 세트는 뺀다. 기준일은 시세 자료 날짜(updated)라 같은 자료면 같은 결과다. */
+function nextRelease(sets, asOf) {
+  const lastDate = (s) => [s.jpRelease, s.enRelease].map((r) => (r && r.date) || "").sort().pop();
+  const up = Object.entries(sets).filter(([, s]) => s.jpRelease && s.jpRelease.date && lastDate(s) >= asOf);
+  return up.length ? up.sort((a, b) => a[1].jpRelease.date.localeCompare(b[1].jpRelease.date))[0][0] : null;
+}
+let nextCode;
+const nextSet = () => (nextCode === undefined ? (nextCode = nextRelease(readData("set-facts.json").sets, readData("onepiece-packs.json").updated)) : nextCode);
+const pageExists = (rel) => fs.existsSync(path.join(ROOT, rel));
+const NEXT_ITEMS = (setSlug) => {
+  const live = ["Live box prices", "/", "실시간 박스 시세"], drops = ["Price drops", "/price-drops.html", "하락 폭"];
+  if (setSlug) {   // 카드 페이지
+    const code = setSlug.toUpperCase();
+    return [live, [`${code} box prices`, `/sets/${setSlug}.html`, `${code} 박스 시세`], ...(pageExists(`sets/${setSlug}-card-list.html`) ? [[`${code} card list`, `/sets/${setSlug}-card-list.html`, `${code} 카드 리스트`]] : []), drops];
+  }
+  const n = nextSet(), slug = n && n.toLowerCase();
+  return [live, drops, ...(n && pageExists(`sets/${slug}.html`) ? [[`${n} release date`, `/sets/${slug}.html`, `${n} 발매일`]] : []), ["All set guides", "/sets/index.html", "전체 세트 가이드"]];
+};
+const NEXT_ITEMS_KO = () => {
+  const n = nextSet(), slug = n && n.toLowerCase();
+  return [["실시간 박스 시세", "/ko/"], ...(n && pageExists(`ko/${slug}.html`) ? [[`${n} 발매일`, `/ko/${slug}.html`]] : []), ["카드 시세", "/ko/cards.html"]];
+};
+function nextLinksHtml(inKo = false, current = null, setSlug = null) {
   // Data dashboards lead to their own comparisons, not unrelated release promotions.
   const auctionSections = {
     "tcg-auction.html": [["By game", "games", "게임별 비교"], ["Weekly trend", "weekly", "주별 흐름"], ["Sold prices", "prices", "낙찰가 비교"]],
@@ -183,9 +207,9 @@ function nextLinksHtml(inKo = false, current = null) {
   };
   const sections = auctionSections[current === "ko/auction.html" ? "auction.html" : current];
   if (sections) return `<nav class="nextLinks" aria-label="${inKo ? "이 페이지에서" : "On this page"}">${sections.map(([en, id, ko]) => `<a href="#${id}"${inKo ? "" : ` data-ko="${ko}"`}>${inKo ? ko : en}</a>`).join("")}</nav>`;
-  const items = (inKo ? NEXT_ITEMS_KO : NEXT_ITEMS).filter(([, href]) => !current || href !== "/" + current);
+  const items = (inKo ? NEXT_ITEMS_KO() : NEXT_ITEMS(setSlug)).filter(([, href]) => !current || href !== "/" + current);
   const label = inKo ? "다음 보기" : "Next";
   return `<nav class="nextLinks" aria-label="${label}">${items.map(([text, href, ko]) => `<a href="${href}"${ko ? ` data-ko="${ko} →"` : ""}>${text} →</a>`).join("")}</nav>`;
 }
 
-module.exports = { ITEMS, navHtml, navHtmlKo, KO_LABELS, guideLinksHtml, nextLinksHtml };
+module.exports = { ITEMS, navHtml, navHtmlKo, KO_LABELS, guideLinksHtml, nextLinksHtml, nextRelease };

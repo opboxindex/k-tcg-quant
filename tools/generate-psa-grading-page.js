@@ -72,7 +72,8 @@ const stack = (r, e) => {
 const { variant } = require("./image-variants");
 const boxThumb = (b) => (variant(b, "thumb") || { src: b }).src;   // 36~44px 칸에 670px 원본(50KB)을 쓰던 것 → 220px 썸네일(2026-10-08)
 const setName = (r) => `<span class="tName">${r.box ? `<img src="${esc(boxThumb(r.box))}" alt="${esc(`${r.code} ${r.name} booster box`)}" width="36" height="36" loading="lazy" decoding="async" />` : ""}<span><b>${esc(r.code)}</b> <small>${esc(r.name)}</small></span></span>`;
-const stackRows = rows.slice(0, 12).map((r) => `<div class="sRow">${setName(r)}<span class="sBars">${stack(r, "jp")}${stack(r, "en")}</span></div>`).join("\n");
+// 세트 이름 옆 박스 최저 매물 — 2026-12-29. 아래 표의 링크는 휴대폰에서 3,488px 에 처음 나왔다(GA4 11/30~12/26 55뷰 · ebay_click 0).
+const stackRows = () => rows.slice(0, 12).map((r) => `<div class="sRow"><span class="sHead">${setName(r)}${pgBuy(r, "pgs", "JP box")}</span><span class="sBars">${stack(r, "jp")}${stack(r, "en")}</span></div>`).join("\n");
 
 // ── 표: 세트 × (PSA·CGC·TAG) × (JP·EN). 모바일은 EN 열을 숨기고 JP 셀 밑에 EN 값을 작게 둔다.
 const cellG = (r, k) => {
@@ -84,7 +85,8 @@ const cellG = (r, k) => {
 const setCell = (r, size) => `<td class="l setCell"><a href="sets/${r.code.toLowerCase()}.html">${r.box ? `<img src="${esc(boxThumb(r.box))}" alt="${esc(`${r.code} ${r.name} booster box`)}" width="${size}" height="${size}" loading="lazy" decoding="async" />` : `<span class="noImg" aria-hidden="true"></span>`}<span><b>${esc(r.code)}</b><small>${esc(r.name)}</small></span></a></td>`;
 // 박스 최저 실매물 링크(buyLink) — 2026-11-30. 이 페이지는 11월 착지 46세션(참여 30초)인데 이베이 링크가 0개였다(GA4 착지 4위, ebay_click 1).
 // 다른 표 페이지(hub-·bp-·sl-)와 같은 값(사실 파일 ask.jp, 배송비 포함)을 전체 세트 표의 세트 칸에 한 줄로 단다. 값이 없으면 안 낸다.
-const pgBuy = (r) => { const a = F.sets[r.code] && F.sets[r.code].ask && F.sets[r.code].ask.jp; return a ? buyLink({ url: a.url, price: a.total, spot: `pg-${r.code.toLowerCase()}`, label: "Box from" }) : ""; };
+const pgBuy = (r, spot = "pg", label = "Box from") => { const a = F.sets[r.code] && F.sets[r.code].ask && F.sets[r.code].ask.jp; return a ? buyLink({ url: a.url, price: a.total, spot: `${spot}-${r.code.toLowerCase()}`, label }) : ""; };
+const askDate = rows.slice(0, 12).map((r) => F.sets[r.code] && F.sets[r.code].ask && F.sets[r.code].ask.jp && F.sets[r.code].ask.jp.updated).filter(Boolean).sort()[0] || null;   // 가장 이른 관측일(더 새 값처럼 적지 않는다)
 const setCellBuy = (r, size) => { const buy = pgBuy(r); return buy ? `${setCell(r, size).slice(0, -5)}<small class="slBuy" style="display:block;margin-top:2px;font-size:12px">${buy}</small></td>` : setCell(r, size); };
 const tr = (r) => `<tr>${setCellBuy(r, 44)}${GR.map((k) => cellG(r, k)).join("")}</tr>`;
 const foot = `<tr><td class="l"><b>All ${rows.length} sets</b></td>${GR.map((k) => `<td class="num ${k}">${n(K["jp" + k].total)}<small>${sn(K["jp" + k].add)}</small>${K["jp" + k].gem ? `<small class="gem">${pct(K["jp" + k].gem, K["jp" + k].total)} top</small>` : ""}<small class="mOnly">EN ${n(K["en" + k].total)}</small></td><td class="num ${k} hideM en">${n(K["en" + k].total)}<small>${sn(K["en" + k].add)}</small>${K["en" + k].gem ? `<small class="gem">${pct(K["en" + k].gem, K["en" + k].total)} top</small>` : ""}</td>`).join("")}</tr>`;
@@ -146,6 +148,7 @@ const html = `<!doctype html>
       .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; background: var(--g); margin-right: 6px; vertical-align: -1px; }
       .sList { margin: 6px 0 2px; }
       .sRow { display: grid; grid-template-columns: minmax(170px, 1fr) 3fr; gap: 12px; align-items: center; padding: 7px 0; border-bottom: 1px solid rgba(255,255,255,.04); }
+      .sHead { display: flex; justify-content: space-between; align-items: center; gap: 4px 10px; min-width: 0; flex-wrap: wrap; } .sHead a.rowBuy { font-size: 13px; }
       .tName { display: flex; align-items: center; gap: 10px; min-width: 0; }
       .tName img { width: 36px; height: 36px; border-radius: 6px; object-fit: cover; flex: 0 0 36px; background: rgba(255,255,255,.06); }
       .tName b { font-weight: 700; } .tName small { color: var(--muted); display: block; font-size: 11px; }
@@ -175,8 +178,7 @@ const html = `<!doctype html>
       .setCell b { display: block; font-size: 13.5px; line-height: 1.2; }
       .setCell small { display: block; color: var(--muted); font-size: 11px; margin: 2px 0 0; white-space: normal; }
       @media (max-width: 640px) {
-        .statRow { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
-        .stat { padding: 10px 8px; } .stat b { font-size: 17px; } .stat .k { font-size: 12px; } .stat span.s { font-size: 11.5px; }
+        .statRow { display: none; }   /* 바로 위 Key facts 와 같은 합계 — 휴대폰에선 두 번 보인다(2026-12-29) */
         .chartCard { padding: 12px 12px 8px; border-radius: 12px; }
         .sRow { grid-template-columns: 1fr; gap: 4px; padding: 8px 0; }
         .sVal { min-width: 56px; }
@@ -216,6 +218,7 @@ ${KF_CSS_ANY}
         ["updated", "Updated", "기준일", `<time datetime="${esc(updated)}">${esc(updated)}</time>`],
       ], { label: "Grading population key facts", caption: `<span data-ko="원피스 세트별 PSA 등급 수">One Piece PSA population by set</span> · <time datetime="${esc(updated)}">${esc(updated)}</time>` })}
       <p class="lead">Cards in PSA, CGC and TAG holders per booster set · Japanese and English printings kept separate · change = new grades since each company's previous report</p>
+      ${rows.some((r) => pgBuy(r)) ? AFF_TOP : ""}
 
       <div class="statRow">
 ${GR.map((k) => `        <div class="stat ${k}"><span class="k">${GRN[k]} · Japanese</span><b>${n(K["jp" + k].total)}</b><span class="s"><em>${sn(K["jp" + k].add)}</em> ${esc(win(k, "jp"))}${K["jp" + k].gem ? ` · ${pct(K["jp" + k].gem, K["jp" + k].total)} ${TOP[k]}` : ""}</span></div>`).join("\n")}
@@ -223,10 +226,10 @@ ${GR.map((k) => `        <div class="stat ${k}"><span class="k">${GRN[k]} · Eng
       </div>
 
       <div class="chartCard">
-        <div class="chartHead"><h2>Most graded sets</h2><p class="sub">Cards in holders · top 12 sets · one bar per printing, same scale · colour = grading company</p></div>
+        <div class="chartHead"><h2>Most graded sets</h2><p class="sub">Cards in holders · top 12 sets · one bar per printing, same scale · colour = grading company${askDate ? ` · JP box = lowest eBay ask, ${esc(askDate)}` : ""}</p></div>
         <div class="legend">${GR.map((k) => `<span class="${k}"><i></i>${GRN[k]}</span>`).join("")}</div>
         <div class="sList">
-${stackRows}
+${stackRows()}
         </div>
       </div>
 
@@ -243,7 +246,6 @@ ${byAdd.map(addTr).join("\n")}
 
       <div class="chartCard">
         <div class="chartHead"><h2>All ${rows.length} sets · PSA · CGC · TAG</h2><p class="sub">Cards in holders · change since last report · top-grade share (PSA 10 · TAG 10 + 10P) · JP and EN side by side</p></div>
-        ${rows.some((r) => pgBuy(r)) ? AFF_TOP : ""}
         <div class="tblWrap"><table class="aTable">
           <caption class="sr-only">Graded population per set at PSA, CGC and TAG, Japanese and English printings</caption>
           <thead><tr><th class="l">Set</th><th class="psa numH">PSA JP</th><th class="psa en hideM">PSA EN</th><th class="cgc numH">CGC JP</th><th class="cgc en hideM">CGC EN</th><th class="tag numH">TAG JP</th><th class="tag en hideM">TAG EN</th></tr></thead>

@@ -1,4 +1,5 @@
 "use strict";
+const { pickLowest } = require("./ebay-total");
 
 function compact(value) {
   return String(value || "").replace(/[^A-Z0-9]/gi, "").toUpperCase();
@@ -81,7 +82,9 @@ function colorConflict(title, card) {
   if (cardColors.length && titleColors.length && !cardColors.some((c) => titleColors.includes(c))) return true;
   // 2) 카드는 무색인데 매물이 '레드'(OPTCG에서 항상 별도 프리미엄) 또는 'gold letters/parallel'(별도 프리미엄)이면 다른 카드.
   //    단순 'silver' 포일은 SP 표준 표기일 수 있어 제외(Buggy Silver SP 등 정상 오탐 방지).
-  //    카드가 색 지정인데 매물이 무색인 경우는 여기서 판단 안 함(생NM 가격 규칙에 위임 — Gold Stamped Signature 오탐 방지).
+  // 3) 금·은 판 카드는 매물이 그 색을 말해야 한다 — 2026-12-30: OP-12 티치 은(생NM ¥99,800)에 현상수배 SP $293.93, OP-14 버기 은에 $205.99 가 붙어 있었다.
+  //    금박 서명 카드(Gold Stamped Signature)는 매물이 색을 안 적는 게 보통이라 예외.
+  if (cardColors.length && !titleColors.length && !/stamp|signature/i.test(card.name)) return true;
   if (!cardColors.length) {
     if (/\bred\b/i.test(title)) return true;
     if (/\bgold\s*(letters|parallel|foil)\b/i.test(title)) return true;
@@ -96,7 +99,8 @@ function isPsa10JapaneseCardListing(item, setCode, card) {
   const hasJapaneseSignal = /japanese|japan|jpn/i.test(title) || country === "JP";
   const positive = [/one piece/i, /psa\s*10|gem\s*mint\s*10/i];
   const negative = [
-    /psa\s*[1-9]\b(?!0)|psa\s*9|psa\s*8|bgs|cgc|ars|raw|ungraded|proxy|digital/i,
+    // ars·raw 는 단어로만 — 2026-12-30: 'Marshall D. Teach' 의 ars, 'Straw Hat' 의 raw 가 걸려 정상 매물이 전부 빠졌다.
+    /psa\s*[1-9]\b(?!0)|psa\s*9|psa\s*8|bgs|cgc|\bars(?![a-z])|\braw(?![a-z])|ungraded|proxy|digital/i,
     /english|\beng\b|\ben\b|korean|chinese|simplified/i,
     /lot of|bundle|repack|booster|box|case/i,
   ];
@@ -117,6 +121,10 @@ function isPsa10JapaneseCardListing(item, setCode, card) {
 // 이미 있던 배제 규칙이라 여기에도 맞춘다(두 곳은 같이 유지). 카드 이름 자체가 기념판·프로모면 막지 않는다.
 function promoConflict(title, card) {
   const PROMO = /anniversary|promo|promotion|campaign|tournament|prize|winner/i;
+  // 금·은 티치·버기·샹크스·루피(OP-11~14)는 매물 제목에 '3rd Anniversary' 라고 적힌다('2025 One Piece OP-12 … 3rd Anniversary Gold') — 색이 같으면 같은 카드다.
+  // 지금은 티치 은·버기 은만 연다(이미 PSA 10 값이 나가던 카드라 페이지 제목이 그대로다). 티치 금·버기 금·루피 금/은은 값이 생기면
+  // 제목이 'PSA 10 Price' 로 바뀐다 — 소유자 확인(절대 규칙 1) 뒤 /(gold|silver)/ 로 넓힌다. 2026-12-30.
+  if (/3rd\s*anniversary/i.test(title) && /\bsilver\b/i.test(title) && /^(Marshall D\. Teach|Buggy)\b.*\bsilver\b/i.test(card?.name || "")) return false;
   return PROMO.test(title) && !PROMO.test(String(card?.name || ""));
 }
 
@@ -281,22 +289,21 @@ function acceptListingEdition(listing, setCode, card, siblings, index) {
   return { ok: true, ...v };
 }
 
-// 수집기의 최저 매물 고르기 — 싼 순서의 후보(candidates: { title, raw: { itemId } })를 Set 속성까지 읽어(fetchAspect) 이 카드 판으로
-// 받아도 되는 첫 매물을 돌려준다. 없으면 null(버튼 숨김). Set 속성 조회는 maxLookups 번까지.
+// 수집기의 최저 매물 고르기 — 싼 순서의 후보(candidates: { title, total, raw: { itemId } })를 상품 조회(getItem)로 읽어, Set 속성이 이 카드 판이고
+// 총액(가격+미국 배송비+수입 부담금)이 가장 낮은 매물을 돌려준다. 없으면 null(버튼 숨김). 조회는 maxLookups 번까지(ebay-total.js pickLowest).
 // 종전(2026-07-22 PRB-01 재판이 OP-01 원본에 물린 실사고 뒤): 최저 매물 하나의 Set 속성에 세트 "코드"가 있을 때만 걸렀다(listingSetConflicts) —
 // 'Paramount War' 같은 세트명·제목의 'Romance Dawn'·연도는 통과했고, 걸러도 다음 매물을 보지 않고 버튼을 지웠다(2026-11-05 실사고).
-async function pickEditionListing(candidates, { code, card, siblings, index, fetchAspect, maxLookups = 3, log = () => {} }) {
-  let lookups = 0;
-  for (const cand of candidates || []) {
-    if (lookups >= maxLookups) break;
-    lookups += 1;
-    const itemId = cand.raw && cand.raw.itemId;
-    const setAspect = itemId ? await fetchAspect(itemId) : null;
-    const res = acceptListingEdition({ title: cand.title, setAspect }, code, card, siblings, index);
-    if (res.ok) return { ...cand, setAspect };
-    log(`"${String(cand.title || "").slice(0, 70)}" Set="${setAspect || ""}" — ${res.reason}`);
-  }
-  return null;
+async function pickEditionListing(candidates, { code, card, siblings, index, getItem, maxLookups = 3, log = () => {} }) {
+  return pickLowest(candidates, {
+    getItem, maxLookups,
+    accept: (cand, item) => {
+      const setAspect = (item.localizedAspects || []).find((a) => /^set$/i.test(a.name))?.value || null;
+      const res = acceptListingEdition({ title: cand.title, setAspect }, code, card, siblings, index);
+      if (res.ok) return { setAspect };
+      log(`"${String(cand.title || "").slice(0, 70)}" Set="${setAspect || ""}" — ${res.reason}`);
+      return null;
+    },
+  });
 }
 
 // 매물 id — 저장된 bestId("v1|123|0") 또는 URL(/itm/123).

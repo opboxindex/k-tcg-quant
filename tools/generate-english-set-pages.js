@@ -147,7 +147,8 @@ function cheapestBox(code, m) {
   if (!id) return "";
   // customid: 이 링크만 꼬리표가 없었다(2026-11-30 EPN — 최근 30일 꼬리표 없는 클릭 24건이 거래 9건 중 7건). 자리별 실적을 가르려고 단다.
   const link = `https://www.ebay.com/itm/${id}?customid=set-${code.toLowerCase()}-en-ask&${EPN}`;
-  const ship = bl.shipping ? ` (item ${usd(bl.price)} + shipping ${usd(bl.shipping)})` : " (free shipping)";
+  const parts = [`item ${usd(bl.price)}`, bl.shipping ? `shipping ${usd(bl.shipping)}` : null, bl.importCharges ? `import charges ${usd(bl.importCharges)}` : null].filter(Boolean);
+  const ship = parts.length > 1 ? ` (${parts.join(" + ")})` : " (free shipping)";
   return `
       <div class="liveBox">
         <span>Lowest total-cost English ${code} box listed now</span><br />

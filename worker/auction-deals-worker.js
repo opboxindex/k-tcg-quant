@@ -86,7 +86,8 @@ async function search(token, q) {
   u.searchParams.set("filter", "buyingOptions:{AUCTION}");
   u.searchParams.set("sort", "endingSoonest");
   const r = await fetch(u.toString(), {
-    headers: { Authorization: `Bearer ${token}`, "X-EBAY-C-MARKETPLACE-ID": "EBAY_US" },
+    // 구매자 위치를 줘야 계산 배송비가 온다(tools/ebay-total.js US_BUYER 와 같은 값) — 2026-12-30. Cloudflare 에 올라간 본은 아직 이 줄이 없다.
+    headers: { Authorization: `Bearer ${token}`, "X-EBAY-C-MARKETPLACE-ID": "EBAY_US", "X-EBAY-C-ENDUSERCTX": "contextualLocation=country%3DUS%2Czip%3D10001" },
   });
   if (!r.ok) throw new Error(`Browse ${r.status}`);
   return (await r.json()).itemSummaries || [];
@@ -120,7 +121,7 @@ async function buildDeals(env, ctx) {
         contested: bidCount > 0,
         currentBid: Number.isFinite(bid) ? bid : null,
         currency: it.currentBidPrice?.currency || it.price?.currency || "USD",
-        shipping: Number(it.shippingOptions?.[0]?.shippingCost?.value || 0),
+        shipping: it.shippingOptions?.[0]?.shippingCost?.value == null ? null : Number(it.shippingOptions[0].shippingCost.value),   // 모르면 null
         endsAt: it.itemEndDate,
         minutesLeft,
         country: it.itemLocation?.country || "",

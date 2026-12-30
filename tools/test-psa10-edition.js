@@ -159,7 +159,7 @@ assert.ok(!badAudit.audit.some((m) => m.includes("OP-05 OP01-016 Nami SP")), "�
 const goodAudit = G.violations({ factsSets: factsOf(P3, rej3), packsData: P3, audit, index, pages: pagesOf(factsOf(P3, rej3)) });
 assert.deepEqual(goodAudit.audit, [], "숨김 적용 뒤 감사 SET 불일치 표시 0");
 
-// ── 수집기 고르기(pickEditionListing): 싼 순서로 Set 속성까지 읽어 이 카드 판인 첫 매물. 조회 횟수 상한을 지킨다.
+// ── 수집기 고르기(pickEditionListing): 싼 순서로 상품을 조회해 Set 속성이 이 카드 판인 최저 총액 매물. 조회 횟수 상한을 지킨다.
 // PSA10-HOOK — 실제 build-site-facts.js 는 훅이 있어 0건, 훅 세 곳을 하나씩 빼면 각각 잡는다(2026-11-05 통합).
 {
   const real = require("node:fs").readFileSync(require("node:path").join(__dirname, "build-site-facts.js"), "utf8");
@@ -176,19 +176,20 @@ assert.deepEqual(goodAudit.audit, [], "숨김 적용 뒤 감사 SET 불일치 �
 (async () => {
   const aspects = { "v1|1|0": "Paramount War", "v1|2|0": null, "v1|3|0": "ONE PIECE PRB01-PREMIUM BOOSTER -ONE PIECE CARD THE BEST-" };
   const calls = [];
-  const fetchAspect = async (id) => { calls.push(id); return aspects[id]; };
+  const usd = (value) => ({ value, currency: "USD" });
+  const getItem = async (id) => { calls.push(id); return { price: usd("100"), shippingOptions: [{ shippingCost: usd("0") }], localizedAspects: aspects[id] ? [{ name: "Set", value: aspects[id] }] : [] }; };
   const cands = [
-    { title: "PSA 10 Ace OP02-013 Perforated Manga Japanese", raw: { itemId: "v1|1|0" } },   // ③ 실사고 꼴: 제목 무표기 + Set 속성 'Paramount War'
-    { title: "PSA 10 Ace OP02-013 Manga Japanese One Piece", raw: { itemId: "v1|2|0" } },     // 무표기
-    { title: "PSA 10 Ace OP02-013 Manga Japanese One Piece", raw: { itemId: "v1|3|0" } },     // Set 속성이 PRB-01
+    { title: "PSA 10 Ace OP02-013 Perforated Manga Japanese", total: 100, currency: "USD", raw: { itemId: "v1|1|0" } },   // ③ 실사고 꼴: 제목 무표기 + Set 속성 'Paramount War'
+    { title: "PSA 10 Ace OP02-013 Manga Japanese One Piece", total: 100, currency: "USD", raw: { itemId: "v1|2|0" } },     // 무표기
+    { title: "PSA 10 Ace OP02-013 Manga Japanese One Piece", total: 100, currency: "USD", raw: { itemId: "v1|3|0" } },     // Set 속성이 PRB-01
   ];
-  const prbAce = await ED.pickEditionListing(cands, { code: "PRB-01", card: card("PRB-01", 1), siblings: sibs.get("PRB-01|1"), index, fetchAspect });
+  const prbAce = await ED.pickEditionListing(cands, { code: "PRB-01", card: card("PRB-01", 1), siblings: sibs.get("PRB-01|1"), index, getItem });
   assert.equal(prbAce && prbAce.raw.itemId, "v1|3|0", "PRB-01 에이스: 'Paramount War'·무표기 매물을 건너뛰고 PRB-01 Set 속성 매물을 고른다");
   assert.equal(prbAce.setAspect, aspects["v1|3|0"], "고른 매물의 Set 속성을 함께 돌려준다(저장해 사실 빌더가 같은 증거로 다시 본다)");
-  const op02Ace = await ED.pickEditionListing(cands, { code: "OP-02", card: card("OP-02", 0), siblings: sibs.get("OP-02|0"), index, fetchAspect });
+  const op02Ace = await ED.pickEditionListing(cands, { code: "OP-02", card: card("OP-02", 0), siblings: sibs.get("OP-02|0"), index, getItem });
   assert.equal(op02Ace && op02Ace.raw.itemId, "v1|1|0", "OP-02 에이스: Set 속성 'Paramount War' 매물 → OP-02 판 확인");
   calls.length = 0;
-  const capped = await ED.pickEditionListing(cands, { code: "PRB-01", card: card("PRB-01", 1), siblings: [], index, fetchAspect, maxLookups: 2 });
+  const capped = await ED.pickEditionListing(cands, { code: "PRB-01", card: card("PRB-01", 1), siblings: [], index, getItem, maxLookups: 2 });
   assert.equal(capped, null, "조회 상한(2) 안에 PRB 판이 없으면 고르지 않는다(버튼 숨김)");
   assert.equal(calls.length, 2, "Set 속성 조회는 상한까지만");
   console.log("PSA10 edition tests passed");

@@ -66,12 +66,13 @@ function cheapest(b, setUrl) {
   return {
     itemPriceUsd: isPositive(b.price) ? b.price : null,
     shippingUsd: Number.isFinite(b.shipping) ? b.shipping : null,
+    importChargesUsd: isPositive(b.importCharges) ? b.importCharges : 0,
     totalUsd: b.total,
     currency: "USD",
     shipsFrom: typeof b.country === "string" ? b.country : null,
     condition: typeof b.condition === "string" ? b.condition : null,
     liveLinkPage: setUrl || null,
-    note: "Lowest verified total (item price + shipping to the US) among active eBay listings on observedOn. The live link to this listing is on liveLinkPage, which is refreshed daily; listings sell out, so send people there rather than quoting a link.",
+    note: "Lowest verified total (item price + shipping to a New York address + eBay import charges) among active eBay listings on observedOn. The live link to this listing is on liveLinkPage, which is refreshed daily; listings sell out, so send people there rather than quoting a link.",
   };
 }
 

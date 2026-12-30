@@ -3,6 +3,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const { isExcludedEbaySellerOrLocation } = require("./ebay-listing-filters");
+const { US_BUYER, usShipping, usTotal, fetchItem } = require("./ebay-total");
 const {
   isPsa10JapaneseCardListing, loadEditionIndex, editionVerdict, editionSiblings, pickEditionListing, psa10ListingRejections,
 } = require("./ebay-psa10-listing-filter");
@@ -11,7 +12,7 @@ const projectRoot = path.resolve(__dirname, "..");
 const dataPath = path.join(projectRoot, "data", "onepiece-packs.json");
 const auditPath = path.join(projectRoot, "data", "psa10-mismatch-audit.json");
 const envPath = path.join(projectRoot, ".env");
-// 판본 확인용 Set 속성 조회(getItem)는 카드당 이만큼까지 — 싼 매물부터 읽다가 이 카드 판이 확인되면 멈춘다.
+// 판본(Set 속성)·총액 확인용 상품 조회는 카드당 이만큼까지 — 싼 매물부터 읽다가 이 카드 판의 최저 총액이 정해지면 멈춘다.
 const MAX_ASPECT_LOOKUPS = 3;
 
 function loadEnv(filePath) {
@@ -80,6 +81,7 @@ async function searchActiveListings(token, query) {
     headers: {
       Authorization: `Bearer ${token}`,
       "X-EBAY-C-MARKETPLACE-ID": marketplaceId,
+      ...US_BUYER,
     },
   });
   if (!res.ok) throw new Error(`Browse search failed (${res.status}): ${(await res.text()).slice(0, 500)}`);
@@ -92,14 +94,14 @@ function isExcludedSeller(item) {
 
 function listingSnapshot(item) {
   const price = Number(item.price?.value);
-  const shipping = Number(item.shippingOptions?.[0]?.shippingCost?.value || 0);
-  if (!Number.isFinite(price) || !item.itemWebUrl) return null;
+  const total = usTotal(item);   // 배송비를 모르면 null → 후보에서 빠진다
+  if (total == null || !item.itemWebUrl) return null;
   return {
     title: item.title || "",
     url: item.itemWebUrl,
     price,
-    shipping: Number.isFinite(shipping) ? shipping : 0,
-    total: Number((price + (Number.isFinite(shipping) ? shipping : 0)).toFixed(2)),
+    shipping: usShipping(item),
+    total,
     currency: item.price.currency,
     country: item.itemLocation?.country || "",
     seller: item.seller?.username || "",
@@ -190,20 +192,6 @@ function analyzeItems(items, setCode, card, index) {
   };
 }
 
-// 매물의 Set 속성 조회 — 교차세트(PRB 재수록·후속 세트 SP) 판본 판별용.
-async function fetchSetAspect(token, itemId) {
-  try {
-    const r = await fetch(`https://api.ebay.com/buy/browse/v1/item/${encodeURIComponent(itemId)}`,
-      { headers: { Authorization: `Bearer ${token}`, "X-EBAY-C-MARKETPLACE-ID": marketplaceId } });
-    if (!r.ok) return null;
-    const j = await r.json();
-    const setA = (j.localizedAspects || []).find((a) => /^set$/i.test(a.name));
-    return setA ? setA.value : null;
-  } catch {
-    return null;
-  }
-}
-
 function targetCards(data, requestedCodes) {
   const codes = requestedCodes.length
     ? requestedCodes
@@ -269,7 +257,7 @@ async function main() {
     market = rest;
     const pick = await pickEditionListing(candidates, {
       code, card, siblings: siblings.get(`${code}|${i}`), index, maxLookups: MAX_ASPECT_LOOKUPS,
-      fetchAspect: (itemId) => fetchSetAspect(token, itemId),
+      getItem: (itemId) => fetchItem(token, itemId, marketplaceId),
       log: (msg) => console.log(`  edition-skip ${code} ${card.number}: ${msg}`),
     });
     // raw(원본 아이템)는 신호 계산 전용 — 저장 전에 뗀다. setAspect = 판본 확인에 쓴 Set 속성(사실 빌더가 같은 증거로 다시 본다).

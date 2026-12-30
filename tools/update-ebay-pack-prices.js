@@ -3,6 +3,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const { isExcludedEbaySellerOrLocation, isJapaneseSealedBoosterBoxTitle } = require("./ebay-listing-filters");
+const { US_BUYER, usShipping, usTotal, fetchItem, pickLowest } = require("./ebay-total");
 
 const projectRoot = path.resolve(__dirname, "..");
 const dataPath = path.join(projectRoot, "data", "onepiece-packs.json");
@@ -70,6 +71,7 @@ async function searchActiveListings(token, query) {
     headers: {
       Authorization: `Bearer ${token}`,
       "X-EBAY-C-MARKETPLACE-ID": marketplaceId,
+      ...US_BUYER,
     },
   });
   if (!res.ok) throw new Error(`Browse search failed (${res.status}): ${(await res.text()).slice(0, 500)}`);
@@ -86,22 +88,15 @@ function percentile(sortedValues, ratio) {
   return Number(sortedValues[index].toFixed(2));
 }
 
-function listingTotal(item) {
-  const price = Number(item.price?.value);
-  const shipping = Number(item.shippingOptions?.[0]?.shippingCost?.value || 0);
-  if (!Number.isFinite(price)) return null;
-  return Number((price + (Number.isFinite(shipping) ? shipping : 0)).toFixed(2));
-}
-
 function listingSnapshot(item) {
-  const total = listingTotal(item);
+  const total = usTotal(item);   // 배송비를 모르면 null → 최저 매물 후보에서 빠진다
   if (total == null) return null;
   return {
     title: item.title || "",
     url: item.itemWebUrl || "",
     image: item.image?.imageUrl || item.thumbnailImages?.[0]?.imageUrl || "",
     price: Number(item.price.value),
-    shipping: Number(item.shippingOptions?.[0]?.shippingCost?.value || 0),
+    shipping: usShipping(item),
     total,
     currency: item.price.currency,
     country: item.itemLocation?.country || "",
@@ -189,11 +184,12 @@ function analyzeItems(items, code) {
   const values = selectedItems.map((item) => item.value).sort((a, b) => a - b);
   // 최저가 후보: 중간값의 50% 미만은 사기/오기재 의심으로 제외 (정확도 원칙)
   const median = percentile(values, 0.5);
-  const bestListing = selectedItems
-    .map((item) => item.listing)
-    .filter((item) => item?.url && item.currency === currency && (median == null || item.total >= median * 0.5))
+  // 여기서는 싼 순서의 후보만 낸다 — 최저 매물은 main 이 상품 조회로 총액을 확정해 고른다(ebay-total.js pickLowest).
+  const candidates = selectedItems
+    .map((item) => ({ ...item.listing, raw: item.raw }))
+    .filter((item) => item.url && item.currency === currency && (median == null || item.total >= median * 0.5))
     .filter((item) => /new/i.test(item.condition || ""))   // 개봉/중고 상태는 최저 매물 후보에서 제외 — 2026-09-22
-    .sort((a, b) => a.total - b.total)[0] || null;
+    .sort((a, b) => a.total - b.total);
 
   // 제외 매물 요약 — 채택 매물과 같은 통화·같은 잣대(미개봉·중간값 50% 이상)로만 센다.
   // 링크·판매자는 저장하지 않는다(위험하다고 뺀 매물로 제휴 수익을 내지 않기 위해).
@@ -215,7 +211,8 @@ function analyzeItems(items, code) {
     excludedLow: exValues.length ? exValues[0] : null,
     excludedMedian: percentile(exValues, 0.5),
     excludedSampleSize: exValues.length,
-    bestListing,
+    bestListing: null,
+    candidates,
     // 공급 시계열용 — tools/update-supply-series.js 가 전일과 대조해 신규등록/소멸과 그 가격대를 낸다.
     // id→가격(배송비 포함 총액)으로 저장해야 "어느 가격대의 매물이 빠졌는지"를 알 수 있다.
     itemPrices: selectedItems.reduce((acc, it) => {
@@ -242,7 +239,9 @@ async function main() {
     if (!set) continue;
     const query = buildQuery(code, set);
     const result = await searchActiveListings(token, query);
-    const market = analyzeItems(result.itemSummaries || [], code);
+    const { candidates, ...market } = analyzeItems(result.itemSummaries || [], code);
+    const pick = await pickLowest(candidates, { getItem: (id) => fetchItem(token, id, marketplaceId) });
+    if (pick) { const { raw, ...listing } = pick; market.bestListing = listing; }
     // 필터 전 시장 전체 매물수 — sampleSize(필터후)만으론 시장 규모를 알 수 없다
     market.totalResults = Number.isFinite(result.total) ? result.total : null;
     set.boxMarket = set.boxMarket || {};

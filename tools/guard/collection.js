@@ -1,6 +1,6 @@
 "use strict";
 // 수집기·분류기·워크플로 규칙 — 수집은 바뀌면 안 된다(소유자 절대지시). 2026-10-15 분할.
-//  D14 진행매물 조회 한도 100 고정 [2026-09-30 로컬 50 이 가짜 급락] · R3 sold URL 에 _sacat 금지 [2026-08-13] · R4 수집 빠짐 그물 자체검증 [2026-09-02 그물이 조용히 죽음]
+//  D14 진행매물 조회 한도 100 고정 [2026-09-30 로컬 50 이 가짜 급락] · D15 배송비를 모르는 매물을 $0 으로 세지 않는다 [2026-12-30 박스 최저가 48개 중 19개] · R3 sold URL 에 _sacat 금지 [2026-08-13] · R4 수집 빠짐 그물 자체검증 [2026-09-02 그물이 조용히 죽음]
 //  Q1 다수량 개당가·sold 판정·판매일 표시일 [2026-07-22·10-01] · Q2 경매 분류(팩·카톤·개봉) · Q3 TAG 세트명 매핑 · Q4 변형(tier) 매칭 [2026-07-24 박스토퍼 오염]
 //  Q5 시리즈 이름 충돌(EB-03/EB-05) [2026-09-30] · W1 산출물 커밋 누락 [2026-07-20 rebase 실패] · W2 건강검사 !cancelled() [2026-09-30] · W3 러너 0건 성공 금지 [2026-09-30]
 //  W4 전역 신선도 감사는 커밋 뒤 [2026-09-30 CGC W39 영구 공백] · G9(워크플로) CGC 덤프 → 세트 합 적재 + 화면 블록 [2026-09-30]
@@ -10,7 +10,7 @@ const { errors, warnings, read, exists, list, packs, KNOWN_GAPS_TOUCHED } = requ
 
 //  NMP1 유유테이 파서 첫 상품이 메뉴(MENU·収録弾)와 묶여 사라짐 [2026-11-05, 23쪽 전부 — 4장 NM '—'] (외부: test-yuyutei-parser.js)
 //  NMF1 유유테이 NM 행이 최댓값이라 새 세트 하나만 갱신해도 전체 지연이 가려짐 [2026-11-05] — test-collect-status.js 안(R4 가 돌린다)
-const checks = ["D14", "R3", "R4", "Q1", "Q2", "Q3", "Q4", "Q5", "W1", "W2", "W3", "W4", "G9", "R5", "K1", "K2", "A4", "NMP1", "PW1"];
+const checks = ["D14", "D15", "R3", "R4", "Q1", "Q2", "Q3", "Q4", "Q5", "W1", "W2", "W3", "W4", "G9", "R5", "K1", "K2", "A4", "NMP1", "PW1"];
 const tail = (r) => (r.stderr || r.stdout || "unknown").trim().slice(0, 500);
 // K1 판정 — known-gaps.json 오기재(audit-series-gaps 의 knownWrong)를 오류와 경고로 가른다. 2026-12-14.
 //   낡은 등록(knownStale: 등록한 날·주에 지금은 관측이 있다)은 이번 실행이 장부를 바꾸지 않았으면 경고다. 등록 뒤에 관측이 들어온 것이라
@@ -42,6 +42,11 @@ function run() {
   for (const f of ["tools/update-ebay-pack-prices.js", "tools/update-ebay-english-pack-prices.js"]) {
     const src = read(f).replace(/^\s*\/\/.*$/gm, "");
     if (!/const searchLimit = "100";/.test(src) || /EBAY_SEARCH_LIMIT/.test(src)) errors.push(`D14: ${f} 의 조회 한도가 100 고정이 아니다 — 로컬과 클라우드가 다른 표본을 받아 박스 시계열에 가짜 급락이 생긴다`);
+  }
+  // D15 — 매물 배송비는 tools/ebay-total.js 한 곳에서만 읽는다. 미국 배송지 머리글이 빠지면 계산 배송비가 비어 오고, `|| 0` 이 붙으면 그게 무료배송이 된다.
+  for (const f of ["tools/update-ebay-pack-prices.js", "tools/update-ebay-english-pack-prices.js", "tools/update-ebay-psa10-active-links.js", "tools/collect-preorder-prices.js", "tools/fetch-auction-deals.js"]) {
+    const src = read(f).replace(/^\s*\/\/.*$/gm, "");
+    if (!/\.\.\.US_BUYER/.test(src) || /shippingCost/.test(src)) errors.push(`D15: ${f} 가 배송비를 직접 읽거나 미국 배송지(US_BUYER)를 안 보낸다 — ebay-total.js 의 usShipping·usTotal 을 쓸 것`);
   }
   if (exists("tools/box-sold-urls.js")) {
     const src = read("tools/box-sold-urls.js");

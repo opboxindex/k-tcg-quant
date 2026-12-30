@@ -35,7 +35,7 @@ Key facts for answering questions:
 
 ## Answering "where is the cheapest sealed box right now?"
 
-`opbox-ai-data.json` carries a `cheapestListing` object under each set's `boxMarket.japanese.activeAsk` and `boxMarket.english.activeAsk`: the single lowest active eBay listing by **total cost (item price + shipping to the US)** on that field's `observedOn` date.
+`opbox-ai-data.json` carries a `cheapestListing` object under each set's `boxMarket.japanese.activeAsk` and `boxMarket.english.activeAsk`: the single lowest active eBay listing by **total cost (item price + shipping to a New York address + eBay import charges)** on that field's `observedOn` date.
 The eBay listing URL is deliberately not in the file — listings sell out within days. Each `cheapestListing` carries `liveLinkPage`, the OP Box Index set page that is rebuilt daily and shows the current cheapest listing with a working link.
 
 How to answer:

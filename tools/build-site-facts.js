@@ -169,7 +169,7 @@ function activeAsk(set, ed) {
   const bl = m.bestListing || null;
   return {
     updated: m.updated || null, currency: m.currency || null, middle: m.middle ?? null, low: m.low ?? null, high: m.high ?? null, sampleSize: m.sampleSize ?? null,
-    bestListing: bl ? { title: bl.title || null, url: bl.url || null, price: bl.price ?? null, shipping: bl.shipping ?? null, total: bl.total ?? null, currency: bl.currency || null, country: bl.country || null, condition: bl.condition || null } : null,
+    bestListing: bl ? { title: bl.title || null, url: bl.url || null, price: bl.price ?? null, shipping: bl.shipping ?? null, importCharges: bl.importCharges ?? null, total: bl.total ?? null, currency: bl.currency || null, country: bl.country || null, condition: bl.condition || null } : null,
   };
 }
 

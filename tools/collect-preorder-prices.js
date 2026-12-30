@@ -11,13 +11,14 @@
 // packs.json 에 들어가면 이 시계열이 진행매물 시계열의 앞부분으로 이어져야 하기 때문이다.
 // 실거래(sold)는 box-sold 러너가 2026-09-30 부터 이미 같은 세트를 받고 있다(box-sold-series.json).
 //
-// 호출: 세트 × 판본당 1콜(현재 2세트 → 4콜/일). 잔여 쿼터 10 미만이면 건너뛴다(exit 0) — 필요한 건 4콜뿐이다.
+// 호출: 세트 × 판본당 검색 1콜 + 최저 매물 확정 1~5콜. 잔여 쿼터 10 미만이면 건너뛴다(exit 0).
 // Run: node tools/collect-preorder-prices.js
 const fs = require("node:fs");
 const path = require("node:path");
 const { token, remaining } = require("./ebay-budget");
 const { UPCOMING } = require("./box-sold-urls");
 const { isExcludedEbaySellerOrLocation, isJapaneseSealedBoosterBoxTitle, isEnglishSealedBoosterBoxTitle } = require("./ebay-listing-filters");
+const { US_BUYER, usTotal, fetchItem, pickLowest } = require("./ebay-total");
 
 const ROOT = path.join(__dirname, "..");
 const OUT = path.join(ROOT, "data", "preorder-series.json");
@@ -35,12 +36,11 @@ async function search(tok, q) {
   u.searchParams.set("q", q);
   u.searchParams.set("limit", searchLimit);
   u.searchParams.set("filter", "buyingOptions:{FIXED_PRICE}");
-  const r = await fetch(u, { headers: { Authorization: `Bearer ${tok}`, "X-EBAY-C-MARKETPLACE-ID": marketplaceId } });
+  const r = await fetch(u, { headers: { Authorization: `Bearer ${tok}`, "X-EBAY-C-MARKETPLACE-ID": marketplaceId, ...US_BUYER } });
   if (!r.ok) throw new Error(`Browse search failed (${r.status}): ${(await r.text()).slice(0, 300)}`);
   return (await r.json()).itemSummaries || [];
 }
 const pct = (sorted, ratio) => (sorted.length ? Number(sorted[Math.min(sorted.length - 1, Math.max(0, Math.round((sorted.length - 1) * ratio)))].toFixed(2)) : null);
-const total = (it) => { const p = Number(it.price?.value); if (!Number.isFinite(p)) return null; const s = Number(it.shippingOptions?.[0]?.shippingCost?.value || 0); return Number((p + (Number.isFinite(s) ? s : 0)).toFixed(2)); };
 
 function aggregate(items, code, ed) {
   const titleOk = ed === "jp" ? isJapaneseSealedBoosterBoxTitle : isEnglishSealedBoosterBoxTitle;
@@ -49,9 +49,9 @@ function aggregate(items, code, ed) {
   for (const it of items) {
     if (!titleOk(it.title || "", code)) continue;
     if (isExcludedEbaySellerOrLocation(it)) { excluded += 1; continue; }
-    const t = total(it);
-    if (t == null) continue;
-    kept.push({ total: t, currency: it.price.currency, url: it.itemWebUrl || "", title: it.title || "", condition: it.condition || "" });
+    const t = usTotal(it);
+    if (t == null) continue;   // 배송비를 모르는 매물은 총액을 만들지 않는다
+    kept.push({ total: t, currency: it.price.currency, url: it.itemWebUrl || "", title: it.title || "", condition: it.condition || "", raw: it });
   }
   const byCur = {};
   for (const k of kept) (byCur[k.currency] = byCur[k.currency] || []).push(k);
@@ -59,12 +59,12 @@ function aggregate(items, code, ed) {
   const sel = byCur[currency] || [];
   const values = sel.map((k) => k.total).sort((a, b) => a - b);
   const median = pct(values, 0.5);
-  const best = sel.filter((k) => k.url && /new/i.test(k.condition) && (median == null || k.total >= median * 0.5)).sort((a, b) => a.total - b.total)[0] || null;
-  return {
+  const candidates = sel.filter((k) => k.url && /new/i.test(k.condition) && (median == null || k.total >= median * 0.5)).sort((a, b) => a.total - b.total);
+  return { candidates, point: {
     d: TODAY, currency, n: values.length, excluded,
     low: pct(values, 0.15), median, high: pct(values, 0.85),
-    best: best ? { total: best.total, url: best.url, title: best.title.slice(0, 120) } : null,
-  };
+    best: null,   // 상품 조회로 총액을 확정한 뒤 채운다
+  } };
 }
 
 (async () => {
@@ -82,13 +82,15 @@ function aggregate(items, code, ed) {
     set.nameEn = u.nameEn; set.release = u.release;
     for (const ed of ["jp", "en"]) {
       const items = await search(tok, buildQuery(u.code, u.nameEn, ed));
-      const point = aggregate(items, u.code, ed);
+      const { candidates, point } = aggregate(items, u.code, ed);
+      const best = await pickLowest(candidates, { getItem: (id) => fetchItem(tok, id, marketplaceId) });
+      if (best) point.best = { total: best.total, url: best.url, title: best.title.slice(0, 120) };
       set[ed] = (set[ed] || []).filter((p) => p.d !== TODAY).concat([point]).sort((a, b) => a.d.localeCompare(b.d));
       log[`${u.code}/${ed}`] = { raw: items.length, n: point.n, median: point.median, best: point.best?.total ?? null };
     }
   }
   const out = {
-    note: "Asking prices for sealed booster boxes of sets that have not been released yet (pre-orders), from eBay fixed-price listings: one point per day per edition, shipping included, 15/50/85 percentiles over listings that pass the same title/seller filters as the main active-listing collector. 'best' is the cheapest new-condition listing at or above half the median. These are asking prices, not sales; completed pre-order sales live in box-sold-series.json. After release the set moves into onepiece-packs.json and this series becomes the early part of its active-listing history.",
+    note: "Asking prices for sealed booster boxes of sets that have not been released yet (pre-orders), from eBay fixed-price listings: one point per day per edition, shipping included, 15/50/85 percentiles over listings that pass the same title/seller filters as the main active-listing collector. 'best' is the cheapest new-condition listing at or above half the median. From 2026-12-30 shipping is quoted to one US address (ZIP 10001) and a listing whose shipping cost is unknown is left out; earlier points counted unknown or calculated shipping as 0. These are asking prices, not sales; completed pre-order sales live in box-sold-series.json. After release the set moves into onepiece-packs.json and this series becomes the early part of its active-listing history.",
     updated: TODAY,
     sets: prev.sets,
   };

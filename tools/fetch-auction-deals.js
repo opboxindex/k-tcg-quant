@@ -15,6 +15,7 @@ const fs = require("fs");
 const { categorize } = require("./auction-classify");
 const path = require("path");
 const { isExcludedEbaySellerOrLocation } = require("./ebay-listing-filters");
+const { US_BUYER, usShipping } = require("./ebay-total");
 
 const ROOT = path.join(__dirname, "..");
 const outPath = path.join(ROOT, "data", "auction-deals.json");
@@ -65,7 +66,7 @@ async function search(tok, q) {
   u.searchParams.set("limit", "200");
   u.searchParams.set("filter", "buyingOptions:{AUCTION}");
   u.searchParams.set("sort", "endingSoonest");
-  const r = await fetch(u, { headers: { Authorization: `Bearer ${tok}`, "X-EBAY-C-MARKETPLACE-ID": marketplaceId } });
+  const r = await fetch(u, { headers: { Authorization: `Bearer ${tok}`, "X-EBAY-C-MARKETPLACE-ID": marketplaceId, ...US_BUYER } });
   if (!r.ok) throw new Error(`Browse ${r.status}`);
   return (await r.json()).itemSummaries || [];
 }
@@ -90,7 +91,6 @@ async function search(tok, q) {
       if (!(minsLeft > 0 && minsLeft <= WINDOW_MIN)) continue;
       seen.add(id);
       const bid = Number(it.currentBidPrice?.value);
-      const ship = Number(it.shippingOptions?.[0]?.shippingCost?.value || 0);
       pool.push({
         id,
         title: title.slice(0, 110),
@@ -99,7 +99,7 @@ async function search(tok, q) {
         bidCount: Number.isFinite(it.bidCount) ? it.bidCount : 0,
         contested: Number.isFinite(it.bidCount) && it.bidCount > 0, // 입찰 있음 = 경쟁 중 / 없음 = 아직 입찰 없음
         currentBid: Number.isFinite(bid) ? bid : null,
-        shipping: Number.isFinite(ship) ? ship : 0,
+        shipping: usShipping(it),   // 모르면 null — 0 은 무료배송이라는 뜻이다
         currency: it.currentBidPrice?.currency || it.price?.currency || "USD",
         endsAt: it.itemEndDate,
         minutesLeft: minsLeft,

@@ -18,7 +18,7 @@
   "priceDefinitions": {
     "sold": "Median and interquartile range from verified completed-sale samples. sampleCollectedOn is the search-sample collection date; individual sales may predate it.",
     "activeAsk": "Median plus 15th/85th percentiles from verified active asking prices; not completed sales.",
-    "cheapestListing": "The single lowest active eBay listing by total cost (item price + shipping to the US) at observedOn. Use this to answer 'where is the cheapest sealed box right now'. The file carries no listing URL on purpose: send people to liveLinkPage (our set page, refreshed daily, holds the live listing link) and say the price was observed on that date - live prices change.",
+    "cheapestListing": "The single lowest active eBay listing by total cost (item price + shipping to a New York address + eBay import charges) at observedOn. Use this to answer 'where is the cheapest sealed box right now'. The file carries no listing URL on purpose: send people to liveLinkPage (our set page, refreshed daily, holds the live listing link) and say the price was observed on that date - live prices change.",
     "rawNmAsk": "Exact-variant Japanese near-mint retail asking price; stock status is explicit and the USD equivalent uses the dated FX reference.",
     "psa10Sold": "Median plus source-specific percentile bounds from completed-sale samples. rangePercentiles identifies whether rangeLow/rangeHigh are P15/P85 or P25/P75; historical values stay in their stored source currency.",
     "qualityFlags": "Large sold-versus-active divergence and extreme active-ask spreads are retained but explicitly flagged; no unified current price is calculated. stale_over_28_days = the sold sample is older than 28 days at datasetUpdatedOn; the site shows that edition's current price as — (not a current price).",
@@ -73,18 +73,19 @@
             "p15Usd": 242.71,
             "p85Usd": 389.8,
             "listingCount": 14,
-            "excludedListingCount": 20,
-            "observedOn": "2026-12-29",
-            "ageDaysAtDatasetUpdate": 1,
+            "excludedListingCount": 21,
+            "observedOn": "2026-12-30",
+            "ageDaysAtDatasetUpdate": 0,
             "cheapestListing": {
               "itemPriceUsd": 229.99,
               "shippingUsd": 0,
+              "importChargesUsd": 0,
               "totalUsd": 229.99,
               "currency": "USD",
               "shipsFrom": "US",
               "condition": "New/Factory Sealed",
               "liveLinkPage": "https://opboxindex.com/sets/op-01.html",
-              "note": "Lowest verified total (item price + shipping to the US) among active eBay listings on observedOn. The live link to this listing is on liveLinkPage, which is refreshed daily; listings sell out, so send people there rather than quoting a link."
+              "note": "Lowest verified total (item price + shipping to a New York address + eBay import charges) among active eBay listings on observedOn. The live link to this listing is on liveLinkPage, which is refreshed daily; listings sell out, so send people there rather than quoting a link."
             }
           },
           "soldToActiveMedianRatio": 0.71,
@@ -111,17 +112,18 @@
             "p85Usd": 6999.99,
             "listingCount": 16,
             "excludedListingCount": 0,
-            "observedOn": "2026-12-29",
-            "ageDaysAtDatasetUpdate": 1,
+            "observedOn": "2026-12-30",
+            "ageDaysAtDatasetUpdate": 0,
             "cheapestListing": {
               "itemPriceUsd": 946.92,
-              "shippingUsd": 0,
-              "totalUsd": 946.92,
+              "shippingUsd": 12.62,
+              "importChargesUsd": 0,
+              "totalUsd": 959.54,
               "currency": "USD",
               "shipsFrom": "CA",
               "condition": "New/Factory Sealed",
               "liveLinkPage": "https://opboxindex.com/sets/op-01.html",
-              "note": "Lowest verified total (item price + shipping to the US) among active eBay listings on observedOn. The live link to this listing is on liveLinkPage, which is refreshed daily; listings sell out, so send people there rather than quoting a link."
+              "note": "Lowest verified total (item price + shipping to a New York address + eBay import charges) among active eBay listings on observedOn. The live link to this listing is on liveLinkPage, which is refreshed daily; listings sell out, so send people there rather than quoting a link."
             }
           },
           "soldToActiveMedianRatio": 0.95,
@@ -461,17 +463,18 @@
             "p85Usd": 357.45,
             "listingCount": 6,
             "excludedListingCount": 34,
-            "observedOn": "2026-12-29",
-            "ageDaysAtDatasetUpdate": 1,
+            "observedOn": "2026-12-30",
+            "ageDaysAtDatasetUpdate": 0,
             "cheapestListing": {
-              "itemPriceUsd": 139.34,
-              "shippingUsd": 13.93,
-              "totalUsd": 153.27,
+              "itemPriceUsd": 115,
+              "shippingUsd": 10.42,
+              "importChargesUsd": 0,
+              "totalUsd": 125.42,
               "currency": "USD",
-              "shipsFrom": "CA",
+              "shipsFrom": "US",
               "condition": "New/Factory Sealed",
               "liveLinkPage": "https://opboxindex.com/sets/op-02.html",
-              "note": "Lowest verified total (item price + shipping to the US) among active eBay listings on observedOn. The live link to this listing is on liveLinkPage, which is refreshed daily; listings sell out, so send people there rather than quoting a link."
+              "note": "Lowest verified total (item price + shipping to a New York address + eBay import charges) among active eBay listings on observedOn. The live link to this listing is on liveLinkPage, which is refreshed daily; listings sell out, so send people there rather than quoting a link."
             }
           },
           "soldToActiveMedianRatio": 0.55,
@@ -500,17 +503,18 @@
             "p85Usd": 750,
             "listingCount": 10,
             "excludedListingCount": 0,
-            "observedOn": "2026-12-29",
-            "ageDaysAtDatasetUpdate": 1,
+            "observedOn": "2026-12-30",
+            "ageDaysAtDatasetUpdate": 0,
             "cheapestListing": {
               "itemPriceUsd": 429.99,
               "shippingUsd": 11.99,
+              "importChargesUsd": 0,
               "totalUsd": 441.98,
               "currency": "USD",
               "shipsFrom": "US",
               "condition": "New/Factory Sealed",
               "liveLinkPage": "https://opboxindex.com/sets/op-02.html",
-              "note": "Lowest verified total (item price + shipping to the US) among active eBay listings on observedOn. The live link to this listing is on liveLinkPage, which is refreshed daily; listings sell out, so send people there rather than quoting a link."
+              "note": "Lowest verified total (item price + shipping to a New York address + eBay import charges) among active eBay listings on observedOn. The live link to this listing is on liveLinkPage, which is refreshed daily; listings sell out, so send people there rather than quoting a link."
             }
           },
           "soldToActiveMedianRatio": 0.69,
@@ -863,17 +867,18 @@
             "p85Usd": 242.99,
             "listingCount": 4,
             "excludedListingCount": 10,
-            "observedOn": "2026-12-29",
-            "ageDaysAtDatasetUpdate": 1,
+            "observedOn": "2026-12-30",
+            "ageDaysAtDatasetUpdate": 0,
             "cheapestListing": {
               "itemPriceUsd": 159.99,
               "shippingUsd": 0,
+              "importChargesUsd": 0,
               "totalUsd": 159.99,
               "currency": "USD",
               "shipsFrom": "US",
               "condition": "New/Factory Sealed",
               "liveLinkPage": "https://opboxindex.com/sets/op-03.html",
-              "note": "Lowest verified total (item price + shipping to the US) among active eBay listings on observedOn. The live link to this listing is on liveLinkPage, which is refreshed daily; listings sell out, so send people there rather than quoting a link."
+              "note": "Lowest verified total (item price + shipping to a New York address + eBay import charges) among active eBay listings on observedOn. The live link to this listing is on liveLinkPage, which is refreshed daily; listings sell out, so send people there rather than quoting a link."
             }
           },
           "soldToActiveMedianRatio": 0.83,
@@ -902,17 +907,18 @@
             "p85Usd": 649.95,
             "listingCount": 15,
             "excludedListingCount": 0,
-            "observedOn": "2026-12-29",
-            "ageDaysAtDatasetUpdate": 1,
+            "observedOn": "2026-12-30",
+            "ageDaysAtDatasetUpdate": 0,
             "cheapestListing": {
               "itemPriceUsd": 402.99,
-              "shippingUsd": 0,
-              "totalUsd": 402.99,
+              "shippingUsd": 10.42,
+              "importChargesUsd": 0,
+              "totalUsd": 413.41,
               "currency": "USD",
               "shipsFrom": "US",
               "condition": "New/Factory Sealed",
               "liveLinkPage": "https://opboxindex.com/sets/op-03.html",
-              "note": "Lowest verified total (item price + shipping to the US) among active eBay listings on observedOn. The live link to this listing is on liveLinkPage, which is refreshed daily; listings sell out, so send people there rather than quoting a link."
+              "note": "Lowest verified total (item price + shipping to a New York address + eBay import charges) among active eBay listings on observedOn. The live link to this listing is on liveLinkPage, which is refreshed daily; listings sell out, so send people there rather than quoting a link."
             }
           },
           "soldToActiveMedianRatio": 0.85,
@@ -1235,17 +1241,18 @@
             "p85Usd": 159.99,
             "listingCount": 3,
             "excludedListingCount": 28,
-            "observedOn": "2026-12-29",
-            "ageDaysAtDatasetUpdate": 1,
+            "observedOn": "2026-12-30",
+            "ageDaysAtDatasetUpdate": 0,
             "cheapestListing": {
               "itemPriceUsd": 145,
               "shippingUsd": 0,
+              "importChargesUsd": 0,
               "totalUsd": 145,
               "currency": "USD",
               "shipsFrom": "US",
               "condition": "New/Factory Sealed",
               "liveLinkPage": "https://opboxindex.com/sets/op-04.html",
-              "note": "Lowest verified total (item price + shipping to the US) among active eBay listings on observedOn. The live link to this listing is on liveLinkPage, which is refreshed daily; listings sell out, so send people there rather than quoting a link."
+              "note": "Lowest verified total (item price + shipping to a New York address + eBay import charges) among active eBay listings on observedOn. The live link to this listing is on liveLinkPage, which is refreshed daily; listings sell out, so send people there rather than quoting a link."
             }
           },
           "soldToActiveMedianRatio": 1.2,
@@ -1274,17 +1281,18 @@
             "p85Usd": 680,
             "listingCount": 6,
             "excludedListingCount": 0,
-            "observedOn": "2026-12-29",
-            "ageDaysAtDatasetUpdate": 1,
+            "observedOn": "2026-12-30",
+            "ageDaysAtDatasetUpdate": 0,
             "cheapestListing": {
-              "itemPriceUsd": 429.93,
+              "itemPriceUsd": 479.99,
               "shippingUsd": 0,
-              "totalUsd": 429.93,
+              "importChargesUsd": 0,
+              "totalUsd": 479.99,
               "currency": "USD",
-              "shipsFrom": "GB",
+              "shipsFrom": "US",
               "condition": "New/Factory Sealed",
               "liveLinkPage": "https://opboxindex.com/sets/op-04.html",
-              "note": "Lowest verified total (item price + shipping to the US) among active eBay listings on observedOn. The live link to this listing is on liveLinkPage, which is refreshed daily; listings sell out, so send people there rather than quoting a link."
+              "note": "Lowest verified total (item price + shipping to a New York address + eBay import charges) among active eBay listings on observedOn. The live link to this listing is on liveLinkPage, which is refreshed daily; listings sell out, so send people there rather than quoting a link."
             }
           },
           "soldToActiveMedianRatio": 0.74,
@@ -1592,17 +1600,18 @@
             "p85Usd": 499.99,
             "listingCount": 5,
             "excludedListingCount": 24,
-            "observedOn": "2026-12-29",
-            "ageDaysAtDatasetUpdate": 1,
+            "observedOn": "2026-12-30",
+            "ageDaysAtDatasetUpdate": 0,
             "cheapestListing": {
               "itemPriceUsd": 459.99,
               "shippingUsd": 0,
+              "importChargesUsd": 0,
               "totalUsd": 459.99,
               "currency": "USD",
               "shipsFrom": "US",
               "condition": "New/Factory Sealed",
               "liveLinkPage": "https://opboxindex.com/sets/op-05.html",
-              "note": "Lowest verified total (item price + shipping to the US) among active eBay listings on observedOn. The live link to this listing is on liveLinkPage, which is refreshed daily; listings sell out, so send people there rather than quoting a link."
+              "note": "Lowest verified total (item price + shipping to a New York address + eBay import charges) among active eBay listings on observedOn. The live link to this listing is on liveLinkPage, which is refreshed daily; listings sell out, so send people there rather than quoting a link."
             }
           },
           "soldToActiveMedianRatio": 0.49,
@@ -1632,17 +1641,18 @@
             "p85Usd": 1500,
             "listingCount": 25,
             "excludedListingCount": 0,
-            "observedOn": "2026-12-29",
-            "ageDaysAtDatasetUpdate": 1,
+            "observedOn": "2026-12-30",
+            "ageDaysAtDatasetUpdate": 0,
             "cheapestListing": {
-              "itemPriceUsd": 894.18,
+              "itemPriceUsd": 900,
               "shippingUsd": 0,
-              "totalUsd": 894.18,
+              "importChargesUsd": 0,
+              "totalUsd": 900,
               "currency": "USD",
-              "shipsFrom": "GB",
+              "shipsFrom": "US",
               "condition": "New/Factory Sealed",
               "liveLinkPage": "https://opboxindex.com/sets/op-05.html",
-              "note": "Lowest verified total (item price + shipping to the US) among active eBay listings on observedOn. The live link to this listing is on liveLinkPage, which is refreshed daily; listings sell out, so send people there rather than quoting a link."
+              "note": "Lowest verified total (item price + shipping to a New York address + eBay import charges) among active eBay listings on observedOn. The live link to this listing is on liveLinkPage, which is refreshed daily; listings sell out, so send people there rather than quoting a link."
             }
           },
           "soldToActiveMedianRatio": 0.77,
@@ -1949,18 +1959,19 @@
             "p15Usd": 145,
             "p85Usd": 229.99,
             "listingCount": 9,
-            "excludedListingCount": 10,
-            "observedOn": "2026-12-29",
-            "ageDaysAtDatasetUpdate": 1,
+            "excludedListingCount": 9,
+            "observedOn": "2026-12-30",
+            "ageDaysAtDatasetUpdate": 0,
             "cheapestListing": {
               "itemPriceUsd": 119.99,
               "shippingUsd": 0,
+              "importChargesUsd": 0,
               "totalUsd": 119.99,
               "currency": "USD",
               "shipsFrom": "JP",
               "condition": "New/Factory Sealed",
               "liveLinkPage": "https://opboxindex.com/sets/op-06.html",
-              "note": "Lowest verified total (item price + shipping to the US) among active eBay listings on observedOn. The live link to this listing is on liveLinkPage, which is refreshed daily; listings sell out, so send people there rather than quoting a link."
+              "note": "Lowest verified total (item price + shipping to a New York address + eBay import charges) among active eBay listings on observedOn. The live link to this listing is on liveLinkPage, which is refreshed daily; listings sell out, so send people there rather than quoting a link."
             }
           },
           "soldToActiveMedianRatio": 0.77,
@@ -1989,17 +2000,18 @@
             "p85Usd": 500,
             "listingCount": 14,
             "excludedListingCount": 0,
-            "observedOn": "2026-12-29",
-            "ageDaysAtDatasetUpdate": 1,
+            "observedOn": "2026-12-30",
+            "ageDaysAtDatasetUpdate": 0,
             "cheapestListing": {
               "itemPriceUsd": 349.99,
               "shippingUsd": 0,
+              "importChargesUsd": 0,
               "totalUsd": 349.99,
               "currency": "USD",
               "shipsFrom": "US",
               "condition": "New/Factory Sealed",
               "liveLinkPage": "https://opboxindex.com/sets/op-06.html",
-              "note": "Lowest verified total (item price + shipping to the US) among active eBay listings on observedOn. The live link to this listing is on liveLinkPage, which is refreshed daily; listings sell out, so send people there rather than quoting a link."
+              "note": "Lowest verified total (item price + shipping to a New York address + eBay import charges) among active eBay listings on observedOn. The live link to this listing is on liveLinkPage, which is refreshed daily; listings sell out, so send people there rather than quoting a link."
             }
           },
           "soldToActiveMedianRatio": 0.74,
@@ -2307,17 +2319,18 @@
             "p85Usd": 205.98,
             "listingCount": 3,
             "excludedListingCount": 25,
-            "observedOn": "2026-12-29",
-            "ageDaysAtDatasetUpdate": 1,
+            "observedOn": "2026-12-30",
+            "ageDaysAtDatasetUpdate": 0,
             "cheapestListing": {
               "itemPriceUsd": 76.97,
               "shippingUsd": 0,
+              "importChargesUsd": 0,
               "totalUsd": 76.97,
               "currency": "USD",
               "shipsFrom": "US",
               "condition": "New/Factory Sealed",
               "liveLinkPage": "https://opboxindex.com/sets/op-07.html",
-              "note": "Lowest verified total (item price + shipping to the US) among active eBay listings on observedOn. The live link to this listing is on liveLinkPage, which is refreshed daily; listings sell out, so send people there rather than quoting a link."
+              "note": "Lowest verified total (item price + shipping to a New York address + eBay import charges) among active eBay listings on observedOn. The live link to this listing is on liveLinkPage, which is refreshed daily; listings sell out, so send people there rather than quoting a link."
             }
           },
           "soldToActiveMedianRatio": 1.01,
@@ -2346,17 +2359,18 @@
             "p85Usd": 399,
             "listingCount": 10,
             "excludedListingCount": 0,
-            "observedOn": "2026-12-29",
-            "ageDaysAtDatasetUpdate": 1,
+            "observedOn": "2026-12-30",
+            "ageDaysAtDatasetUpdate": 0,
             "cheapestListing": {
               "itemPriceUsd": 243.45,
-              "shippingUsd": 0,
-              "totalUsd": 243.45,
+              "shippingUsd": 34.91,
+              "importChargesUsd": 31.18,
+              "totalUsd": 309.54,
               "currency": "USD",
               "shipsFrom": "GB",
               "condition": "New/Factory Sealed",
               "liveLinkPage": "https://opboxindex.com/sets/op-07.html",
-              "note": "Lowest verified total (item price + shipping to the US) among active eBay listings on observedOn. The live link to this listing is on liveLinkPage, which is refreshed daily; listings sell out, so send people there rather than quoting a link."
+              "note": "Lowest verified total (item price + shipping to a New York address + eBay import charges) among active eBay listings on observedOn. The live link to this listing is on liveLinkPage, which is refreshed daily; listings sell out, so send people there rather than quoting a link."
             }
           },
           "soldToActiveMedianRatio": 0.86,
@@ -2662,17 +2676,18 @@
             "p85Usd": 114.99,
             "listingCount": 13,
             "excludedListingCount": 23,
-            "observedOn": "2026-12-29",
-            "ageDaysAtDatasetUpdate": 1,
+            "observedOn": "2026-12-30",
+            "ageDaysAtDatasetUpdate": 0,
             "cheapestListing": {
               "itemPriceUsd": 65,
-              "shippingUsd": 0,
-              "totalUsd": 65,
+              "shippingUsd": 7.08,
+              "importChargesUsd": 0,
+              "totalUsd": 72.08,
               "currency": "USD",
               "shipsFrom": "US",
               "condition": "New/Factory Sealed",
               "liveLinkPage": "https://opboxindex.com/sets/op-08.html",
-              "note": "Lowest verified total (item price + shipping to the US) among active eBay listings on observedOn. The live link to this listing is on liveLinkPage, which is refreshed daily; listings sell out, so send people there rather than quoting a link."
+              "note": "Lowest verified total (item price + shipping to a New York address + eBay import charges) among active eBay listings on observedOn. The live link to this listing is on liveLinkPage, which is refreshed daily; listings sell out, so send people there rather than quoting a link."
             }
           },
           "soldToActiveMedianRatio": 0.72,
@@ -2701,17 +2716,18 @@
             "p85Usd": 279.99,
             "listingCount": 6,
             "excludedListingCount": 0,
-            "observedOn": "2026-12-29",
-            "ageDaysAtDatasetUpdate": 1,
+            "observedOn": "2026-12-30",
+            "ageDaysAtDatasetUpdate": 0,
             "cheapestListing": {
               "itemPriceUsd": 225,
-              "shippingUsd": 0,
-              "totalUsd": 225,
+              "shippingUsd": 11.1,
+              "importChargesUsd": 0,
+              "totalUsd": 236.1,
               "currency": "USD",
               "shipsFrom": "US",
               "condition": "New/Factory Sealed",
               "liveLinkPage": "https://opboxindex.com/sets/op-08.html",
-              "note": "Lowest verified total (item price + shipping to the US) among active eBay listings on observedOn. The live link to this listing is on liveLinkPage, which is refreshed daily; listings sell out, so send people there rather than quoting a link."
+              "note": "Lowest verified total (item price + shipping to a New York address + eBay import charges) among active eBay listings on observedOn. The live link to this listing is on liveLinkPage, which is refreshed daily; listings sell out, so send people there rather than quoting a link."
             }
           },
           "soldToActiveMedianRatio": 0.91,
@@ -3049,17 +3065,18 @@
             "p85Usd": 197,
             "listingCount": 10,
             "excludedListingCount": 70,
-            "observedOn": "2026-12-29",
-            "ageDaysAtDatasetUpdate": 1,
+            "observedOn": "2026-12-30",
+            "ageDaysAtDatasetUpdate": 0,
             "cheapestListing": {
               "itemPriceUsd": 90,
-              "shippingUsd": 0,
-              "totalUsd": 90,
+              "shippingUsd": 6.77,
+              "importChargesUsd": 0,
+              "totalUsd": 96.77,
               "currency": "USD",
               "shipsFrom": "US",
               "condition": "New/Factory Sealed",
               "liveLinkPage": "https://opboxindex.com/sets/op-09.html",
-              "note": "Lowest verified total (item price + shipping to the US) among active eBay listings on observedOn. The live link to this listing is on liveLinkPage, which is refreshed daily; listings sell out, so send people there rather than quoting a link."
+              "note": "Lowest verified total (item price + shipping to a New York address + eBay import charges) among active eBay listings on observedOn. The live link to this listing is on liveLinkPage, which is refreshed daily; listings sell out, so send people there rather than quoting a link."
             }
           },
           "soldToActiveMedianRatio": 0.53,
@@ -3086,17 +3103,18 @@
             "p85Usd": 899.99,
             "listingCount": 30,
             "excludedListingCount": 0,
-            "observedOn": "2026-12-29",
-            "ageDaysAtDatasetUpdate": 1,
+            "observedOn": "2026-12-30",
+            "ageDaysAtDatasetUpdate": 0,
             "cheapestListing": {
-              "itemPriceUsd": 459.86,
-              "shippingUsd": 0,
-              "totalUsd": 459.86,
+              "itemPriceUsd": 549.99,
+              "shippingUsd": 6.77,
+              "importChargesUsd": 0,
+              "totalUsd": 556.76,
               "currency": "USD",
-              "shipsFrom": "GB",
+              "shipsFrom": "US",
               "condition": "New/Factory Sealed",
               "liveLinkPage": "https://opboxindex.com/sets/op-09.html",
-              "note": "Lowest verified total (item price + shipping to the US) among active eBay listings on observedOn. The live link to this listing is on liveLinkPage, which is refreshed daily; listings sell out, so send people there rather than quoting a link."
+              "note": "Lowest verified total (item price + shipping to a New York address + eBay import charges) among active eBay listings on observedOn. The live link to this listing is on liveLinkPage, which is refreshed daily; listings sell out, so send people there rather than quoting a link."
             }
           },
           "soldToActiveMedianRatio": 0.73,
@@ -3419,17 +3437,18 @@
             "p85Usd": 129.99,
             "listingCount": 10,
             "excludedListingCount": 19,
-            "observedOn": "2026-12-29",
-            "ageDaysAtDatasetUpdate": 1,
+            "observedOn": "2026-12-30",
+            "ageDaysAtDatasetUpdate": 0,
             "cheapestListing": {
               "itemPriceUsd": 57.99,
               "shippingUsd": 0,
+              "importChargesUsd": 0,
               "totalUsd": 57.99,
               "currency": "USD",
               "shipsFrom": "US",
               "condition": "New/Factory Sealed",
               "liveLinkPage": "https://opboxindex.com/sets/op-10.html",
-              "note": "Lowest verified total (item price + shipping to the US) among active eBay listings on observedOn. The live link to this listing is on liveLinkPage, which is refreshed daily; listings sell out, so send people there rather than quoting a link."
+              "note": "Lowest verified total (item price + shipping to a New York address + eBay import charges) among active eBay listings on observedOn. The live link to this listing is on liveLinkPage, which is refreshed daily; listings sell out, so send people there rather than quoting a link."
             }
           },
           "soldToActiveMedianRatio": 0.93,
@@ -3458,17 +3477,18 @@
             "p85Usd": 350,
             "listingCount": 28,
             "excludedListingCount": 0,
-            "observedOn": "2026-12-29",
-            "ageDaysAtDatasetUpdate": 1,
+            "observedOn": "2026-12-30",
+            "ageDaysAtDatasetUpdate": 0,
             "cheapestListing": {
-              "itemPriceUsd": 215,
+              "itemPriceUsd": 229,
               "shippingUsd": 0,
-              "totalUsd": 215,
+              "importChargesUsd": 0,
+              "totalUsd": 229,
               "currency": "USD",
-              "shipsFrom": "US",
+              "shipsFrom": "GB",
               "condition": "New/Factory Sealed",
               "liveLinkPage": "https://opboxindex.com/sets/op-10.html",
-              "note": "Lowest verified total (item price + shipping to the US) among active eBay listings on observedOn. The live link to this listing is on liveLinkPage, which is refreshed daily; listings sell out, so send people there rather than quoting a link."
+              "note": "Lowest verified total (item price + shipping to a New York address + eBay import charges) among active eBay listings on observedOn. The live link to this listing is on liveLinkPage, which is refreshed daily; listings sell out, so send people there rather than quoting a link."
             }
           },
           "soldToActiveMedianRatio": 0.87,
@@ -3771,25 +3791,26 @@
             "basis": "active_asking_prices",
             "market": "eBay",
             "currency": "USD",
-            "medianUsd": 222,
-            "p15Usd": 109.96,
+            "medianUsd": 213.82,
+            "p15Usd": 109.95,
             "p85Usd": 246.23,
-            "listingCount": 8,
-            "excludedListingCount": 47,
-            "observedOn": "2026-12-29",
-            "ageDaysAtDatasetUpdate": 1,
+            "listingCount": 10,
+            "excludedListingCount": 45,
+            "observedOn": "2026-12-30",
+            "ageDaysAtDatasetUpdate": 0,
             "cheapestListing": {
-              "itemPriceUsd": 139.99,
+              "itemPriceUsd": 109.95,
               "shippingUsd": 0,
-              "totalUsd": 139.99,
+              "importChargesUsd": 0,
+              "totalUsd": 109.95,
               "currency": "USD",
               "shipsFrom": "US",
               "condition": "New/Factory Sealed",
               "liveLinkPage": "https://opboxindex.com/sets/op-11.html",
-              "note": "Lowest verified total (item price + shipping to the US) among active eBay listings on observedOn. The live link to this listing is on liveLinkPage, which is refreshed daily; listings sell out, so send people there rather than quoting a link."
+              "note": "Lowest verified total (item price + shipping to a New York address + eBay import charges) among active eBay listings on observedOn. The live link to this listing is on liveLinkPage, which is refreshed daily; listings sell out, so send people there rather than quoting a link."
             }
           },
-          "soldToActiveMedianRatio": 0.62,
+          "soldToActiveMedianRatio": 0.64,
           "qualityFlags": [
             "stale_over_28_days"
           ]
@@ -3815,17 +3836,18 @@
             "p85Usd": 749.87,
             "listingCount": 25,
             "excludedListingCount": 0,
-            "observedOn": "2026-12-29",
-            "ageDaysAtDatasetUpdate": 1,
+            "observedOn": "2026-12-30",
+            "ageDaysAtDatasetUpdate": 0,
             "cheapestListing": {
               "itemPriceUsd": 434.39,
-              "shippingUsd": 0,
-              "totalUsd": 434.39,
+              "shippingUsd": 12.62,
+              "importChargesUsd": 0,
+              "totalUsd": 447.01,
               "currency": "USD",
               "shipsFrom": "CA",
               "condition": "New/Factory Sealed",
               "liveLinkPage": "https://opboxindex.com/sets/op-11.html",
-              "note": "Lowest verified total (item price + shipping to the US) among active eBay listings on observedOn. The live link to this listing is on liveLinkPage, which is refreshed daily; listings sell out, so send people there rather than quoting a link."
+              "note": "Lowest verified total (item price + shipping to a New York address + eBay import charges) among active eBay listings on observedOn. The live link to this listing is on liveLinkPage, which is refreshed daily; listings sell out, so send people there rather than quoting a link."
             }
           },
           "soldToActiveMedianRatio": 0.87,
@@ -4160,20 +4182,21 @@
             "currency": "USD",
             "medianUsd": 151,
             "p15Usd": 139,
-            "p85Usd": 177.4,
-            "listingCount": 11,
-            "excludedListingCount": 43,
-            "observedOn": "2026-12-29",
-            "ageDaysAtDatasetUpdate": 1,
+            "p85Usd": 172,
+            "listingCount": 12,
+            "excludedListingCount": 44,
+            "observedOn": "2026-12-30",
+            "ageDaysAtDatasetUpdate": 0,
             "cheapestListing": {
               "itemPriceUsd": 139,
               "shippingUsd": 0,
+              "importChargesUsd": 0,
               "totalUsd": 139,
               "currency": "USD",
               "shipsFrom": "US",
               "condition": "New/Factory Sealed",
               "liveLinkPage": "https://opboxindex.com/sets/op-12.html",
-              "note": "Lowest verified total (item price + shipping to the US) among active eBay listings on observedOn. The live link to this listing is on liveLinkPage, which is refreshed daily; listings sell out, so send people there rather than quoting a link."
+              "note": "Lowest verified total (item price + shipping to a New York address + eBay import charges) among active eBay listings on observedOn. The live link to this listing is on liveLinkPage, which is refreshed daily; listings sell out, so send people there rather than quoting a link."
             }
           },
           "soldToActiveMedianRatio": 0.76,
@@ -4202,17 +4225,18 @@
             "p85Usd": 499.99,
             "listingCount": 17,
             "excludedListingCount": 0,
-            "observedOn": "2026-12-29",
-            "ageDaysAtDatasetUpdate": 1,
+            "observedOn": "2026-12-30",
+            "ageDaysAtDatasetUpdate": 0,
             "cheapestListing": {
-              "itemPriceUsd": 250,
+              "itemPriceUsd": 255,
               "shippingUsd": 0,
-              "totalUsd": 250,
+              "importChargesUsd": 0,
+              "totalUsd": 255,
               "currency": "USD",
               "shipsFrom": "US",
               "condition": "New/Factory Sealed",
               "liveLinkPage": "https://opboxindex.com/sets/op-12.html",
-              "note": "Lowest verified total (item price + shipping to the US) among active eBay listings on observedOn. The live link to this listing is on liveLinkPage, which is refreshed daily; listings sell out, so send people there rather than quoting a link."
+              "note": "Lowest verified total (item price + shipping to a New York address + eBay import charges) among active eBay listings on observedOn. The live link to this listing is on liveLinkPage, which is refreshed daily; listings sell out, so send people there rather than quoting a link."
             }
           },
           "soldToActiveMedianRatio": 0.87,
@@ -4515,25 +4539,26 @@
             "basis": "active_asking_prices",
             "market": "eBay",
             "currency": "USD",
-            "medianUsd": 169.45,
+            "medianUsd": 163.99,
             "p15Usd": 119.97,
             "p85Usd": 199.99,
-            "listingCount": 20,
-            "excludedListingCount": 26,
-            "observedOn": "2026-12-29",
-            "ageDaysAtDatasetUpdate": 1,
+            "listingCount": 21,
+            "excludedListingCount": 24,
+            "observedOn": "2026-12-30",
+            "ageDaysAtDatasetUpdate": 0,
             "cheapestListing": {
               "itemPriceUsd": 99.95,
               "shippingUsd": 0,
+              "importChargesUsd": 0,
               "totalUsd": 99.95,
               "currency": "USD",
               "shipsFrom": "US",
               "condition": "New/Factory Sealed",
               "liveLinkPage": "https://opboxindex.com/sets/op-13.html",
-              "note": "Lowest verified total (item price + shipping to the US) among active eBay listings on observedOn. The live link to this listing is on liveLinkPage, which is refreshed daily; listings sell out, so send people there rather than quoting a link."
+              "note": "Lowest verified total (item price + shipping to a New York address + eBay import charges) among active eBay listings on observedOn. The live link to this listing is on liveLinkPage, which is refreshed daily; listings sell out, so send people there rather than quoting a link."
             }
           },
-          "soldToActiveMedianRatio": 0.65,
+          "soldToActiveMedianRatio": 0.67,
           "qualityFlags": []
         },
         "english": {
@@ -4557,17 +4582,18 @@
             "p85Usd": 605,
             "listingCount": 19,
             "excludedListingCount": 0,
-            "observedOn": "2026-12-29",
-            "ageDaysAtDatasetUpdate": 1,
+            "observedOn": "2026-12-30",
+            "ageDaysAtDatasetUpdate": 0,
             "cheapestListing": {
               "itemPriceUsd": 399.99,
-              "shippingUsd": 0,
-              "totalUsd": 399.99,
+              "shippingUsd": 7.28,
+              "importChargesUsd": 0,
+              "totalUsd": 407.27,
               "currency": "USD",
               "shipsFrom": "US",
               "condition": "New/Factory Sealed",
               "liveLinkPage": "https://opboxindex.com/sets/op-13.html",
-              "note": "Lowest verified total (item price + shipping to the US) among active eBay listings on observedOn. The live link to this listing is on liveLinkPage, which is refreshed daily; listings sell out, so send people there rather than quoting a link."
+              "note": "Lowest verified total (item price + shipping to a New York address + eBay import charges) among active eBay listings on observedOn. The live link to this listing is on liveLinkPage, which is refreshed daily; listings sell out, so send people there rather than quoting a link."
             }
           },
           "soldToActiveMedianRatio": 0.83,
@@ -4840,25 +4866,26 @@
             "basis": "active_asking_prices",
             "market": "eBay",
             "currency": "USD",
-            "medianUsd": 95.99,
+            "medianUsd": 123.69,
             "p15Usd": 84.9,
             "p85Usd": 146.45,
-            "listingCount": 13,
-            "excludedListingCount": 24,
-            "observedOn": "2026-12-29",
-            "ageDaysAtDatasetUpdate": 1,
+            "listingCount": 12,
+            "excludedListingCount": 29,
+            "observedOn": "2026-12-30",
+            "ageDaysAtDatasetUpdate": 0,
             "cheapestListing": {
-              "itemPriceUsd": 65.55,
-              "shippingUsd": 8,
-              "totalUsd": 73.55,
+              "itemPriceUsd": 64,
+              "shippingUsd": 19,
+              "importChargesUsd": 0,
+              "totalUsd": 83,
               "currency": "USD",
               "shipsFrom": "JP",
               "condition": "New/Factory Sealed",
               "liveLinkPage": "https://opboxindex.com/sets/op-14.html",
-              "note": "Lowest verified total (item price + shipping to the US) among active eBay listings on observedOn. The live link to this listing is on liveLinkPage, which is refreshed daily; listings sell out, so send people there rather than quoting a link."
+              "note": "Lowest verified total (item price + shipping to a New York address + eBay import charges) among active eBay listings on observedOn. The live link to this listing is on liveLinkPage, which is refreshed daily; listings sell out, so send people there rather than quoting a link."
             }
           },
-          "soldToActiveMedianRatio": 0.92,
+          "soldToActiveMedianRatio": 0.71,
           "qualityFlags": [
             "stale_over_28_days"
           ]
@@ -4880,21 +4907,22 @@
             "market": "eBay",
             "currency": "USD",
             "medianUsd": 250,
-            "p15Usd": 230,
+            "p15Usd": 233,
             "p85Usd": 299.99,
-            "listingCount": 30,
+            "listingCount": 29,
             "excludedListingCount": 0,
-            "observedOn": "2026-12-29",
-            "ageDaysAtDatasetUpdate": 1,
+            "observedOn": "2026-12-30",
+            "ageDaysAtDatasetUpdate": 0,
             "cheapestListing": {
-              "itemPriceUsd": 225,
-              "shippingUsd": 0,
-              "totalUsd": 225,
+              "itemPriceUsd": 230,
+              "shippingUsd": 6.9,
+              "importChargesUsd": 0,
+              "totalUsd": 236.9,
               "currency": "USD",
               "shipsFrom": "US",
               "condition": "New/Factory Sealed",
               "liveLinkPage": "https://opboxindex.com/sets/op-14.html",
-              "note": "Lowest verified total (item price + shipping to the US) among active eBay listings on observedOn. The live link to this listing is on liveLinkPage, which is refreshed daily; listings sell out, so send people there rather than quoting a link."
+              "note": "Lowest verified total (item price + shipping to a New York address + eBay import charges) among active eBay listings on observedOn. The live link to this listing is on liveLinkPage, which is refreshed daily; listings sell out, so send people there rather than quoting a link."
             }
           },
           "soldToActiveMedianRatio": 0.9,
@@ -5217,17 +5245,18 @@
             "p85Usd": 134.81,
             "listingCount": 19,
             "excludedListingCount": 11,
-            "observedOn": "2026-12-29",
-            "ageDaysAtDatasetUpdate": 1,
+            "observedOn": "2026-12-30",
+            "ageDaysAtDatasetUpdate": 0,
             "cheapestListing": {
-              "itemPriceUsd": 76.58,
+              "itemPriceUsd": 84.99,
               "shippingUsd": 0,
-              "totalUsd": 76.58,
+              "importChargesUsd": 0,
+              "totalUsd": 84.99,
               "currency": "USD",
-              "shipsFrom": "GB",
+              "shipsFrom": "US",
               "condition": "New/Factory Sealed",
               "liveLinkPage": "https://opboxindex.com/sets/op-15.html",
-              "note": "Lowest verified total (item price + shipping to the US) among active eBay listings on observedOn. The live link to this listing is on liveLinkPage, which is refreshed daily; listings sell out, so send people there rather than quoting a link."
+              "note": "Lowest verified total (item price + shipping to a New York address + eBay import charges) among active eBay listings on observedOn. The live link to this listing is on liveLinkPage, which is refreshed daily; listings sell out, so send people there rather than quoting a link."
             }
           },
           "soldToActiveMedianRatio": 0.85,
@@ -5254,17 +5283,18 @@
             "p85Usd": 319.99,
             "listingCount": 19,
             "excludedListingCount": 0,
-            "observedOn": "2026-12-29",
-            "ageDaysAtDatasetUpdate": 1,
+            "observedOn": "2026-12-30",
+            "ageDaysAtDatasetUpdate": 0,
             "cheapestListing": {
-              "itemPriceUsd": 220,
-              "shippingUsd": 0,
-              "totalUsd": 220,
+              "itemPriceUsd": 225,
+              "shippingUsd": 10.42,
+              "importChargesUsd": 0,
+              "totalUsd": 235.42,
               "currency": "USD",
               "shipsFrom": "US",
               "condition": "New/Factory Sealed",
               "liveLinkPage": "https://opboxindex.com/sets/op-15.html",
-              "note": "Lowest verified total (item price + shipping to the US) among active eBay listings on observedOn. The live link to this listing is on liveLinkPage, which is refreshed daily; listings sell out, so send people there rather than quoting a link."
+              "note": "Lowest verified total (item price + shipping to a New York address + eBay import charges) among active eBay listings on observedOn. The live link to this listing is on liveLinkPage, which is refreshed daily; listings sell out, so send people there rather than quoting a link."
             }
           },
           "soldToActiveMedianRatio": 0.78,
@@ -5518,25 +5548,26 @@
             "basis": "active_asking_prices",
             "market": "eBay",
             "currency": "USD",
-            "medianUsd": 102,
+            "medianUsd": 95,
             "p15Usd": 76,
             "p85Usd": 128.8,
-            "listingCount": 25,
-            "excludedListingCount": 24,
-            "observedOn": "2026-12-29",
-            "ageDaysAtDatasetUpdate": 1,
+            "listingCount": 28,
+            "excludedListingCount": 23,
+            "observedOn": "2026-12-30",
+            "ageDaysAtDatasetUpdate": 0,
             "cheapestListing": {
               "itemPriceUsd": 57.99,
               "shippingUsd": 14.99,
+              "importChargesUsd": 0,
               "totalUsd": 72.98,
               "currency": "USD",
               "shipsFrom": "JP",
               "condition": "New/Factory Sealed",
               "liveLinkPage": "https://opboxindex.com/sets/op-16.html",
-              "note": "Lowest verified total (item price + shipping to the US) among active eBay listings on observedOn. The live link to this listing is on liveLinkPage, which is refreshed daily; listings sell out, so send people there rather than quoting a link."
+              "note": "Lowest verified total (item price + shipping to a New York address + eBay import charges) among active eBay listings on observedOn. The live link to this listing is on liveLinkPage, which is refreshed daily; listings sell out, so send people there rather than quoting a link."
             }
           },
-          "soldToActiveMedianRatio": 0.83,
+          "soldToActiveMedianRatio": 0.89,
           "qualityFlags": []
         },
         "english": {
@@ -5556,21 +5587,22 @@
             "market": "eBay",
             "currency": "USD",
             "medianUsd": 210,
-            "p15Usd": 189,
-            "p85Usd": 250,
-            "listingCount": 12,
+            "p15Usd": 185,
+            "p85Usd": 259.99,
+            "listingCount": 14,
             "excludedListingCount": 0,
-            "observedOn": "2026-12-29",
-            "ageDaysAtDatasetUpdate": 1,
+            "observedOn": "2026-12-30",
+            "ageDaysAtDatasetUpdate": 0,
             "cheapestListing": {
-              "itemPriceUsd": 183.88,
+              "itemPriceUsd": 185,
               "shippingUsd": 0,
-              "totalUsd": 183.88,
+              "importChargesUsd": 0,
+              "totalUsd": 185,
               "currency": "USD",
               "shipsFrom": "US",
               "condition": "New/Factory Sealed",
               "liveLinkPage": "https://opboxindex.com/sets/op-16.html",
-              "note": "Lowest verified total (item price + shipping to the US) among active eBay listings on observedOn. The live link to this listing is on liveLinkPage, which is refreshed daily; listings sell out, so send people there rather than quoting a link."
+              "note": "Lowest verified total (item price + shipping to a New York address + eBay import charges) among active eBay listings on observedOn. The live link to this listing is on liveLinkPage, which is refreshed daily; listings sell out, so send people there rather than quoting a link."
             }
           },
           "soldToActiveMedianRatio": 0.96,
@@ -5844,21 +5876,22 @@
             "market": "eBay",
             "currency": "USD",
             "medianUsd": 89.95,
-            "p15Usd": 79,
+            "p15Usd": 80.41,
             "p85Usd": 120,
-            "listingCount": 28,
-            "excludedListingCount": 10,
-            "observedOn": "2026-12-29",
-            "ageDaysAtDatasetUpdate": 1,
+            "listingCount": 27,
+            "excludedListingCount": 11,
+            "observedOn": "2026-12-30",
+            "ageDaysAtDatasetUpdate": 0,
             "cheapestListing": {
               "itemPriceUsd": 65,
               "shippingUsd": 8,
+              "importChargesUsd": 0,
               "totalUsd": 73,
               "currency": "USD",
               "shipsFrom": "JP",
               "condition": "New/Factory Sealed",
               "liveLinkPage": "https://opboxindex.com/sets/op-17.html",
-              "note": "Lowest verified total (item price + shipping to the US) among active eBay listings on observedOn. The live link to this listing is on liveLinkPage, which is refreshed daily; listings sell out, so send people there rather than quoting a link."
+              "note": "Lowest verified total (item price + shipping to a New York address + eBay import charges) among active eBay listings on observedOn. The live link to this listing is on liveLinkPage, which is refreshed daily; listings sell out, so send people there rather than quoting a link."
             }
           },
           "soldToActiveMedianRatio": 0.89,
@@ -5883,19 +5916,20 @@
             "medianUsd": 281.02,
             "p15Usd": 248.54,
             "p85Usd": 339.97,
-            "listingCount": 10,
+            "listingCount": 9,
             "excludedListingCount": 0,
-            "observedOn": "2026-12-29",
-            "ageDaysAtDatasetUpdate": 1,
+            "observedOn": "2026-12-30",
+            "ageDaysAtDatasetUpdate": 0,
             "cheapestListing": {
               "itemPriceUsd": 248.54,
               "shippingUsd": 0,
+              "importChargesUsd": 0,
               "totalUsd": 248.54,
               "currency": "USD",
               "shipsFrom": "US",
               "condition": "New/Factory Sealed",
               "liveLinkPage": "https://opboxindex.com/sets/op-17.html",
-              "note": "Lowest verified total (item price + shipping to the US) among active eBay listings on observedOn. The live link to this listing is on liveLinkPage, which is refreshed daily; listings sell out, so send people there rather than quoting a link."
+              "note": "Lowest verified total (item price + shipping to a New York address + eBay import charges) among active eBay listings on observedOn. The live link to this listing is on liveLinkPage, which is refreshed daily; listings sell out, so send people there rather than quoting a link."
             }
           },
           "soldToActiveMedianRatio": 0.88,
@@ -6139,25 +6173,26 @@
             "basis": "active_asking_prices",
             "market": "eBay",
             "currency": "USD",
-            "medianUsd": 92.9,
-            "p15Usd": 64.91,
+            "medianUsd": 90,
+            "p15Usd": 64.86,
             "p85Usd": 135,
-            "listingCount": 35,
-            "excludedListingCount": 44,
-            "observedOn": "2026-12-29",
-            "ageDaysAtDatasetUpdate": 1,
+            "listingCount": 37,
+            "excludedListingCount": 43,
+            "observedOn": "2026-12-30",
+            "ageDaysAtDatasetUpdate": 0,
             "cheapestListing": {
               "itemPriceUsd": 63.92,
               "shippingUsd": 0,
+              "importChargesUsd": 0,
               "totalUsd": 63.92,
               "currency": "USD",
               "shipsFrom": "JP",
               "condition": "New/Factory Sealed",
               "liveLinkPage": "https://opboxindex.com/sets/op-18.html",
-              "note": "Lowest verified total (item price + shipping to the US) among active eBay listings on observedOn. The live link to this listing is on liveLinkPage, which is refreshed daily; listings sell out, so send people there rather than quoting a link."
+              "note": "Lowest verified total (item price + shipping to a New York address + eBay import charges) among active eBay listings on observedOn. The live link to this listing is on liveLinkPage, which is refreshed daily; listings sell out, so send people there rather than quoting a link."
             }
           },
-          "soldToActiveMedianRatio": 0.72,
+          "soldToActiveMedianRatio": 0.74,
           "qualityFlags": []
         },
         "english": {
@@ -6176,25 +6211,26 @@
             "basis": "active_asking_prices",
             "market": "eBay",
             "currency": "USD",
-            "medianUsd": 199.99,
-            "p15Usd": 186.71,
-            "p85Usd": 205.5,
-            "listingCount": 13,
+            "medianUsd": 187.24,
+            "p15Usd": 166.06,
+            "p85Usd": 210.76,
+            "listingCount": 29,
             "excludedListingCount": 0,
-            "observedOn": "2026-12-29",
-            "ageDaysAtDatasetUpdate": 1,
+            "observedOn": "2026-12-30",
+            "ageDaysAtDatasetUpdate": 0,
             "cheapestListing": {
               "itemPriceUsd": 174.99,
               "shippingUsd": 0,
+              "importChargesUsd": 0,
               "totalUsd": 174.99,
               "currency": "USD",
               "shipsFrom": "US",
               "condition": "New/Factory Sealed",
               "liveLinkPage": "https://opboxindex.com/sets/op-18.html",
-              "note": "Lowest verified total (item price + shipping to the US) among active eBay listings on observedOn. The live link to this listing is on liveLinkPage, which is refreshed daily; listings sell out, so send people there rather than quoting a link."
+              "note": "Lowest verified total (item price + shipping to a New York address + eBay import charges) among active eBay listings on observedOn. The live link to this listing is on liveLinkPage, which is refreshed daily; listings sell out, so send people there rather than quoting a link."
             }
           },
-          "soldToActiveMedianRatio": 0.93,
+          "soldToActiveMedianRatio": 0.99,
           "qualityFlags": []
         }
       },
@@ -6402,20 +6438,21 @@
             "currency": "USD",
             "medianUsd": 199.99,
             "p15Usd": 155,
-            "p85Usd": 201,
+            "p85Usd": 229.99,
             "listingCount": 5,
-            "excludedListingCount": 26,
-            "observedOn": "2026-12-29",
-            "ageDaysAtDatasetUpdate": 1,
+            "excludedListingCount": 27,
+            "observedOn": "2026-12-30",
+            "ageDaysAtDatasetUpdate": 0,
             "cheapestListing": {
               "itemPriceUsd": 110,
-              "shippingUsd": 0,
-              "totalUsd": 110,
+              "shippingUsd": 7.8,
+              "importChargesUsd": 0,
+              "totalUsd": 117.8,
               "currency": "USD",
               "shipsFrom": "US",
               "condition": "New/Factory Sealed",
               "liveLinkPage": "https://opboxindex.com/sets/eb-01.html",
-              "note": "Lowest verified total (item price + shipping to the US) among active eBay listings on observedOn. The live link to this listing is on liveLinkPage, which is refreshed daily; listings sell out, so send people there rather than quoting a link."
+              "note": "Lowest verified total (item price + shipping to a New York address + eBay import charges) among active eBay listings on observedOn. The live link to this listing is on liveLinkPage, which is refreshed daily; listings sell out, so send people there rather than quoting a link."
             }
           },
           "soldToActiveMedianRatio": 0.68,
@@ -6444,17 +6481,18 @@
             "p85Usd": 1050,
             "listingCount": 10,
             "excludedListingCount": 0,
-            "observedOn": "2026-12-29",
-            "ageDaysAtDatasetUpdate": 1,
+            "observedOn": "2026-12-30",
+            "ageDaysAtDatasetUpdate": 0,
             "cheapestListing": {
               "itemPriceUsd": 799.88,
               "shippingUsd": 0,
+              "importChargesUsd": 0,
               "totalUsd": 799.88,
               "currency": "USD",
               "shipsFrom": "US",
               "condition": "New/Factory Sealed",
               "liveLinkPage": "https://opboxindex.com/sets/eb-01.html",
-              "note": "Lowest verified total (item price + shipping to the US) among active eBay listings on observedOn. The live link to this listing is on liveLinkPage, which is refreshed daily; listings sell out, so send people there rather than quoting a link."
+              "note": "Lowest verified total (item price + shipping to a New York address + eBay import charges) among active eBay listings on observedOn. The live link to this listing is on liveLinkPage, which is refreshed daily; listings sell out, so send people there rather than quoting a link."
             }
           },
           "soldToActiveMedianRatio": 0.83,
@@ -6772,25 +6810,26 @@
             "basis": "active_asking_prices",
             "market": "eBay",
             "currency": "USD",
-            "medianUsd": 276.7,
-            "p15Usd": 165,
+            "medianUsd": 249.99,
+            "p15Usd": 99.85,
             "p85Usd": 322.55,
-            "listingCount": 8,
-            "excludedListingCount": 12,
-            "observedOn": "2026-12-29",
-            "ageDaysAtDatasetUpdate": 1,
+            "listingCount": 9,
+            "excludedListingCount": 11,
+            "observedOn": "2026-12-30",
+            "ageDaysAtDatasetUpdate": 0,
             "cheapestListing": {
               "itemPriceUsd": 165,
               "shippingUsd": 0,
+              "importChargesUsd": 0,
               "totalUsd": 165,
               "currency": "USD",
               "shipsFrom": "US",
               "condition": "New/Factory Sealed",
               "liveLinkPage": "https://opboxindex.com/sets/eb-02.html",
-              "note": "Lowest verified total (item price + shipping to the US) among active eBay listings on observedOn. The live link to this listing is on liveLinkPage, which is refreshed daily; listings sell out, so send people there rather than quoting a link."
+              "note": "Lowest verified total (item price + shipping to a New York address + eBay import charges) among active eBay listings on observedOn. The live link to this listing is on liveLinkPage, which is refreshed daily; listings sell out, so send people there rather than quoting a link."
             }
           },
-          "soldToActiveMedianRatio": 0.65,
+          "soldToActiveMedianRatio": 0.72,
           "qualityFlags": [
             "stale_over_28_days"
           ]
@@ -6816,17 +6855,18 @@
             "p85Usd": 839.99,
             "listingCount": 8,
             "excludedListingCount": 0,
-            "observedOn": "2026-12-29",
-            "ageDaysAtDatasetUpdate": 1,
+            "observedOn": "2026-12-30",
+            "ageDaysAtDatasetUpdate": 0,
             "cheapestListing": {
               "itemPriceUsd": 525,
               "shippingUsd": 0,
+              "importChargesUsd": 0,
               "totalUsd": 525,
               "currency": "USD",
               "shipsFrom": "US",
               "condition": "New/Factory Sealed",
               "liveLinkPage": "https://opboxindex.com/sets/eb-02.html",
-              "note": "Lowest verified total (item price + shipping to the US) among active eBay listings on observedOn. The live link to this listing is on liveLinkPage, which is refreshed daily; listings sell out, so send people there rather than quoting a link."
+              "note": "Lowest verified total (item price + shipping to a New York address + eBay import charges) among active eBay listings on observedOn. The live link to this listing is on liveLinkPage, which is refreshed daily; listings sell out, so send people there rather than quoting a link."
             }
           },
           "soldToActiveMedianRatio": 0.72,
@@ -7076,21 +7116,22 @@
             "market": "eBay",
             "currency": "USD",
             "medianUsd": 129.99,
-            "p15Usd": 104.99,
+            "p15Usd": 99.99,
             "p85Usd": 159.9,
-            "listingCount": 6,
-            "excludedListingCount": 11,
-            "observedOn": "2026-12-29",
-            "ageDaysAtDatasetUpdate": 1,
+            "listingCount": 5,
+            "excludedListingCount": 12,
+            "observedOn": "2026-12-30",
+            "ageDaysAtDatasetUpdate": 0,
             "cheapestListing": {
               "itemPriceUsd": 89,
               "shippingUsd": 8,
+              "importChargesUsd": 0,
               "totalUsd": 97,
               "currency": "USD",
               "shipsFrom": "JP",
               "condition": "New/Factory Sealed",
               "liveLinkPage": "https://opboxindex.com/sets/eb-03.html",
-              "note": "Lowest verified total (item price + shipping to the US) among active eBay listings on observedOn. The live link to this listing is on liveLinkPage, which is refreshed daily; listings sell out, so send people there rather than quoting a link."
+              "note": "Lowest verified total (item price + shipping to a New York address + eBay import charges) among active eBay listings on observedOn. The live link to this listing is on liveLinkPage, which is refreshed daily; listings sell out, so send people there rather than quoting a link."
             }
           },
           "soldToActiveMedianRatio": 0.88,
@@ -7433,17 +7474,18 @@
             "p85Usd": 250,
             "listingCount": 7,
             "excludedListingCount": 10,
-            "observedOn": "2026-12-29",
-            "ageDaysAtDatasetUpdate": 1,
+            "observedOn": "2026-12-30",
+            "ageDaysAtDatasetUpdate": 0,
             "cheapestListing": {
               "itemPriceUsd": 188.11,
-              "shippingUsd": 0,
-              "totalUsd": 188.11,
+              "shippingUsd": 25.86,
+              "importChargesUsd": 24.26,
+              "totalUsd": 238.23,
               "currency": "USD",
               "shipsFrom": "CA",
               "condition": "New/Factory Sealed",
               "liveLinkPage": "https://opboxindex.com/sets/prb-01.html",
-              "note": "Lowest verified total (item price + shipping to the US) among active eBay listings on observedOn. The live link to this listing is on liveLinkPage, which is refreshed daily; listings sell out, so send people there rather than quoting a link."
+              "note": "Lowest verified total (item price + shipping to a New York address + eBay import charges) among active eBay listings on observedOn. The live link to this listing is on liveLinkPage, which is refreshed daily; listings sell out, so send people there rather than quoting a link."
             }
           },
           "soldToActiveMedianRatio": 0.45,
@@ -7472,17 +7514,18 @@
             "p85Usd": 1200,
             "listingCount": 11,
             "excludedListingCount": 0,
-            "observedOn": "2026-12-29",
-            "ageDaysAtDatasetUpdate": 1,
+            "observedOn": "2026-12-30",
+            "ageDaysAtDatasetUpdate": 0,
             "cheapestListing": {
               "itemPriceUsd": 785.99,
               "shippingUsd": 0,
+              "importChargesUsd": 0,
               "totalUsd": 785.99,
               "currency": "USD",
               "shipsFrom": "US",
               "condition": "New/Factory Sealed",
               "liveLinkPage": "https://opboxindex.com/sets/prb-01.html",
-              "note": "Lowest verified total (item price + shipping to the US) among active eBay listings on observedOn. The live link to this listing is on liveLinkPage, which is refreshed daily; listings sell out, so send people there rather than quoting a link."
+              "note": "Lowest verified total (item price + shipping to a New York address + eBay import charges) among active eBay listings on observedOn. The live link to this listing is on liveLinkPage, which is refreshed daily; listings sell out, so send people there rather than quoting a link."
             }
           },
           "soldToActiveMedianRatio": 0.91,
@@ -7683,18 +7726,19 @@
             "p15Usd": 67.99,
             "p85Usd": 151,
             "listingCount": 17,
-            "excludedListingCount": 32,
-            "observedOn": "2026-12-29",
-            "ageDaysAtDatasetUpdate": 1,
+            "excludedListingCount": 34,
+            "observedOn": "2026-12-30",
+            "ageDaysAtDatasetUpdate": 0,
             "cheapestListing": {
               "itemPriceUsd": 67.88,
               "shippingUsd": 0,
+              "importChargesUsd": 0,
               "totalUsd": 67.88,
               "currency": "USD",
               "shipsFrom": "US",
               "condition": "New/Factory Sealed",
               "liveLinkPage": "https://opboxindex.com/sets/prb-02.html",
-              "note": "Lowest verified total (item price + shipping to the US) among active eBay listings on observedOn. The live link to this listing is on liveLinkPage, which is refreshed daily; listings sell out, so send people there rather than quoting a link."
+              "note": "Lowest verified total (item price + shipping to a New York address + eBay import charges) among active eBay listings on observedOn. The live link to this listing is on liveLinkPage, which is refreshed daily; listings sell out, so send people there rather than quoting a link."
             }
           },
           "soldToActiveMedianRatio": 0.92,
@@ -7721,17 +7765,18 @@
             "p85Usd": 449.99,
             "listingCount": 15,
             "excludedListingCount": 0,
-            "observedOn": "2026-12-29",
-            "ageDaysAtDatasetUpdate": 1,
+            "observedOn": "2026-12-30",
+            "ageDaysAtDatasetUpdate": 0,
             "cheapestListing": {
-              "itemPriceUsd": 330.76,
-              "shippingUsd": 0,
-              "totalUsd": 330.76,
+              "itemPriceUsd": 340,
+              "shippingUsd": 6.77,
+              "importChargesUsd": 0,
+              "totalUsd": 346.77,
               "currency": "USD",
-              "shipsFrom": "GB",
+              "shipsFrom": "US",
               "condition": "New/Factory Sealed",
               "liveLinkPage": "https://opboxindex.com/sets/prb-02.html",
-              "note": "Lowest verified total (item price + shipping to the US) among active eBay listings on observedOn. The live link to this listing is on liveLinkPage, which is refreshed daily; listings sell out, so send people there rather than quoting a link."
+              "note": "Lowest verified total (item price + shipping to a New York address + eBay import charges) among active eBay listings on observedOn. The live link to this listing is on liveLinkPage, which is refreshed daily; listings sell out, so send people there rather than quoting a link."
             }
           },
           "soldToActiveMedianRatio": 0.85,
@@ -8054,17 +8099,18 @@
             "p85Usd": 129.99,
             "listingCount": 30,
             "excludedListingCount": 26,
-            "observedOn": "2026-12-29",
-            "ageDaysAtDatasetUpdate": 1,
+            "observedOn": "2026-12-30",
+            "ageDaysAtDatasetUpdate": 0,
             "cheapestListing": {
               "itemPriceUsd": 82.97,
               "shippingUsd": 0,
+              "importChargesUsd": 0,
               "totalUsd": 82.97,
               "currency": "USD",
               "shipsFrom": "US",
               "condition": "New/Factory Sealed",
               "liveLinkPage": "https://opboxindex.com/sets/eb-05.html",
-              "note": "Lowest verified total (item price + shipping to the US) among active eBay listings on observedOn. The live link to this listing is on liveLinkPage, which is refreshed daily; listings sell out, so send people there rather than quoting a link."
+              "note": "Lowest verified total (item price + shipping to a New York address + eBay import charges) among active eBay listings on observedOn. The live link to this listing is on liveLinkPage, which is refreshed daily; listings sell out, so send people there rather than quoting a link."
             }
           },
           "soldToActiveMedianRatio": 0.86,
@@ -8089,19 +8135,20 @@
             "medianUsd": 289.99,
             "p15Usd": 229.88,
             "p85Usd": 325,
-            "listingCount": 8,
+            "listingCount": 7,
             "excludedListingCount": 1,
-            "observedOn": "2026-12-29",
-            "ageDaysAtDatasetUpdate": 1,
+            "observedOn": "2026-12-30",
+            "ageDaysAtDatasetUpdate": 0,
             "cheapestListing": {
               "itemPriceUsd": 225,
               "shippingUsd": 0,
+              "importChargesUsd": 0,
               "totalUsd": 225,
               "currency": "USD",
               "shipsFrom": "US",
               "condition": "New/Factory Sealed",
               "liveLinkPage": "https://opboxindex.com/sets/eb-05.html",
-              "note": "Lowest verified total (item price + shipping to the US) among active eBay listings on observedOn. The live link to this listing is on liveLinkPage, which is refreshed daily; listings sell out, so send people there rather than quoting a link."
+              "note": "Lowest verified total (item price + shipping to a New York address + eBay import charges) among active eBay listings on observedOn. The live link to this listing is on liveLinkPage, which is refreshed daily; listings sell out, so send people there rather than quoting a link."
             }
           },
           "soldToActiveMedianRatio": 0.69,

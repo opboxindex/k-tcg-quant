@@ -146,7 +146,7 @@ function isEnglishRawNmCard(item, setCode, card) {
   const hasTreasureSignal = !isTreasureTarget || /\bTR\b|treasure/i.test(title);
   const positive = [/one piece/i];
   const negative = [
-    /psa|bgs|cgc|ars|sgc|graded|gem\s*mint|slab/i,
+    /psa|bgs|cgc|\bars(?![a-z])|sgc|graded|gem\s*mint|slab/i,
     /japanese|japan|\bjpn\b|\bjp\b|korean|chinese|simplified/i,
     /proxy|digital|custom|metal|gold|orica/i,
     /lot of|bundle|playset|complete set|booster|box|case|pack/i,

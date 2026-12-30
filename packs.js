@@ -377,12 +377,13 @@ function cardBuyLinks(card) {
         dealChip = `<em class="dealChip">${t("최근 실거래가 아래", "below recent sold")}</em>`;
       }
     }
-    // 가격 분해: 상품가 + 배송비 → "$1,897"이 왜 그 금액인지 투명하게(오해 방지)
+    // 가격 분해: 상품가 + 배송비(+ 수입 부담금) → "$1,897"이 왜 그 금액인지 투명하게(오해 방지)
     let breakdown = t("검수 완료 · 배송 포함", "verified · incl. shipping");
-    if (best.price != null && Number(best.shipping) > 0) {
+    if (best.price != null && (Number(best.shipping) > 0 || Number(best.importCharges) > 0)) {
       const item = triMain(best.price, best.currency).main;
       const ship = triMain(best.shipping, best.currency).main;
-      breakdown = t(`검수 완료 · 상품 ${item} + 미국배송 ${ship}`, `verified · item ${item} + US ship ${ship}`);
+      const duty = Number(best.importCharges) > 0 ? triMain(best.importCharges, best.currency).main : "";
+      breakdown = t(`검수 완료 · 상품 ${item} + 미국배송 ${ship}${duty ? ` + 수입부담금 ${duty}` : ""}`, `verified · item ${item} + US ship ${ship}${duty ? ` + import charges ${duty}` : ""}`);
     } else if (best.price != null) {
       breakdown = t("검수 완료 · 무료배송", "verified · free shipping");
     }
@@ -1106,7 +1107,7 @@ function renderTodayDeals() {
     if (!b || !soldCurrent(so)) continue;
     const ref = dealRef(so);
     if (!(b.total < ref.v)) continue;
-    deals.push({ code, ed, name: set.nameEn || set.nameKo || code, total: b.total, sold: ref.v, soldTwo: ref.two, soldN: ref.n, soldTo: String(ref.to).slice(5, 10), mid: m.middle, asks: m.sampleSize || 0, currency: so.currency || m.currency || "USD", url: b.url, image: b.image || "", country: b.country || "", shipping: Number(b.shipping) || 0, save: ref.v - b.total });
+    deals.push({ code, ed, name: set.nameEn || set.nameKo || code, total: b.total, sold: ref.v, soldTwo: ref.two, soldN: ref.n, soldTo: String(ref.to).slice(5, 10), mid: m.middle, asks: m.sampleSize || 0, currency: so.currency || m.currency || "USD", url: b.url, image: b.image || "", country: b.country || "", shipping: Number(b.shipping) || 0, duty: Number(b.importCharges) || 0, save: ref.v - b.total });
   }
   renderSuppliesStrip();
   el.classList.toggle("isEmpty", !deals.length);
@@ -1128,7 +1129,7 @@ function renderTodayDeals() {
       const art = d.image
         ? `<span class="dealPhoto"><img width="150" height="104" src="${escapeHtml(dealPhotoUrl(d.image))}" alt="" ${imgLoad} decoding="async" onerror="this.hidden=true"><span class="dealLbl">${d.code}${d.ed === "en" ? " EN" : ""}</span></span>`
         : `<span class="dealBox3d" aria-hidden="true"><span class="top"></span><span class="side"></span><span class="front"><img width="150" height="104" src="card-img/box/hero/${d.code}.webp" alt="" loading="lazy" decoding="async" onerror="this.hidden=true"><span class="dealLbl">${d.code}${d.ed === "en" ? " EN" : ""}</span></span></span>`;
-      const ship = d.shipping > 0 ? t(`배송 ${fmt(d.shipping, d.currency)} 포함`, `incl. ${fmt(d.shipping, d.currency)} shipping`) : t("무료배송", "free shipping");
+      const ship = (d.shipping > 0 ? t(`배송 ${fmt(d.shipping, d.currency)} 포함`, `incl. ${fmt(d.shipping, d.currency)} shipping`) : t("무료배송", "free shipping")) + (d.duty > 0 ? t(` · 수입부담금 ${fmt(d.duty, d.currency)} 포함`, ` · incl. ${fmt(d.duty, d.currency)} import charges`) : "");
       const asks = d.mid ? ` · ${t(`호가 중간 ${fmt(d.mid, d.currency)}, ${d.asks}건`, `asks mid ${fmt(d.mid, d.currency)}, ${d.asks} listings`)}${vsMid > 0 ? ` (−${vsMid}%)` : ""}` : "";
       return `
       <a class="dealCard" href="${epnUrl(d.url, `home-deal-${String(d.code).toLowerCase()}-${d.ed}`)}" target="_blank" rel="noopener noreferrer sponsored">
@@ -1192,6 +1193,7 @@ function renderLiveAuctions() {
     const kindLabel = { box: t("박스", "Box"), pack: t("팩", "Pack"), card: t("카드", "Card") };
     const stamp = new Date(data.generatedAt).toLocaleTimeString(state.hl === "ko" ? "ko-KR" : "en-US", { hour: "2-digit", minute: "2-digit" });
 
+    // 배송비는 0보다 클 때만 적는다 — 중계기는 배송비를 모를 때도 0 을 보내 '무료배송'이 거짓이 됐다(2026-12-30).
     el.hidden = false;
     el.innerHTML = `
       <div class="aucHead">
@@ -1207,7 +1209,7 @@ function renderLiveAuctions() {
               <span class="aucTitle">${escapeHtml(it.title)}</span>
               <span class="aucSub">${it.contested
                 ? t(`입찰 ${it.bidCount}건`, `${it.bidCount} bid${it.bidCount === 1 ? "" : "s"}`)
-                : t("입찰 없음", "no bids yet")}${it.country ? ` · ${t(`${countryLabel(it.country)} 발송`, `ships from ${countryLabel(it.country)}`)}` : ""}${it.shipping == null ? "" : ` · ${Number(it.shipping) > 0 ? t(`배송 ${money(it.shipping, it.currency)}`, `${money(it.shipping, it.currency)} shipping`) : t("무료배송", "free shipping")}`}</span>
+                : t("입찰 없음", "no bids yet")}${it.country ? ` · ${t(`${countryLabel(it.country)} 발송`, `ships from ${countryLabel(it.country)}`)}` : ""}${Number(it.shipping) > 0 ? ` · ${t(`배송 ${money(it.shipping, it.currency)}`, `${money(it.shipping, it.currency)} shipping`)}` : ""}</span>
             </span>
             <span class="aucBid"><b>${money(it.currentBid, it.currency)}</b><small>${t("현재 입찰가", "current bid")}</small></span>
             <span class="aucLeft"><b class="aucTime" data-ends="${escapeHtml(it.endsAt)}">${aucTimeLeft(it.endsAt)}</b><small>${t("남음", "left")}</small></span>

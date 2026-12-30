@@ -122,9 +122,8 @@ function isPsa10JapaneseCardListing(item, setCode, card) {
 function promoConflict(title, card) {
   const PROMO = /anniversary|promo|promotion|campaign|tournament|prize|winner/i;
   // 금·은 티치·버기·샹크스·루피(OP-11~14)는 매물 제목에 '3rd Anniversary' 라고 적힌다('2025 One Piece OP-12 … 3rd Anniversary Gold') — 색이 같으면 같은 카드다.
-  // 지금은 티치 은·버기 은만 연다(이미 PSA 10 값이 나가던 카드라 페이지 제목이 그대로다). 티치 금·버기 금·루피 금/은은 값이 생기면
-  // 제목이 'PSA 10 Price' 로 바뀐다 — 소유자 확인(절대 규칙 1) 뒤 /(gold|silver)/ 로 넓힌다. 2026-12-30.
-  if (/3rd\s*anniversary/i.test(title) && /\bsilver\b/i.test(title) && /^(Marshall D\. Teach|Buggy)\b.*\bsilver\b/i.test(card?.name || "")) return false;
+  const metal = (s) => (/\bgold(en)?\b/i.test(s) ? "gold" : /\bsilver\b/i.test(s) ? "silver" : null);
+  if (/3rd\s*anniversary/i.test(title) && metal(card?.name || "") && metal(card.name) === metal(title)) return false;
   return PROMO.test(title) && !PROMO.test(String(card?.name || ""));
 }
 

@@ -122,6 +122,9 @@ assert.equal(isPsa10JapaneseCardListing(jp("PSA 10 Buggy Wanted Poster SP OP09-0
 const silverTitle = "PSA10 Teach OP09-093 3rd Anniversary Special Card Silver Parallel One Piece Card";
 assert.equal(isPsa10JapaneseCardListing(jp(silverTitle), "OP-12", teachSilver), true, "3주년 은색 매물 = 은색 카드");
 assert.equal(isPsa10JapaneseCardListing(jp(silverTitle), "OP-12", teachGold), false, "은색 매물 ≠ 금색 카드");
+const goldTitle = "PSA 10 Marshall D. Teach Gold SP 3rd Anniversary One Piece JP Card [OP09-093]";
+assert.equal(isPsa10JapaneseCardListing(jp(goldTitle), "OP-12", teachGold), true, "3주년 금색 매물 = 금색 카드");
+assert.equal(isPsa10JapaneseCardListing(jp(goldTitle), "OP-12", teachSilver), false, "금색 매물 ≠ 은색 카드");
 assert.equal(isPsa10JapaneseCardListing(jp("PSA 10 One Piece Ace SP ST15-005 3rd Anniversary Set Japanese"), "OP-16", { number: "ST15-005", name: "Portgas D. Ace SP" }), false, "색 없는 카드의 기념판은 그대로 막는다");
 
 console.log("eBay listing filter tests passed");

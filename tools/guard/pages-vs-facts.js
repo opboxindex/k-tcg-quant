@@ -596,6 +596,12 @@ function upcoming() {
       const hasAsk = !!(a && a.n && a.best && a.best.total != null);
       if (!hasAsk) { cmp("UP1", f, `Product(${lbl}) — 호가 없으면 없음`, p ? "있음" : "없음", "없음"); continue; }
       cmp("UP1", f, `Product(${lbl}) releaseDate`, p && p.releaseDate, u.release[ed]);
+      if (!u.released[ed] && Date.parse(F.dataDate) - Date.parse(a.d) <= 3 * 864e5) {   // 상단 버튼·발매일 글·홈의 예약가(2026-12-30)
+        const want = `$${Math.round(a.best.total).toLocaleString("en-US")}`, price = (x, spot) => first(x, new RegExp(`customid=${spot}&[^>]*>[^<]*<b>(\\$[\\d,]+)</b>`));
+        cmp("UP1", f, `상단 버튼(${lbl})`, price(h, `rel-${u.slug}-${ed}`), want);
+        const art = "articles/one-piece-set-list-release-dates.html"; if (exists(art)) cmp("UP1", art, `맨 위 표 ${code} 예약가(${lbl})`, price(read(art), `reltop-${u.slug}-${ed}`), want);
+        if (code === F.releases.nextUp && exists("index.html")) cmp("UP1", "index.html", `다음 발매 예약가(${lbl})`, first(strip((kfRows(read("index.html")).next || {}).td || ""), new RegExp(`${ed.toUpperCase()} (\\$[\\d,]+)`)), want);
+      }
       if (p && p.offers) { cmp("UP1", f, `Product(${lbl}) lowPrice`, p.offers.lowPrice, a && a.best ? a.best.total : null); cmp("UP1", f, `Product(${lbl}) offerCount`, p.offers.offerCount, a ? a.n : null); }
     }
     cmp("UP1", f, "Article dateModified", (lds.find((j) => j["@type"] === "Article") || {}).dateModified, u.pageDate);

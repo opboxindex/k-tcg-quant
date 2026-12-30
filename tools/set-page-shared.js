@@ -182,6 +182,15 @@ function buyLink({ url, price, spot, label = "Buy" }) {
   return `<a class="rowBuy" href="${esc(href)}" target="_blank" rel="noopener noreferrer sponsored">${esc(label)} <b>${usd(price)}</b>&#8599;</a>`;
 }
 
+// 발매 전 세트의 예약판매 최저 호가 — 2026-12-30. 발매일 글 맨 위 표·예정 세트 페이지 상단·홈 Key facts 가 같은 값을 쓴다.
+//   실제로 팔리는 건 새 박스다(12-02~29 박스 판매 1,190건 중 OP-17·18 이 637건). 그런데 매일 모은 예약가가 예정 페이지 1,900px 아래에만 있었다.
+//   발매된 판·매물 없는 날·관측이 3일 넘게 묵은 값은 null — 지난 값을 지금 살 수 있는 값처럼 내지 않는다.
+function preorderAsk(F, code, ed) {
+  const u = F.upcoming && F.upcoming[code], a = u && !u.released[ed] ? u.ask[ed] : null;
+  if (!a || !a.n || !a.best || a.best.total == null || !a.best.url || !a.d) return null;
+  return Date.parse(F.dataDate) - Date.parse(a.d) <= 3 * 864e5 ? { usd: a.best.total, url: a.best.url, d: a.d } : null;
+}
+
 // ── 상단 Key facts 표 — 2026-10-14(W5a) ─────────────────────────────────────────
 // ChatGPT 가 보내던 세트 페이지에서 발매일·정가·팩 수 같은 핵심 사실이 HTML 97% 지점(접힌 재판 이력 안)에 있었고,
 // 머리의 카드 수는 낡은 값(OP-01 "106 cards" — 공식 목록 121종·154장)이었다. 일본판·영문판·한국어 페이지가
@@ -357,4 +366,4 @@ function enOnlySeries(ser) {
   };
 }
 
-module.exports = { ROOT, SITE, EPN, CSS_VER, BoxChart, enOnlySeries, esc, usd, intl, monthYear, AFF_TOP, FOOT, foot, pageHead, upsertSitemap, epnUrl, buyCta, buyLink, BUY_CTA_CSS, keyFactsHtml, KF_CSS, KF_CSS_ANY, kfTableAny, withChartCss, dataDesc };
+module.exports = { ROOT, SITE, EPN, CSS_VER, BoxChart, enOnlySeries, esc, usd, intl, monthYear, AFF_TOP, FOOT, foot, pageHead, upsertSitemap, epnUrl, buyCta, buyLink, preorderAsk, BUY_CTA_CSS, keyFactsHtml, KF_CSS, KF_CSS_ANY, kfTableAny, withChartCss, dataDesc };

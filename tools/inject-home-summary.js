@@ -339,7 +339,10 @@ console.error("wrote box-prices.html");
 // 홈 H1 바로 아래 Key facts 표 — 2026-10-16. ChatGPT 착지 1위가 홈(28일 19세션)인데 첫 화면엔 라벨 칩뿐이고 숫자·날짜는 JS 시세판 뒤에 있었다.
 //   값은 사실 파일 home(최저·최고 박스, 4주 등락 집계)·order.board·dataDate 그대로 — 아래 HOME_SUMMARY 문답·box-prices 와 같은 값.
 {
-  const { KF_CSS_ANY, kfTableAny } = require("./set-page-shared");
+  const { KF_CSS_ANY, kfTableAny, preorderAsk } = require("./set-page-shared");
+  // 다음 발매 — 2026-12-30. 홈 본문에 EB-06 이 바닥글 링크로만 있었다. 가격은 예약판매 최저 호가(예정 페이지 상단 버튼과 같은 값), 구매는 그 페이지에서.
+  const up = F.releases.nextUp, UP = up && F.upcoming[up], day = (iso) => new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" }).format(new Date(`${iso}T00:00:00Z`));
+  const preTxt = UP ? [["en", "EN", "영문판"], ["jp", "JP", "일본판"]].map(([ed, l, ko]) => { const a = preorderAsk(F, up, ed); return a ? `<span data-ko="${ko}">${l}</span> ${usd(a.usd)}` : null; }).filter(Boolean).join(" · ") : "";
   const H = F.home;
   // 두 판을 따로 센다(2026-12-28) — 종전 "4-week change" 는 일본판 11세트만 세서 영문판 24세트 중 21세트가 내린 것이 첫 화면에 없었다.
   const TR = F.boxTrend.range, TC = F.boxTrend.count;
@@ -348,6 +351,7 @@ console.error("wrote box-prices.html");
     H.cheapest && H.priciest ? ["range", "Japanese box price range", "일본판 박스 시세 범위", `<b>${usd(H.cheapest.usd)}–${usd(H.priciest.usd)}</b> <small>${esc(H.cheapest.codes.join(", "))} · ${esc(H.priciest.code)}</small>`] : null,
     TR.en ? ["range-en", "English box price range", "영문판 박스 시세 범위", `<b>${usd(TR.en.min.usd)}–${usd(TR.en.max.usd)}</b> <small>${esc(TR.en.min.codes.join(", "))} · ${esc(TR.en.max.codes.join(", "))}</small>`] : null,
     ["change", "4-week change", "4주 등락", `${chgRow("jp", "JP", "일본판")}<br />${chgRow("en", "EN", "영문판")}`],
+    UP ? ["next", "Next release", "다음 발매", `<a href="/sets/${esc(UP.slug)}.html"><b>${esc(up)}</b> · ${esc(day([UP.release.en, UP.release.jp].filter(Boolean).sort()[0]))} →</a>${preTxt ? ` <small><span data-ko="예약 최저">pre-order from</span> ${preTxt}</small>` : ""}`] : null,
     ["asof", "Data", "기준일", `<time datetime="${esc(DATA_DATE)}">${esc(DATA_DATE)}</time> <small><span data-ko="이베이 완료 거래 중앙값 · 매일">eBay completed-sale medians · daily</span></small>`],
   ], { id: "home-key-facts", label: "Home key facts", caption: `<span data-ko="원피스 부스터 박스 시세">One Piece booster box prices</span> · <time datetime="${esc(DATA_DATE)}">${esc(DATA_DATE)}</time>` });
   const KF_START = "<!-- HOME_KEY_FACTS:START -->", KF_END = "<!-- HOME_KEY_FACTS:END -->";

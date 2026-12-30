@@ -31,7 +31,7 @@ if (!fs.existsSync(ART)) {
 
 // 현재가(current.jp)·기준일(판매 원장 asOf)·최신 발매 세트·다음 발매·공식 카드리스트 목록은 사실 파일(data/derived/site-facts.json)에서 — 2026-10-15.
 const F = require("./build-site-facts").load();
-const { buyLink } = require("./set-page-shared");
+const { buyLink, preorderAsk } = require("./set-page-shared");
 const series = Object.fromEntries(F.order.series.map((c) => [c, F.sets[c]]));
 let html = fs.readFileSync(ART, "utf8");
 const crlf = html.includes("\r\n");
@@ -126,6 +126,13 @@ const nameOf = (code) => {
 // 발매일 칸은 <time> 이 아니라 <span class="relDate" data-date> 로 쓴다(2026-12-23). 빙은 datePublished 가 없으면 본문 <time> 하나를 결과의 날짜로 찍는다 —
 // 12/23 "op 19 release date" 6위가 "Nov 21, 2026"(OP-18 일본판 발매일 칸)으로 나와 한 달 묵은 글처럼 보였다. "1 day ago" 로 나온 경쟁 글은 <time> 이 'Updated' 하나뿐이다.
 // 그래서 이 글의 <time> 은 바이라인 Updated 하나만 둔다. 가드 RD1(pages-vs-facts times)은 두 모양을 다 읽는다.
+// 날짜 밑 가격 링크 — 2026-12-30. 이 글은 이베이 클릭의 1/4(28일 346뷰 · 21번)인데 첫 구매 링크가 휴대폰 1,449px 이었고, 다음 발매 EB-06 은 링크가 없었다.
+const topBuy = (code, ed) => {
+  const pre = preorderAsk(F, code, ed), ask = !pre && F.sets[code] && F.sets[code].ask ? F.sets[code].ask[ed] : null;
+  const link = pre ? buyLink({ url: pre.url, price: pre.usd, spot: `reltop-${code.toLowerCase()}-${ed}`, label: "Pre-order" })
+    : ask ? buyLink({ url: ask.url, price: ask.total, spot: `reltop-${code.toLowerCase()}-${ed}`, label: "Box" }) : "";
+  return link ? `<small class="topBuy">${link}</small>` : "";
+};
 const dateCell = (iso, englishPage) => {
   const t = `<span class="relDate" data-date="${iso}">${shortDay(iso)}</span>`;
   return englishPage && fileExists(`sets/${englishPage}`) ? `<a href="../sets/${englishPage}">${t}</a>` : t;
@@ -141,7 +148,7 @@ const preReleaseOf = (code) => (F.upcoming && F.upcoming[code] && F.upcoming[cod
   const rows = order.map((code) => {
     const f = FACTS[code], slug = slugOf(code);
     const label = `<span data-ko="${code} 발매일">${code} release date</span>${code === spanCode ? ` <small data-ko="최신 발매" data-newest>latest</small>` : ""}`;
-    return `<tr><td><a href="../sets/${slug}.html">${label}</a></td><td>${dateCell(f.enRelease.date, `${slug}-english.html`)}</td><td>${dateCell(f.jpRelease.date)}</td></tr>`;
+    return `<tr><td><a href="../sets/${slug}.html">${label}</a></td><td>${dateCell(f.enRelease.date, `${slug}-english.html`)}${topBuy(code, "en")}</td><td>${dateCell(f.jpRelease.date)}${topBuy(code, "jp")}</td></tr>`;
   });
   const block = `<!-- RELEASE-TOP:START -->
         <strong data-ko="발매일(공식)">Release dates (official)</strong>

@@ -5,7 +5,7 @@
  */
 const fs = require("fs");
 const { navHtml, navHtmlKo } = require("./site-nav");
-const { AFF_TOP, epnUrl, pageHead, foot } = require("./set-page-shared");
+const { AFF_TOP, epnUrl, pageHead, foot, preorderAsk } = require("./set-page-shared");
 const { detailRobotsMeta } = require("./adsense-review-gate");
 const { addUrls } = require("./sitemap-detail-urls");
 // 공식 카드리스트가 뜬 날(OP-18·EB-05) 이 페이지에서 바로 그 목록으로 — 2026-10-14(W7). 데이터 기준이라 생성 순서와 무관.
@@ -109,10 +109,13 @@ function releaseBox(page, spot = `rel-${page.slug}`) {
   const rows = [["English", page.releaseEn], ["Japan", page.releaseJp]].sort((x, y) => x[1].localeCompare(y[1]));
   const rowHtml = rows.map(([where, iso]) => `<div class="relRow"><span class="relWhere">${where}</span><b><time datetime="${iso}">${displayDate(iso)}</time> <small>${weekday(iso)}</small></b><span class="relLeft" data-release="${iso}">${staticLeft(iso)}</span></div>`).join("\n        ");
   const ebay = epnUrl(`https://www.ebay.com/sch/i.html?_nkw=${encodeURIComponent(`One Piece ${page.code} booster box`)}&_sop=10&customid=${spot}`);
+  // 판별 예약 최저가 버튼(2026-12-30) — 값 없는 버튼은 잘 안 눌린다(9/16 실측). 아래 예약판매 표와 같은 값.
+  const priced = [["en", "English"], ["jp", "Japanese"]].map(([ed, label]) => { const a = preorderAsk(F, page.code, ed); return a && { d: a.d, html: `<a class="relBtn" href="${escapeHtml(epnUrl(`${a.url}${a.url.includes("?") ? "&" : "?"}customid=${spot}-${ed}`))}" target="_blank" rel="noopener noreferrer sponsored">${label} box <b>${usd(a.usd)}</b> &#8599;</a>` }; }).filter(Boolean);
   return `<section class="relBox" aria-label="${escapeHtml(page.code)} release dates">
         ${rowHtml}
         ${AFF_TOP}
-        <p class="relBuy"><a class="relBtn" href="${escapeHtml(ebay)}" target="_blank" rel="noopener noreferrer sponsored">${escapeHtml(page.code)} pre-orders on eBay</a></p>
+        ${priced.length ? `<p class="relBuy">${priced.map((p) => p.html).join(" ")} <a class="relMore" href="${escapeHtml(ebay)}" target="_blank" rel="noopener noreferrer sponsored">All ${escapeHtml(page.code)} pre-orders on eBay</a></p>
+        <p class="sourceNoteA">Lowest ask incl. shipping · ${escapeHtml(priced.map((p) => p.d).sort()[0])}</p>` : `<p class="relBuy"><a class="relBtn" href="${escapeHtml(ebay)}" target="_blank" rel="noopener noreferrer sponsored">${escapeHtml(page.code)} pre-orders on eBay</a></p>`}
       </section>`;
 }
 
@@ -319,7 +322,9 @@ const PAGE_CSS = `      .factTable{width:100%;max-width:720px;border-collapse:co
       .relRow b small{font-family:inherit;font-size:13px;font-weight:600;color:var(--muted);margin-left:4px}
       .relLeft{color:var(--accent);font-size:14px;font-weight:700;white-space:nowrap}
       .relBox .affTop{margin:10px 0 0}
-      .relBuy{margin:10px 0 0}
+      .relBuy{margin:10px 0 0;display:flex;flex-wrap:wrap;gap:8px}
+      .relMore{align-self:center;font-size:13.5px;color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+      .relBox .sourceNoteA{margin:8px 0 0}
       .relBtn{display:inline-block;padding:9px 14px;border-radius:9px;background:var(--accent);color:#282726;font-weight:700;font-size:14px;text-decoration:none}
       .relBtn:hover,.relBtn:focus-visible{filter:brightness(1.08);text-decoration:underline}
       @media (max-width:420px){.relWhere{flex-basis:100%}.relRow b{font-size:18px}}
@@ -488,7 +493,8 @@ function renderRevealList(page) {
     { "@type": "ListItem", position: 3, name: `${page.code} Guide`, item: `https://opboxindex.com/sets/${page.slug}.html` },
     { "@type": "ListItem", position: 4, name: `${page.code} Card List`, item: canonical },
   ] };
-  const ld = { "@context": "https://schema.org", "@type": "CollectionPage", name: h1, url: canonical, inLanguage: "en", dateModified: page.modified,
+  const ld = { "@context": "https://schema.org", "@type": "CollectionPage", name: h1, url: canonical, inLanguage: "en", dateModified: [page.modified, ...["en", "jp"].map((ed) => (preorderAsk(F, page.code, ed) || {}).d)].filter(Boolean).sort().pop(),   // 화면 날짜(확인일·예약가 날짜) 중 늦은 날
+   
     isPartOf: { "@type": "WebSite", name: "OP Box Index", url: "https://opboxindex.com/" },
     mainEntity: { "@type": "ItemList", name: `${label} revealed cards`, numberOfItems: sorted.length,
       itemListElement: sorted.map((c, i) => ({ "@type": "ListItem", position: i + 1, name: `${c.no} ${c.en || c.jp}`, url: `${canonical}#${c.no.toLowerCase()}` })) } };
@@ -605,7 +611,9 @@ function renderPageKo(page) {
       .relRow b{flex:1 1 auto;font-family:var(--font-display);font-size:19px;line-height:1.25;color:var(--ink)}
       .relLeft{color:var(--accent);font-size:14px;font-weight:700;white-space:nowrap}
       .relBox .affTop{margin:10px 0 0}
-      .relBuy{margin:10px 0 0}
+      .relBuy{margin:10px 0 0;display:flex;flex-wrap:wrap;gap:8px}
+      .relMore{align-self:center;font-size:13.5px;color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+      .relBox .sourceNoteA{margin:8px 0 0}
       .relBtn{display:inline-block;padding:9px 14px;border-radius:9px;background:var(--accent);color:#282726;font-weight:700;font-size:14px;text-decoration:none}
       .relBtn:hover,.relBtn:focus-visible{filter:brightness(1.08);text-decoration:underline}
       @media (max-width:420px){.relWhere{flex-basis:100%}.relRow b{font-size:18px}}

@@ -22,6 +22,7 @@ const WINDOW_BEFORE = 31, WINDOW_AFTER = 5;
 const WEEKLY_FIXED = ["/", "/box-prices.html", "/compare.html", "/psa-grading.html", "/psa10-ranking.html", "/market-2026.html", "/price-drops.html", "/sets/index.html", "/cards/", "/ko/", "/ko/cards.html",
   "/articles/one-piece-booster-box-price-guide.html", "/articles/one-piece-booster-box-prices-sea.html", "/articles/japan-vs-english.html", "/articles/japanese-vs-english-box-price-data-2026.html"];
 const WEEKLY_SET = /^\/sets\/(?:op|eb|prb)-\d+(?:-english)?\.html$/;   // 세트 22 + 영문판 22 (발매 전 페이지는 아래에서 뺀다)
+const WEEKLY_CARD_LIST = /^\/(?:sets|ko)\/(?:op|eb|prb)-\d+-card-list\.html$/; // 카드별 가격은 바뀌어도 sitemap lastmod 가 그대로일 수 있다.
 
 const argOf = (k) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : null; };
 const DAY = /^\d{4}-\d{2}-\d{2}$/.test(argOf("--date") || "") ? argOf("--date") : new Date().toISOString().slice(0, 10);
@@ -58,7 +59,10 @@ function plan(day = DAY, { weekly = process.argv.includes("--weekly"), urls: man
   const isMonday = new Date(`${day}T00:00:00Z`).getUTCDay() === 1;
   if (weekly || isMonday) {
     for (const pth of WEEKLY_FIXED) add(byPath.get(pth), "weekly");
-    for (const [pth, loc] of byPath) if (WEEKLY_SET.test(pth) && !upcomingPaths.has(pth)) add(loc, "weekly");
+    for (const [pth, loc] of byPath) {
+      if (WEEKLY_SET.test(pth) && !upcomingPaths.has(pth)) add(loc, "weekly");
+      if (WEEKLY_CARD_LIST.test(pth) && !upcomingPaths.has(pth.replace(/-card-list\.html$/, ".html"))) add(loc, "weekly");
+    }
   }
   // 수동(추적기 AI2 — 낡은 값을 인용받은 URL 즉시 전송)
   if (manual) for (const pth of manual.split(",").map((s) => s.trim()).filter(Boolean)) add(byPath.get(pth.replace(SITE, "")), "manual");
@@ -67,7 +71,7 @@ function plan(day = DAY, { weekly = process.argv.includes("--weekly"), urls: man
   return { day, sitemapUrls: all.length, send: urls.length, recent: count("recent"), weekly: count("weekly"), release: count("release"), manual: count("manual"), recentSince: since, monday: isMonday, windows, urls };
 }
 
-module.exports = { plan, WEEKLY_FIXED, WEEKLY_SET };
+module.exports = { plan, WEEKLY_FIXED, WEEKLY_SET, WEEKLY_CARD_LIST };
 
 if (require.main === module) {
   const p = plan();

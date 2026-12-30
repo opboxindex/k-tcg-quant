@@ -21,6 +21,9 @@ const mon = plan("2026-10-19", { weekly: false, urls: null });
 assert.equal(mon.monday, true);
 for (const p of WEEKLY_FIXED.filter(inSitemap)) assert.ok(mon.urls.includes(`https://opboxindex.com${p}`), `월요일 묶음에 ${p} 가 없다`);
 assert.ok(mon.urls.includes("https://opboxindex.com/sets/op-01.html") && mon.urls.includes("https://opboxindex.com/sets/op-01-english.html"), "월요일 묶음에 세트·영문판 페이지가 없다");
+for (const p of ["/sets/op-17-card-list.html", "/ko/op-17-card-list.html"]) {
+  assert.ok(mon.urls.includes(`https://opboxindex.com${p}`), `월요일 묶음에 ${p} 가 없다`);
+}
 
 // 화요일 — 주간 묶음 없음
 const tue = plan("2026-10-20", { weekly: false, urls: null });

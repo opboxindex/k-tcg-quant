@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-30",
+ "updated": "2026-12-31",
  "note": "Daily eBay active-listing supply and demand-proxy signals per set (median listing age, relist rate, best-offer rate, seller country mix). None of these are sales figures: eBay does not expose sold data at this access tier. with the median price of listings that appeared or disappeared. 'gone' means the listing left the active list (sold OR delisted OR expired) — the eBay Browse API cannot distinguish these, so it is never reported as a sale. null = no prior-day snapshot to compare against.",
  "sets": {
   "OP-01": {
@@ -5974,6 +5974,51 @@
      "enTop3Share": 18.8,
      "enDiscount": 0,
      "enSellerFeedback": 233
+    },
+    {
+     "d": "2026-12-31",
+     "jp": 17,
+     "en": 16,
+     "jpExcluded": 20,
+     "enExcluded": 0,
+     "jpNew": 3,
+     "jpGone": 0,
+     "enNew": 1,
+     "enGone": 1,
+     "jpNewPrice": 393.9,
+     "jpGonePrice": null,
+     "enNewPrice": 57.93,
+     "enGonePrice": 1150,
+     "jpAgeDays": 135,
+     "jpRelistRate": 0,
+     "jpOfferRate": 41.2,
+     "jpCountryMix": {
+      "JP": 8,
+      "AU": 1,
+      "US": 4,
+      "GB": 1,
+      "IT": 2,
+      "KR": 1
+     },
+     "jpTotalListed": 82,
+     "jpSellers": 15,
+     "jpTop3Share": 29.4,
+     "jpDiscount": 0,
+     "jpSellerFeedback": 685,
+     "enAgeDays": 112,
+     "enRelistRate": 6.3,
+     "enOfferRate": 43.8,
+     "enCountryMix": {
+      "CA": 1,
+      "US": 13,
+      "JP": 1,
+      "AU": 1
+     },
+     "enTotalListed": 60,
+     "enSellers": 16,
+     "enTop3Share": 18.8,
+     "enDiscount": 0,
+     "enSellerFeedback": 143
     }
    ]
   },
@@ -11732,6 +11777,47 @@
      "enTop3Share": 30,
      "enDiscount": 10,
      "enSellerFeedback": 390
+    },
+    {
+     "d": "2026-12-31",
+     "jp": 6,
+     "en": 13,
+     "jpExcluded": 33,
+     "enExcluded": 0,
+     "jpNew": 1,
+     "jpGone": 0,
+     "enNew": 3,
+     "enGone": 0,
+     "jpNewPrice": 263.87,
+     "jpGonePrice": null,
+     "enNewPrice": 506,
+     "enGonePrice": null,
+     "jpAgeDays": 130,
+     "jpRelistRate": 0,
+     "jpOfferRate": 16.7,
+     "jpCountryMix": {
+      "JP": 3,
+      "CA": 1,
+      "AU": 1,
+      "US": 1
+     },
+     "jpTotalListed": 92,
+     "jpSellers": 5,
+     "jpTop3Share": 66.7,
+     "jpDiscount": 0,
+     "jpSellerFeedback": 685,
+     "enAgeDays": 111,
+     "enRelistRate": 7.7,
+     "enOfferRate": 69.2,
+     "enCountryMix": {
+      "US": 12,
+      "IT": 1
+     },
+     "enTotalListed": 31,
+     "enSellers": 13,
+     "enTop3Share": 23.1,
+     "enDiscount": 7.7,
+     "enSellerFeedback": 234
     }
    ]
   },
@@ -17094,6 +17180,45 @@
       "US": 14
      },
      "enTotalListed": 41,
+     "enSellers": 13,
+     "enTop3Share": 28.6,
+     "enDiscount": 0,
+     "enSellerFeedback": 197
+    },
+    {
+     "d": "2026-12-31",
+     "jp": 6,
+     "en": 14,
+     "jpExcluded": 11,
+     "enExcluded": 0,
+     "jpNew": 2,
+     "jpGone": 0,
+     "enNew": 0,
+     "enGone": 0,
+     "jpNewPrice": 219.49,
+     "jpGonePrice": null,
+     "enNewPrice": null,
+     "enGonePrice": null,
+     "jpAgeDays": 58,
+     "jpRelistRate": 0,
+     "jpOfferRate": 33.3,
+     "jpCountryMix": {
+      "JP": 2,
+      "US": 3,
+      "KR": 1
+     },
+     "jpTotalListed": 51,
+     "jpSellers": 6,
+     "jpTop3Share": 50,
+     "jpDiscount": 0,
+     "jpSellerFeedback": 1384,
+     "enAgeDays": 103,
+     "enRelistRate": 0,
+     "enOfferRate": 78.6,
+     "enCountryMix": {
+      "US": 14
+     },
+     "enTotalListed": 42,
      "enSellers": 13,
      "enTop3Share": 28.6,
      "enDiscount": 0,
@@ -22548,6 +22673,45 @@
      "enTop3Share": 50,
      "enDiscount": 0,
      "enSellerFeedback": 68
+    },
+    {
+     "d": "2026-12-31",
+     "jp": 5,
+     "en": 6,
+     "jpExcluded": 27,
+     "enExcluded": 0,
+     "jpNew": 2,
+     "jpGone": 0,
+     "enNew": 0,
+     "enGone": 0,
+     "jpNewPrice": 765.49,
+     "jpGonePrice": null,
+     "enNewPrice": null,
+     "enGonePrice": null,
+     "jpAgeDays": 30,
+     "jpRelistRate": 0,
+     "jpOfferRate": 0,
+     "jpCountryMix": {
+      "US": 2,
+      "JP": 3
+     },
+     "jpTotalListed": 70,
+     "jpSellers": 4,
+     "jpTop3Share": 80,
+     "jpDiscount": 0,
+     "jpSellerFeedback": 685,
+     "enAgeDays": 312,
+     "enRelistRate": 16.7,
+     "enOfferRate": 83.3,
+     "enCountryMix": {
+      "US": 5,
+      "GB": 1
+     },
+     "enTotalListed": 30,
+     "enSellers": 6,
+     "enTop3Share": 50,
+     "enDiscount": 0,
+     "enSellerFeedback": 69
     }
    ]
   },
@@ -27973,6 +28137,46 @@
       "AE": 1
      },
      "enTotalListed": 51,
+     "enSellers": 26,
+     "enTop3Share": 11.5,
+     "enDiscount": 0,
+     "enSellerFeedback": 356
+    },
+    {
+     "d": "2026-12-31",
+     "jp": 6,
+     "en": 26,
+     "jpExcluded": 24,
+     "enExcluded": 0,
+     "jpNew": 1,
+     "jpGone": 0,
+     "enNew": 1,
+     "enGone": 1,
+     "jpNewPrice": 519,
+     "jpGonePrice": null,
+     "enNewPrice": 253.03,
+     "enGonePrice": 900,
+     "jpAgeDays": 154,
+     "jpRelistRate": 0,
+     "jpOfferRate": 33.3,
+     "jpCountryMix": {
+      "US": 2,
+      "JP": 4
+     },
+     "jpTotalListed": 59,
+     "jpSellers": 6,
+     "jpTop3Share": 50,
+     "jpDiscount": 16.7,
+     "jpSellerFeedback": 1364,
+     "enAgeDays": 92,
+     "enRelistRate": 3.8,
+     "enOfferRate": 69.2,
+     "enCountryMix": {
+      "US": 24,
+      "GB": 1,
+      "AE": 1
+     },
+     "enTotalListed": 52,
      "enSellers": 26,
      "enTop3Share": 11.5,
      "enDiscount": 0,
@@ -33441,6 +33645,46 @@
      "enTop3Share": 21.4,
      "enDiscount": 0,
      "enSellerFeedback": 353
+    },
+    {
+     "d": "2026-12-31",
+     "jp": 11,
+     "en": 14,
+     "jpExcluded": 10,
+     "enExcluded": 0,
+     "jpNew": 2,
+     "jpGone": 0,
+     "enNew": 0,
+     "enGone": 0,
+     "jpNewPrice": 243.34,
+     "jpGonePrice": null,
+     "enNewPrice": null,
+     "enGonePrice": null,
+     "jpAgeDays": 73,
+     "jpRelistRate": 0,
+     "jpOfferRate": 36.4,
+     "jpCountryMix": {
+      "JP": 6,
+      "US": 4,
+      "KR": 1
+     },
+     "jpTotalListed": 54,
+     "jpSellers": 11,
+     "jpTop3Share": 27.3,
+     "jpDiscount": 0,
+     "jpSellerFeedback": 685,
+     "enAgeDays": 63,
+     "enRelistRate": 7.1,
+     "enOfferRate": 50,
+     "enCountryMix": {
+      "US": 13,
+      "GB": 1
+     },
+     "enTotalListed": 45,
+     "enSellers": 14,
+     "enTop3Share": 21.4,
+     "enDiscount": 0,
+     "enSellerFeedback": 354
     }
    ]
   },
@@ -38775,6 +39019,46 @@
      "enTop3Share": 50,
      "enDiscount": 10,
      "enSellerFeedback": 2
+    },
+    {
+     "d": "2026-12-31",
+     "jp": 6,
+     "en": 11,
+     "jpExcluded": 26,
+     "enExcluded": 0,
+     "jpNew": 1,
+     "jpGone": 0,
+     "enNew": 1,
+     "enGone": 0,
+     "jpNewPrice": 235.8,
+     "jpGonePrice": null,
+     "enNewPrice": 711,
+     "enGonePrice": null,
+     "jpAgeDays": 75,
+     "jpRelistRate": 0,
+     "jpOfferRate": 33.3,
+     "jpCountryMix": {
+      "US": 4,
+      "JP": 2
+     },
+     "jpTotalListed": 62,
+     "jpSellers": 6,
+     "jpTop3Share": 50,
+     "jpDiscount": 0,
+     "jpSellerFeedback": 685,
+     "enAgeDays": 23,
+     "enRelistRate": 0,
+     "enOfferRate": 90.9,
+     "enCountryMix": {
+      "US": 9,
+      "BE": 1,
+      "HR": 1
+     },
+     "enTotalListed": 37,
+     "enSellers": 9,
+     "enTop3Share": 45.5,
+     "enDiscount": 9.1,
+     "enSellerFeedback": 3
     }
    ]
   },
@@ -44142,6 +44426,46 @@
      "enTop3Share": 30,
      "enDiscount": 0,
      "enSellerFeedback": 157
+    },
+    {
+     "d": "2026-12-31",
+     "jp": 5,
+     "en": 9,
+     "jpExcluded": 23,
+     "enExcluded": 0,
+     "jpNew": 2,
+     "jpGone": 0,
+     "enNew": 0,
+     "enGone": 1,
+     "jpNewPrice": 206.48,
+     "jpGonePrice": null,
+     "enNewPrice": null,
+     "enGonePrice": 310.42,
+     "jpAgeDays": 4,
+     "jpRelistRate": 0,
+     "jpOfferRate": 20,
+     "jpCountryMix": {
+      "JP": 3,
+      "US": 1,
+      "KR": 1
+     },
+     "jpTotalListed": 97,
+     "jpSellers": 5,
+     "jpTop3Share": 60,
+     "jpDiscount": 0,
+     "jpSellerFeedback": 665,
+     "enAgeDays": 50,
+     "enRelistRate": 0,
+     "enOfferRate": 55.6,
+     "enCountryMix": {
+      "US": 6,
+      "GB": 3
+     },
+     "enTotalListed": 59,
+     "enSellers": 9,
+     "enTop3Share": 33.3,
+     "enDiscount": 0,
+     "enSellerFeedback": 99
     }
    ]
   },
@@ -49882,6 +50206,47 @@
      "enTop3Share": 60,
      "enDiscount": 0,
      "enSellerFeedback": 274
+    },
+    {
+     "d": "2026-12-31",
+     "jp": 16,
+     "en": 5,
+     "jpExcluded": 22,
+     "enExcluded": 0,
+     "jpNew": 3,
+     "jpGone": 0,
+     "enNew": 0,
+     "enGone": 0,
+     "jpNewPrice": 135.72,
+     "jpGonePrice": null,
+     "enNewPrice": null,
+     "enGonePrice": null,
+     "jpAgeDays": 122,
+     "jpRelistRate": 12.5,
+     "jpOfferRate": 31.3,
+     "jpCountryMix": {
+      "US": 5,
+      "JP": 9,
+      "AU": 1,
+      "GB": 1
+     },
+     "jpTotalListed": 97,
+     "jpSellers": 16,
+     "jpTop3Share": 18.8,
+     "jpDiscount": 0,
+     "jpSellerFeedback": 686,
+     "enAgeDays": 53,
+     "enRelistRate": 20,
+     "enOfferRate": 80,
+     "enCountryMix": {
+      "US": 4,
+      "SG": 1
+     },
+     "enTotalListed": 42,
+     "enSellers": 5,
+     "enTop3Share": 60,
+     "enDiscount": 0,
+     "enSellerFeedback": 274
     }
    ]
   },
@@ -55305,6 +55670,50 @@
      "enTop3Share": 27.3,
      "enDiscount": 9.1,
      "enSellerFeedback": 206
+    },
+    {
+     "d": "2026-12-31",
+     "jp": 8,
+     "en": 10,
+     "jpExcluded": 10,
+     "enExcluded": 0,
+     "jpNew": 1,
+     "jpGone": 0,
+     "enNew": 0,
+     "enGone": 1,
+     "jpNewPrice": 234,
+     "jpGonePrice": null,
+     "enNewPrice": null,
+     "enGonePrice": 844.99,
+     "jpAgeDays": 276,
+     "jpRelistRate": 0,
+     "jpOfferRate": 12.5,
+     "jpCountryMix": {
+      "US": 2,
+      "JP": 2,
+      "CA": 1,
+      "AU": 1,
+      "IT": 1,
+      "MY": 1
+     },
+     "jpTotalListed": 65,
+     "jpSellers": 8,
+     "jpTop3Share": 37.5,
+     "jpDiscount": 0,
+     "jpSellerFeedback": 686,
+     "enAgeDays": 110,
+     "enRelistRate": 10,
+     "enOfferRate": 30,
+     "enCountryMix": {
+      "US": 8,
+      "IT": 1,
+      "DE": 1
+     },
+     "enTotalListed": 51,
+     "enSellers": 10,
+     "enTop3Share": 30,
+     "enDiscount": 10,
+     "enSellerFeedback": 326
     }
    ]
   },
@@ -61029,6 +61438,50 @@
      "enTop3Share": 19.4,
      "enDiscount": 0,
      "enSellerFeedback": 312
+    },
+    {
+     "d": "2026-12-31",
+     "jp": 10,
+     "en": 30,
+     "jpExcluded": 70,
+     "enExcluded": 0,
+     "jpNew": 1,
+     "jpGone": 0,
+     "enNew": 1,
+     "enGone": 2,
+     "jpNewPrice": 213.88,
+     "jpGonePrice": null,
+     "enNewPrice": 735,
+     "enGonePrice": 710.21,
+     "jpAgeDays": 115,
+     "jpRelistRate": 10,
+     "jpOfferRate": 60,
+     "jpCountryMix": {
+      "US": 3,
+      "JP": 5,
+      "CA": 1,
+      "IT": 1
+     },
+     "jpTotalListed": 112,
+     "jpSellers": 10,
+     "jpTop3Share": 30,
+     "jpDiscount": 0,
+     "jpSellerFeedback": 1396,
+     "enAgeDays": 73,
+     "enRelistRate": 23.3,
+     "enOfferRate": 60,
+     "enCountryMix": {
+      "US": 23,
+      "GB": 4,
+      "AU": 1,
+      "CA": 1,
+      "ES": 1
+     },
+     "enTotalListed": 52,
+     "enSellers": 27,
+     "enTop3Share": 20,
+     "enDiscount": 0,
+     "enSellerFeedback": 390
     }
    ]
   },
@@ -66733,6 +67186,48 @@
      "enTop3Share": 10.7,
      "enDiscount": 7.1,
      "enSellerFeedback": 754
+    },
+    {
+     "d": "2026-12-31",
+     "jp": 12,
+     "en": 28,
+     "jpExcluded": 19,
+     "enExcluded": 0,
+     "jpNew": 2,
+     "jpGone": 0,
+     "enNew": 0,
+     "enGone": 0,
+     "jpNewPrice": 142.11,
+     "jpGonePrice": null,
+     "enNewPrice": null,
+     "enGonePrice": null,
+     "jpAgeDays": 15,
+     "jpRelistRate": 8.3,
+     "jpOfferRate": 16.7,
+     "jpCountryMix": {
+      "US": 3,
+      "JP": 6,
+      "PR": 1,
+      "IT": 1,
+      "AU": 1
+     },
+     "jpTotalListed": 84,
+     "jpSellers": 12,
+     "jpTop3Share": 25,
+     "jpDiscount": 0,
+     "jpSellerFeedback": 686,
+     "enAgeDays": 75,
+     "enRelistRate": 10.7,
+     "enOfferRate": 35.7,
+     "enCountryMix": {
+      "US": 23,
+      "GB": 5
+     },
+     "enTotalListed": 54,
+     "enSellers": 28,
+     "enTop3Share": 10.7,
+     "enDiscount": 7.1,
+     "enSellerFeedback": 754
     }
    ]
   },
@@ -71990,6 +72485,45 @@
      "enTop3Share": 37.5,
      "enDiscount": 0,
      "enSellerFeedback": 663
+    },
+    {
+     "d": "2026-12-31",
+     "jp": 9,
+     "en": 7,
+     "jpExcluded": 12,
+     "enExcluded": 0,
+     "jpNew": 0,
+     "jpGone": 1,
+     "enNew": 0,
+     "enGone": 1,
+     "jpNewPrice": null,
+     "jpGonePrice": 99.85,
+     "enNewPrice": null,
+     "enGonePrice": 525,
+     "jpAgeDays": 91,
+     "jpRelistRate": 0,
+     "jpOfferRate": 22.2,
+     "jpCountryMix": {
+      "US": 4,
+      "JP": 4,
+      "KR": 1
+     },
+     "jpTotalListed": 43,
+     "jpSellers": 9,
+     "jpTop3Share": 33.3,
+     "jpDiscount": 0,
+     "jpSellerFeedback": 1322,
+     "enAgeDays": 94,
+     "enRelistRate": 14.3,
+     "enOfferRate": 28.6,
+     "enCountryMix": {
+      "US": 7
+     },
+     "enTotalListed": 41,
+     "enSellers": 7,
+     "enTop3Share": 42.9,
+     "enDiscount": 0,
+     "enSellerFeedback": 193
     }
    ]
   },
@@ -77530,6 +78064,48 @@
      "enTop3Share": 11.5,
      "enDiscount": 7.7,
      "enSellerFeedback": 492
+    },
+    {
+     "d": "2026-12-31",
+     "jp": 11,
+     "en": 26,
+     "jpExcluded": 47,
+     "enExcluded": 0,
+     "jpNew": 3,
+     "jpGone": 1,
+     "enNew": 0,
+     "enGone": 0,
+     "jpNewPrice": 324.72,
+     "jpGonePrice": 109.95,
+     "enNewPrice": null,
+     "enGonePrice": null,
+     "jpAgeDays": 49,
+     "jpRelistRate": 0,
+     "jpOfferRate": 54.5,
+     "jpCountryMix": {
+      "JP": 5,
+      "US": 4,
+      "CA": 1,
+      "KR": 1
+     },
+     "jpTotalListed": 95,
+     "jpSellers": 10,
+     "jpTop3Share": 36.4,
+     "jpDiscount": 18.2,
+     "jpSellerFeedback": 1623,
+     "enAgeDays": 64,
+     "enRelistRate": 11.5,
+     "enOfferRate": 46.2,
+     "enCountryMix": {
+      "CA": 1,
+      "US": 24,
+      "PR": 1
+     },
+     "enTotalListed": 61,
+     "enSellers": 26,
+     "enTop3Share": 11.5,
+     "enDiscount": 7.7,
+     "enSellerFeedback": 492
     }
    ]
   },
@@ -83013,6 +83589,47 @@
      "jpDiscount": 0,
      "jpSellerFeedback": 1512,
      "enAgeDays": 178,
+     "enRelistRate": 18.8,
+     "enOfferRate": 31.3,
+     "enCountryMix": {
+      "US": 15,
+      "GB": 1
+     },
+     "enTotalListed": 61,
+     "enSellers": 16,
+     "enTop3Share": 18.8,
+     "enDiscount": 6.3,
+     "enSellerFeedback": 607
+    },
+    {
+     "d": "2026-12-31",
+     "jp": 15,
+     "en": 16,
+     "jpExcluded": 42,
+     "enExcluded": 0,
+     "jpNew": 3,
+     "jpGone": 0,
+     "enNew": 0,
+     "enGone": 0,
+     "jpNewPrice": 180.7,
+     "jpGonePrice": null,
+     "enNewPrice": null,
+     "enGonePrice": null,
+     "jpAgeDays": 120,
+     "jpRelistRate": 0,
+     "jpOfferRate": 20,
+     "jpCountryMix": {
+      "US": 3,
+      "JP": 10,
+      "IT": 1,
+      "GB": 1
+     },
+     "jpTotalListed": 108,
+     "jpSellers": 15,
+     "jpTop3Share": 20,
+     "jpDiscount": 0,
+     "jpSellerFeedback": 1512,
+     "enAgeDays": 179,
      "enRelistRate": 18.8,
      "enOfferRate": 31.3,
      "enCountryMix": {
@@ -88560,6 +89177,47 @@
      "enTop3Share": 23.5,
      "enDiscount": 5.9,
      "enSellerFeedback": 426
+    },
+    {
+     "d": "2026-12-31",
+     "jp": 15,
+     "en": 17,
+     "jpExcluded": 35,
+     "enExcluded": 0,
+     "jpNew": 0,
+     "jpGone": 1,
+     "enNew": 0,
+     "enGone": 0,
+     "jpNewPrice": null,
+     "jpGonePrice": 226,
+     "enNewPrice": null,
+     "enGonePrice": null,
+     "jpAgeDays": 184,
+     "jpRelistRate": 0,
+     "jpOfferRate": 53.3,
+     "jpCountryMix": {
+      "US": 8,
+      "JP": 6,
+      "AU": 1
+     },
+     "jpTotalListed": 98,
+     "jpSellers": 12,
+     "jpTop3Share": 40,
+     "jpDiscount": 0,
+     "jpSellerFeedback": 1212,
+     "enAgeDays": 69,
+     "enRelistRate": 11.8,
+     "enOfferRate": 58.8,
+     "enCountryMix": {
+      "US": 12,
+      "GB": 4,
+      "CA": 1
+     },
+     "enTotalListed": 51,
+     "enSellers": 16,
+     "enTop3Share": 23.5,
+     "enDiscount": 5.9,
+     "enSellerFeedback": 415
     }
    ]
   },
@@ -94511,6 +95169,50 @@
      "enTop3Share": 16.7,
      "enDiscount": 0,
      "enSellerFeedback": 206
+    },
+    {
+     "d": "2026-12-31",
+     "jp": 24,
+     "en": 19,
+     "jpExcluded": 26,
+     "enExcluded": 0,
+     "jpNew": 4,
+     "jpGone": 0,
+     "enNew": 1,
+     "enGone": 0,
+     "jpNewPrice": 223.93,
+     "jpGonePrice": null,
+     "enNewPrice": 408.43,
+     "enGonePrice": null,
+     "jpAgeDays": 97,
+     "jpRelistRate": 8.3,
+     "jpOfferRate": 50,
+     "jpCountryMix": {
+      "JP": 17,
+      "AU": 1,
+      "US": 4,
+      "IT": 1,
+      "KR": 1
+     },
+     "jpTotalListed": 141,
+     "jpSellers": 23,
+     "jpTop3Share": 16.7,
+     "jpDiscount": 12.5,
+     "jpSellerFeedback": 685,
+     "enAgeDays": 80,
+     "enRelistRate": 5.3,
+     "enOfferRate": 42.1,
+     "enCountryMix": {
+      "US": 11,
+      "CA": 3,
+      "GB": 4,
+      "AU": 1
+     },
+     "enTotalListed": 78,
+     "enSellers": 19,
+     "enTop3Share": 15.8,
+     "enDiscount": 0,
+     "enSellerFeedback": 205
     }
    ]
   },
@@ -100291,6 +100993,49 @@
      "enTop3Share": 13.8,
      "enDiscount": 3.4,
      "enSellerFeedback": 374
+    },
+    {
+     "d": "2026-12-31",
+     "jp": 12,
+     "en": 28,
+     "jpExcluded": 20,
+     "enExcluded": 0,
+     "jpNew": 2,
+     "jpGone": 0,
+     "enNew": 0,
+     "enGone": 1,
+     "jpNewPrice": 125.31,
+     "jpGonePrice": null,
+     "enNewPrice": null,
+     "enGonePrice": 226.9,
+     "jpAgeDays": 11,
+     "jpRelistRate": 0,
+     "jpOfferRate": 33.3,
+     "jpCountryMix": {
+      "JP": 9,
+      "US": 1,
+      "AU": 1,
+      "KR": 1
+     },
+     "jpTotalListed": 62,
+     "jpSellers": 12,
+     "jpTop3Share": 25,
+     "jpDiscount": 8.3,
+     "jpSellerFeedback": 740,
+     "enAgeDays": 58,
+     "enRelistRate": 3.6,
+     "enOfferRate": 64.3,
+     "enCountryMix": {
+      "US": 20,
+      "CA": 3,
+      "ES": 1,
+      "GB": 4
+     },
+     "enTotalListed": 62,
+     "enSellers": 27,
+     "enTop3Share": 14.3,
+     "enDiscount": 3.6,
+     "enSellerFeedback": 392
     }
    ]
   },
@@ -105611,6 +106356,44 @@
      "enTop3Share": 100,
      "enDiscount": 0,
      "enSellerFeedback": 3248
+    },
+    {
+     "d": "2026-12-31",
+     "jp": 6,
+     "en": 1,
+     "jpExcluded": 10,
+     "enExcluded": 0,
+     "jpNew": 0,
+     "jpGone": 0,
+     "enNew": 0,
+     "enGone": 1,
+     "jpNewPrice": null,
+     "jpGonePrice": null,
+     "enNewPrice": null,
+     "enGonePrice": 254.99,
+     "jpAgeDays": 81,
+     "jpRelistRate": 33.3,
+     "jpOfferRate": 50,
+     "jpCountryMix": {
+      "JP": 3,
+      "US": 3
+     },
+     "jpTotalListed": 46,
+     "jpSellers": 6,
+     "jpTop3Share": 50,
+     "jpDiscount": 16.7,
+     "jpSellerFeedback": 4543,
+     "enAgeDays": 57,
+     "enRelistRate": 0,
+     "enOfferRate": 100,
+     "enCountryMix": {
+      "US": 1
+     },
+     "enTotalListed": 19,
+     "enSellers": 1,
+     "enTop3Share": 100,
+     "enDiscount": 0,
+     "enSellerFeedback": 104
     }
    ]
   },
@@ -111192,6 +111975,48 @@
      "enTop3Share": 15.8,
      "enDiscount": 0,
      "enSellerFeedback": 787
+    },
+    {
+     "d": "2026-12-31",
+     "jp": 19,
+     "en": 19,
+     "jpExcluded": 13,
+     "enExcluded": 0,
+     "jpNew": 1,
+     "jpGone": 0,
+     "enNew": 0,
+     "enGone": 0,
+     "jpNewPrice": 111.43,
+     "jpGonePrice": null,
+     "enNewPrice": null,
+     "enGonePrice": null,
+     "jpAgeDays": 77,
+     "jpRelistRate": 0,
+     "jpOfferRate": 42.1,
+     "jpCountryMix": {
+      "JP": 13,
+      "CA": 1,
+      "GB": 1,
+      "US": 3,
+      "KR": 1
+     },
+     "jpTotalListed": 68,
+     "jpSellers": 19,
+     "jpTop3Share": 15.8,
+     "jpDiscount": 0,
+     "jpSellerFeedback": 353,
+     "enAgeDays": 110,
+     "enRelistRate": 10.5,
+     "enOfferRate": 31.6,
+     "enCountryMix": {
+      "US": 18,
+      "CA": 1
+     },
+     "enTotalListed": 63,
+     "enSellers": 19,
+     "enTop3Share": 15.8,
+     "enDiscount": 5.3,
+     "enSellerFeedback": 788
     }
    ]
   },
@@ -116986,6 +117811,48 @@
      "enTop3Share": 23.1,
      "enDiscount": 7.7,
      "enSellerFeedback": 341
+    },
+    {
+     "d": "2026-12-31",
+     "jp": 27,
+     "en": 13,
+     "jpExcluded": 25,
+     "enExcluded": 0,
+     "jpNew": 2,
+     "jpGone": 1,
+     "enNew": 0,
+     "enGone": 0,
+     "jpNewPrice": 110.96,
+     "jpGonePrice": 119.99,
+     "enNewPrice": null,
+     "enGonePrice": null,
+     "jpAgeDays": 87,
+     "jpRelistRate": 0,
+     "jpOfferRate": 25.9,
+     "jpCountryMix": {
+      "JP": 22,
+      "US": 3,
+      "AU": 1,
+      "GB": 1
+     },
+     "jpTotalListed": 245,
+     "jpSellers": 27,
+     "jpTop3Share": 11.1,
+     "jpDiscount": 3.7,
+     "jpSellerFeedback": 275,
+     "enAgeDays": 22,
+     "enRelistRate": 7.7,
+     "enOfferRate": 15.4,
+     "enCountryMix": {
+      "US": 10,
+      "CA": 2,
+      "AU": 1
+     },
+     "enTotalListed": 81,
+     "enSellers": 13,
+     "enTop3Share": 23.1,
+     "enDiscount": 7.7,
+     "enSellerFeedback": 331
     }
    ]
   },
@@ -121533,6 +122400,51 @@
      "enTop3Share": 33.3,
      "enDiscount": 0,
      "enSellerFeedback": 446
+    },
+    {
+     "d": "2026-12-31",
+     "jp": 26,
+     "en": 10,
+     "jpExcluded": 11,
+     "enExcluded": 0,
+     "jpNew": 1,
+     "jpGone": 2,
+     "enNew": 1,
+     "enGone": 0,
+     "jpNewPrice": 239.49,
+     "jpGonePrice": 119.97,
+     "enNewPrice": 278,
+     "enGonePrice": null,
+     "jpAgeDays": 47,
+     "jpRelistRate": 0,
+     "jpOfferRate": 46.2,
+     "jpCountryMix": {
+      "JP": 20,
+      "US": 1,
+      "GB": 1,
+      "AU": 2,
+      "KR": 1,
+      "DE": 1
+     },
+     "jpTotalListed": 94,
+     "jpSellers": 26,
+     "jpTop3Share": 11.5,
+     "jpDiscount": 7.7,
+     "jpSellerFeedback": 153,
+     "enAgeDays": 46,
+     "enRelistRate": 20,
+     "enOfferRate": 40,
+     "enCountryMix": {
+      "US": 4,
+      "AU": 3,
+      "GB": 2,
+      "MY": 1
+     },
+     "enTotalListed": 87,
+     "enSellers": 10,
+     "enTop3Share": 30,
+     "enDiscount": 0,
+     "enSellerFeedback": 923
     }
    ]
   },
@@ -123740,6 +124652,46 @@
      "enTop3Share": 42.9,
      "enDiscount": 0,
      "enSellerFeedback": 70
+    },
+    {
+     "d": "2026-12-31",
+     "jp": 32,
+     "en": 7,
+     "jpExcluded": 29,
+     "enExcluded": 1,
+     "jpNew": 4,
+     "jpGone": 1,
+     "enNew": 1,
+     "enGone": 1,
+     "jpNewPrice": 83.93,
+     "jpGonePrice": 83.83,
+     "enNewPrice": 283,
+     "enGonePrice": 218.72,
+     "jpAgeDays": 49,
+     "jpRelistRate": 0,
+     "jpOfferRate": 25,
+     "jpCountryMix": {
+      "US": 15,
+      "JP": 14,
+      "GB": 1,
+      "MY": 2
+     },
+     "jpTotalListed": 88,
+     "jpSellers": 25,
+     "jpTop3Share": 18.8,
+     "jpDiscount": 6.3,
+     "jpSellerFeedback": 923,
+     "enAgeDays": 57,
+     "enRelistRate": 0,
+     "enOfferRate": 71.4,
+     "enCountryMix": {
+      "US": 7
+     },
+     "enTotalListed": 54,
+     "enSellers": 7,
+     "enTop3Share": 42.9,
+     "enDiscount": 0,
+     "enSellerFeedback": 197
     }
    ]
   },
@@ -125046,9 +125998,51 @@
      "enTop3Share": 10,
      "enDiscount": 0,
      "enSellerFeedback": 401
+    },
+    {
+     "d": "2026-12-31",
+     "jp": 35,
+     "en": 29,
+     "jpExcluded": 43,
+     "enExcluded": 0,
+     "jpNew": 3,
+     "jpGone": 4,
+     "enNew": 1,
+     "enGone": 2,
+     "jpNewPrice": 110.52,
+     "jpGonePrice": 66.44,
+     "enNewPrice": 169.95,
+     "enGonePrice": 199.69,
+     "jpAgeDays": 32,
+     "jpRelistRate": 0,
+     "jpOfferRate": 40,
+     "jpCountryMix": {
+      "US": 4,
+      "JP": 31
+     },
+     "jpTotalListed": 161,
+     "jpSellers": 34,
+     "jpTop3Share": 11.4,
+     "jpDiscount": 5.7,
+     "jpSellerFeedback": 382,
+     "enAgeDays": 26,
+     "enRelistRate": 10.3,
+     "enOfferRate": 58.6,
+     "enCountryMix": {
+      "US": 9,
+      "GB": 16,
+      "CA": 2,
+      "FR": 1,
+      "IT": 1
+     },
+     "enTotalListed": 167,
+     "enSellers": 29,
+     "enTop3Share": 10.3,
+     "enDiscount": 0,
+     "enSellerFeedback": 380
     }
    ]
   }
  },
- "updatedAt": "2026-12-30T20:24:58.155Z"
+ "updatedAt": "2026-12-31T20:24:17.870Z"
 }
